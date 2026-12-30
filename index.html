@@ -814,14 +814,42 @@
             font-size: 14px;
             background: #fafafa;
         }
-        input.form-control, select.form-control { height: 36px; }
+        input.form-control, select.form-control {
+            height: 36px;
+        }
+        input[type="date"].form-control {
+            max-width: 100%;
+            min-width: 0;
+            font-size: 13px;
+            padding: 6px 6px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
         .form-control:focus { outline: none; border-color: var(--primary-color); background: white; }
 
-        .form-row, .financial-row-form { display: flex; gap: 10px; margin-bottom: 12px; }
-        .form-row .form-group, .financial-row-form .form-group { flex: 1; min-width: 0; margin-bottom: 0; }
+        .form-row, .financial-row-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
 
-        .dropdown-double-row { display: flex; gap: 6px; }
-        .dropdown-double-row select { flex: 1; min-width: 0; }
+        .form-row .form-group, .financial-row-form .form-group {
+            flex: 1;
+            min-width: 0;
+            margin-bottom: 0;
+        }
+
+        .dropdown-double-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dropdown-double-row input,
+        .dropdown-double-row select {
+            flex: 1;
+            min-width: 0;
+        }
 
         .ip-tags-container { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
         .ip-tag-option {
