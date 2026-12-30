@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#d85c80">
     <meta name="apple-mobile-web-app-status-bar-style" content="#d85c80">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <title>米米 Chiikawa 拼團</title>
+    <title>米米拼團查詢</title>
     <link rel="icon" href="https://fav.farm/🛍️">
     <link rel="apple-touch-icon" href="https://fav.farm/🛍️">
     <style>
@@ -68,6 +68,19 @@
             align-items: center;
         }
 
+        .header-btn-left {
+            position: absolute;
+            left: 14px;
+            background: rgba(255, 255, 255, 0.22);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
         .logout-btn {
             position: absolute;
             right: 14px;
@@ -79,6 +92,11 @@
             font-size: 11px;
             font-weight: bold;
             cursor: pointer;
+        }
+
+        .header-btn-left:active, .logout-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.35);
         }
 
         .container {
@@ -210,10 +228,10 @@
             text-overflow: ellipsis;
         }
 
-        /* Exchange Rate & System Settings */
+        /* System Settings Bar */
         .rate-setting {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-end;
             align-items: center;
             margin-bottom: 12px;
             font-size: 11px;
@@ -228,31 +246,13 @@
             justify-content: center;
         }
 
-        .rate-setting input[type="number"] {
-            width: 52px;
-            padding: 2px 4px;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            text-align: center;
-            font-weight: bold;
-            color: var(--primary-color);
-            font-size: 11px;
-            -moz-appearance: textfield;
-        }
-
-        .rate-setting input[type="number"]::-webkit-outer-spin-button,
-        .rate-setting input[type="number"]::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
         .system-settings-toggle {
             color: var(--primary-color);
             font-weight: bold;
             cursor: pointer;
         }
 
-        .hide-rate, .admin-only-hidden {
+        .admin-only-hidden {
             display: none !important;
         }
 
@@ -908,7 +908,7 @@
     <!-- Loading 遮罩 -->
     <div id="loading-overlay">
         <div class="spinner"></div>
-        <div style="color: var(--primary-color); font-weight: bold; font-size: 12px;">🛍️ 正在讀取訂單資料...</div>
+        <div id="loading-text" style="color: var(--primary-color); font-weight: bold; font-size: 12px;">🛍️ 正在讀取訂單資料...</div>
     </div>
 
     <!-- 登入驗證畫面 -->
@@ -922,6 +922,7 @@
     </div>
 
     <header>
+        <button type="button" class="header-btn-left" onclick="manualCloudRefresh()" title="從雲端強制刷新最新訂單">🔄 刷新</button>
         <span id="main-header">🛍️ 代購客單管理系統</span>
         <button type="button" class="logout-btn" onclick="logoutUser()">切換帳號</button>
     </header>
@@ -944,14 +945,13 @@
                 <div class="value" id="pending-count">0 件</div>
             </div>
             <div class="stat-item" id="balance-stat-card" onclick="toggleBalanceFilter()" style="cursor: pointer;">
-                <div class="label" id="stat-label-3">待收尾款 (HKD) 💸</div>
+                <div class="label" id="stat-label-3">待付款 💸</div>
                 <div class="value" id="total-balance">$0</div>
             </div>
         </div>
 
-        <!-- 匯率與系統設定列（僅管理員可見） -->
+        <!-- 系統設定列（僅管理員可見） -->
         <div class="rate-setting admin-only" id="rate-setting-wrapper">
-            <div id="rate-container">💰 預設匯率 1 RMB = <input type="number" step="0.001" id="global-rate" value="1.16" oninput="updateGlobalRate()"> HKD</div>
             <span class="system-settings-toggle" onclick="toggleSystemSettings()">⚙️ 系統設定</span>
         </div>
 
@@ -1076,7 +1076,7 @@
             <form id="goods-form" onsubmit="saveGoods(event)">
                 <input type="hidden" id="edit-index">
 
-                <!-- 新增：下單人名稱（團友登入查詢依據） -->
+                <!-- 下單人名稱（團友登入查詢依據） -->
                 <div class="form-group">
                     <label>👤 下單人名稱 / IG名 * (團友用此名稱登入查詢)</label>
                     <input type="text" id="form-buyer" class="form-control" list="buyer-datalist" placeholder="例如: Amy / @amy_chan" required>
@@ -1125,29 +1125,15 @@
 
                 <div class="financial-row-form">
                     <div class="form-group">
-                        <label>已付金額</label>
-                        <div class="dropdown-double-row">
-                            <select id="form-currency" class="form-control" style="flex: 0.45;" onchange="calculateConvertedPrice()">
-                                <option value="HKD">HKD</option>
-                                <option value="RMB">RMB</option>
-                            </select>
-                            <input type="number" step="0.01" id="form-paid" class="form-control" style="flex: 0.6;" placeholder="金額" oninput="calculateConvertedPrice()">
-                        </div>
+                        <label>已付金額 (HKD)</label>
+                        <input type="number" step="0.01" id="form-paid" class="form-control" placeholder="金額 ($)">
                     </div>
 
                     <div class="form-group">
-                        <label>尾款金額</label>
-                        <div class="dropdown-double-row">
-                            <select id="form-balance-currency" class="form-control" style="flex: 0.45;" onchange="calculateConvertedPrice()">
-                                <option value="HKD">HKD</option>
-                                <option value="RMB">RMB</option>
-                            </select>
-                            <input type="number" step="0.1" id="form-balance" class="form-control" style="flex: 0.6;" placeholder="金額" oninput="calculateConvertedPrice()">
-                        </div>
+                        <label>尾款金額 (HKD)</label>
+                        <input type="number" step="0.1" id="form-balance" class="form-control" placeholder="金額 ($)">
                     </div>
                 </div>
-
-                <div id="conversion-preview" style="font-size:11px; color:var(--primary-color); margin-top:-6px; margin-bottom:6px;"></div>
 
                 <div class="form-group">
                     <div class="checkbox-group">
@@ -1216,7 +1202,6 @@
         ];
 
         let goodsList = [];
-        let globalRate = parseFloat(localStorage.getItem('gb_Rate')) || 1.16;
         let ipSettings = JSON.parse(localStorage.getItem('gb_IpSettings')) || defaultIpSettings;
         let platformSettings = JSON.parse(localStorage.getItem('gb_PlatformSettings')) || defaultPlatformSettings;
         let headerTitle = localStorage.getItem('gb_HeaderTitle') || "🛍️ 拼團管理系統";
@@ -1229,7 +1214,6 @@
 
         document.addEventListener("DOMContentLoaded", async function() {
             const loader = document.getElementById('loading-overlay');
-            document.getElementById('global-rate').value = globalRate;
             document.getElementById('sort-select').value = currentSortMode;
 
             // 先從雲端拉取最新代購資料庫
@@ -1256,6 +1240,40 @@
             }
         });
 
+        // 🔄 頂部即時雲端強制刷新
+        async function manualCloudRefresh() {
+            const loader = document.getElementById('loading-overlay');
+            const loaderText = document.getElementById('loading-text');
+            if (loaderText) loaderText.innerText = '🔄 正在從雲端強制刷新...';
+            if (loader) {
+                loader.style.display = 'flex';
+                loader.style.opacity = '1';
+            }
+
+            isDownloading = true;
+            await loadCloudData();
+            isDownloading = false;
+
+            if (userRole) {
+                document.getElementById('main-header').innerText = headerTitle;
+                document.getElementById('custom-header-title').value = headerTitle;
+                if (userRole === 'admin') {
+                    renderSettingsManager();
+                    renderFormPlatforms();
+                    renderFormIpTags();
+                }
+                render();
+            }
+
+            if (loader) {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    if (loaderText) loaderText.innerText = '🛍️ 正在讀取訂單資料...';
+                }, 250);
+            }
+        }
+
         function showLoginScreen() {
             document.getElementById('login-overlay').style.display = 'flex';
         }
@@ -1279,7 +1297,6 @@
         }
 
         function loginAsBuyer(buyerName, isAuto = false) {
-            // 檢查資料庫中有沒有此團友（不分大小寫）
             const matched = goodsList.some(g => (g.buyer || '').trim().toLowerCase() === buyerName.toLowerCase());
             if (!matched && !isAuto) {
                 alert(`找不到下單人「${buyerName}」的訂單紀錄，請確認名稱是否與落單時一致！`);
@@ -1294,7 +1311,6 @@
 
         function logoutUser() {
             localStorage.removeItem('gb_AuthCode');
-            // 清除網址上的 ?buyer= 參數
             if (window.history.replaceState) {
                 window.history.replaceState({}, document.title, window.location.pathname);
             }
@@ -1316,7 +1332,7 @@
                 banner.classList.add('admin-only-hidden');
                 document.getElementById('stat-label-1').innerText = '現貨 / 待交收 📦';
                 document.getElementById('stat-label-2').innerText = '未完成 ⌛';
-                document.getElementById('stat-label-3').innerText = '待收尾款 (HKD) 💸';
+                document.getElementById('stat-label-3').innerText = '待付款 💸';
                 renderSettingsManager();
                 renderFormPlatforms();
                 renderFormIpTags();
@@ -1326,7 +1342,7 @@
                 document.getElementById('banner-buyer-name').innerText = loggedInBuyer;
                 document.getElementById('stat-label-1').innerText = '已到貨 / 現貨 📦';
                 document.getElementById('stat-label-2').innerText = '待收貨件 ⌛';
-                document.getElementById('stat-label-3').innerText = '待付尾款 (HKD) 💸';
+                document.getElementById('stat-label-3').innerText = '待付款 💸';
             }
 
             currentStatusFilter = 'all';
@@ -1347,12 +1363,10 @@
                 if (data && data.data_json) {
                     const p = typeof data.data_json === 'string' ? JSON.parse(data.data_json) : data.data_json;
                     if (Array.isArray(p.goodsList)) goodsList = p.goodsList;
-                    if (p.globalRate) globalRate = parseFloat(p.globalRate);
                     if (p.ipSettings) ipSettings = p.ipSettings;
                     if (p.platformSettings) platformSettings = p.platformSettings;
                     if (p.headerTitle) headerTitle = p.headerTitle;
 
-                    document.getElementById('global-rate').value = globalRate;
                     localStorage.setItem('gb_Data', JSON.stringify(goodsList));
                 } else {
                     goodsList = JSON.parse(localStorage.getItem('gb_Data')) || [];
@@ -1365,7 +1379,7 @@
 
         async function pushToCloud() {
             if (isDownloading || userRole !== 'admin') return;
-            const payload = { goodsList, globalRate, ipSettings, platformSettings, headerTitle };
+            const payload = { goodsList, ipSettings, platformSettings, headerTitle };
             try {
                 await supabaseClient.from('user_data').upsert({
                     secret_key: CLOUD_DB_KEY,
@@ -1397,10 +1411,7 @@
                     if (item.status === '現貨') readyCount++;
                 }
                 if (!item.fullpaid && item.status !== '完成') {
-                    const balInHKD = (item.balanceCurrency || 'HKD') === 'RMB'
-                        ? (Number(item.balance || 0) * globalRate)
-                        : Number(item.balance || 0);
-                    balTotalHKD += balInHKD;
+                    balTotalHKD += Number(item.balance || 0);
                 }
             });
 
@@ -1442,7 +1453,6 @@
                     }
                 });
 
-                // 更新新增表單的自動補全名單與分享連結下拉選單
                 const datalist = document.getElementById('buyer-datalist');
                 const shareSelect = document.getElementById('share-buyer-select');
                 if (datalist) datalist.innerHTML = [...allBuyersSet].map(b => `<option value="${b}">`).join('');
@@ -1518,10 +1528,9 @@
                 if (item.status === '現貨') statusClass = 'status-arrived';
                 if (item.status === '完成') statusClass = 'status-completed';
 
-                const isRMB = item.currency === 'RMB';
-                const originalPaidDisplay = `${isRMB ? '¥' : '$'}${Number(item.paid || 0).toFixed(2)}`;
-                const balCurrency = item.balanceCurrency || 'HKD';
-                const totalCostHKD = (isRMB ? (item.paid * globalRate) : item.paid) + (balCurrency === 'RMB' ? ((item.balance || 0) * globalRate) : (item.balance || 0));
+                const paidVal = Number(item.paid || 0);
+                const balVal = Number(item.balance || 0);
+                const totalCostHKD = paidVal + balVal;
 
                 let ipBadgesHTML = `<span class="buyer-badge">👤 ${item.buyer || '未指定'}</span>`;
                 const itemIps = Array.isArray(item.ip) ? item.ip : [];
@@ -1538,7 +1547,6 @@
                 const platIconHTML = (platSetting && platSetting.pic) ? `<img src="${platSetting.pic}" class="platform-tag-icon">` : '🛒 ';
                 const isRealImage = item.pic && (item.pic.startsWith('http') || item.pic.startsWith('data:image'));
 
-                // 僅管理員可點擊切換狀態及顯示操作按鈕
                 const statusButtonHTML = userRole === 'admin'
                     ? `<span class="status-select-btn ${statusClass}" style="cursor:pointer;" onclick="toggleStatus(${actualIndex}, event)">${item.status} 🔄</span>`
                     : `<span class="status-select-btn ${statusClass}">${item.status}</span>`;
@@ -1565,16 +1573,16 @@
                                 <div class="goods-title">${item.item}</div>
                                 <div style="display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: 12px;">
                                     <span class="platform-tag">${platIconHTML}${platName}</span>
-                                    <span style="color: var(--text-light); font-size: 11px;">總額 HKD <span class="total-cost-tag">${totalCostHKD.toFixed(2)}</span></span>
+                                    <span style="color: var(--text-light); font-size: 11px;">總額 HKD <span class="total-cost-tag">$${totalCostHKD.toFixed(1)}</span></span>
                                 </div>
                                 <div style="font-size: 11px; color: var(--text-light); margin-top: 4px;">
                                     📅 ${item.date || '無日期'} 下單
                                 </div>
                             </div>
                             <div style="font-size: 11px; color: var(--text-light); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px;">
-                                <span>已付: <span class="price-tag">${originalPaidDisplay}</span></span>
-                                <span>尾款: ${item.balance ? `<span class="balance-tag">${(balCurrency === 'RMB' ? '¥' : '$') + item.balance}</span>` : `無`}</span>
-                                <span>${item.balance > 0 && !item.fullpaid ? '<span style="color:#e56b3f; font-weight:bold;">⏳ 待付尾款</span>' : '<span style="color:#55a630; font-weight:bold;">✅ 已全付</span>'}</span>
+                                <span>已付: <span class="price-tag">$${paidVal.toFixed(1)}</span></span>
+                                <span>尾款: ${balVal > 0 ? `<span class="balance-tag">$${balVal}</span>` : `無`}</span>
+                                <span>${balVal > 0 && !item.fullpaid ? '<span style="color:#e56b3f; font-weight:bold;">⏳ 待付尾款</span>' : '<span style="color:#55a630; font-weight:bold;">✅ 已全付</span>'}</span>
                             </div>
                         </div>
                     </div>
@@ -1617,7 +1625,6 @@
             const modal = document.getElementById('goods-modal');
             document.getElementById('goods-form').reset();
             clearUploadedImage();
-            document.getElementById('conversion-preview').innerText = '';
             renderFormIpTags();
             renderFormPlatforms();
 
@@ -1640,9 +1647,7 @@
                 document.getElementById('form-arrived-year').value = yVal;
                 document.getElementById('form-arrived-month').value = mVal;
                 document.getElementById('form-paid').value = item.paid;
-                document.getElementById('form-currency').value = item.currency || 'HKD';
                 document.getElementById('form-balance').value = item.balance;
-                document.getElementById('form-balance-currency').value = item.balanceCurrency || 'HKD';
                 document.getElementById('form-platform').value = platformSettings.some(p => p.id === item.platform) ? item.platform : '其他';
                 document.getElementById('form-fullpaid').checked = item.fullpaid;
                 document.getElementById('form-pic').value = item.pic;
@@ -1651,7 +1656,6 @@
                 if (item.pic && (item.pic.startsWith('http') || item.pic.startsWith('data:image'))) {
                     document.getElementById('pic-preview').innerHTML = `<img src="${item.pic}">`;
                 }
-                calculateConvertedPrice();
             } else {
                 document.getElementById('modal-action-title').innerText = '新增客單記錄';
                 document.getElementById('edit-index').value = '';
@@ -1659,8 +1663,6 @@
                 selectedFormIPs = ipSettings.length > 0 ? [ipSettings[0].id] : [];
                 updateFormIPClasses();
                 document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
-                document.getElementById('form-currency').value = 'HKD';
-                document.getElementById('form-balance-currency').value = 'HKD';
                 document.getElementById('form-arrived-year').value = new Date().getFullYear();
                 if (platformSettings.length > 0) document.getElementById('form-platform').value = platformSettings[0].id;
             }
@@ -1690,9 +1692,9 @@
                 date: document.getElementById('form-date').value,
                 arrived: combined,
                 paid: parseFloat(document.getElementById('form-paid').value) || 0,
-                currency: document.getElementById('form-currency').value,
+                currency: 'HKD',
                 balance: parseFloat(document.getElementById('form-balance').value) || 0,
-                balanceCurrency: document.getElementById('form-balance-currency').value,
+                balanceCurrency: 'HKD',
                 platform: document.getElementById('form-platform').value,
                 fullpaid: document.getElementById('form-fullpaid').checked,
                 pic: document.getElementById('form-pic').value,
@@ -1710,7 +1712,7 @@
             const dup = JSON.parse(JSON.stringify(goodsList[index]));
             goodsList.splice(index + 1, 0, dup);
             saveData();
-            editGoods(index + 1); // 複製後直接打開修改視窗，方便你秒改下一個團友名！
+            editGoods(index + 1); // 複製後直接打開修改視窗，方便秒改下一個團友名！
         }
 
         function editGoods(index) { openModal('edit', index); }
@@ -1726,28 +1728,6 @@
             return new Date(year, month - 1, 1).getTime();
         }
 
-        function calculateConvertedPrice() {
-            const amount = parseFloat(document.getElementById('form-paid').value) || 0;
-            const currency = document.getElementById('form-currency').value;
-            const balAmount = parseFloat(document.getElementById('form-balance').value) || 0;
-            const balCurrency = document.getElementById('form-balance-currency').value;
-            const preview = document.getElementById('conversion-preview');
-            let parts = [];
-            if (amount > 0 && currency === 'RMB') parts.push(`已付折合 $${(amount * globalRate).toFixed(2)} HKD`);
-            if (balAmount > 0 && balCurrency === 'RMB') parts.push(`尾款折合 $${(balAmount * globalRate).toFixed(2)} HKD`);
-            preview.innerHTML = parts.length > 0 ? `💡 ` + parts.join(' | ') : '';
-        }
-
-        function updateGlobalRate() {
-            const val = parseFloat(document.getElementById('global-rate').value);
-            if (!isNaN(val) && val > 0) {
-                globalRate = val;
-                localStorage.setItem('gb_Rate', globalRate);
-                render();
-                pushToCloud();
-            }
-        }
-
         function updateHeaderTitle() {
             const val = document.getElementById('custom-header-title').value.trim();
             if (!val) return;
@@ -1760,10 +1740,8 @@
 
         function toggleSystemSettings() {
             const panel = document.getElementById('system-settings-panel');
-            const rateContainer = document.getElementById('rate-container');
             const rateWrapper = document.getElementById('rate-setting-wrapper');
             panel.classList.toggle('active');
-            rateContainer.classList.toggle('hide-rate');
             rateWrapper.classList.toggle('settings-active');
         }
 
@@ -1980,7 +1958,7 @@
 
         // 備份與導入
         function exportData() {
-            const blob = new Blob([JSON.stringify({ goodsList, globalRate, ipSettings, platformSettings, headerTitle }, null, 2)], { type: "application/json" });
+            const blob = new Blob([JSON.stringify({ goodsList, ipSettings, platformSettings, headerTitle }, null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url; a.download = `groupbuy_backup_${new Date().toISOString().split('T')[0]}.json`;
