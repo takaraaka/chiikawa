@@ -1105,18 +1105,18 @@
 
                 <!-- 下單人名稱（團友登入查詢依據） -->
                 <div class="form-group">
-                    <label>👤 下單人名稱 / IG名 * (團友用此名稱登入查詢)</label>
+                    <label>👤 團友ID * (團友用此名稱登入查詢)</label>
                     <input type="text" id="form-buyer" class="form-control" list="buyer-datalist" placeholder="例如: Amy / @amy_chan" required>
                     <datalist id="buyer-datalist"></datalist>
                 </div>
 
                 <div class="form-group">
                     <label>貨品名稱 *</label>
-                    <input type="text" id="form-item" class="form-control" placeholder="例如: Kuromi 掛件 x 1" required>
+                    <input type="text" id="form-item" class="form-control" placeholder="例如: 掛件 x 1" required>
                 </div>
 
                 <div class="form-group">
-                    <label>分類標籤</label>
+                    <label>角色分類</label>
                     <div class="ip-tags-container" id="form-ip-container"></div>
                 </div>
 
@@ -1145,19 +1145,19 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>貨源 / 平台</label>
+                        <label>購買平台</label>
                         <select id="form-platform" class="form-control"></select>
                     </div>
                 </div>
 
                 <div class="financial-row-form">
                     <div class="form-group">
-                        <label>已付金額 (HKD)</label>
+                        <label>已付 (HKD)</label>
                         <input type="number" step="0.01" id="form-paid" class="form-control" placeholder="金額 ($)">
                     </div>
 
                     <div class="form-group">
-                        <label>尾款金額 (HKD)</label>
+                        <label>尾款 (HKD)</label>
                         <input type="number" step="0.1" id="form-balance" class="form-control" placeholder="金額 ($)">
                     </div>
                 </div>
@@ -1165,12 +1165,12 @@
                 <div class="form-group">
                     <div class="checkbox-group">
                         <input type="checkbox" id="form-fullpaid">
-                        <label for="form-fullpaid" style="margin-bottom:0; font-size:12px; cursor:pointer;">已全付 (Full Paid)</label>
+                        <label for="form-fullpaid" style="margin-bottom:0; font-size:12px; cursor:pointer;">已付款 (Full Paid)</label>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label>貨品相片</label>
+                    <label>圖片</label>
                     <div class="upload-container">
                         <div class="upload-preview" id="pic-preview">
                             <span style="font-size:10px; color:var(--text-light);">📸 無圖</span>
@@ -1189,7 +1189,7 @@
                     <textarea id="form-remarks" class="form-control" rows="2" placeholder="例如: 順豐到付 / 面交"></textarea>
                 </div>
 
-                <button type="submit" class="submit-btn">儲存客單</button>
+                <button type="submit" class="submit-btn">儲存</button>
             </form>
         </div>
     </div>
@@ -1657,7 +1657,7 @@
                             <div style="font-size: 11px; color: var(--text-light); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px;">
                                 <span>已付: <span class="price-tag">$${paidVal.toFixed(1)}</span></span>
                                 <span>尾款: ${balVal > 0 ? `<span class="balance-tag">$${balVal}</span>` : `無`}</span>
-                                <span>${balVal > 0 && !item.fullpaid ? '<span style="color:#e56b3f; font-weight:bold;">⏳ 待付尾款</span>' : '<span style="color:#55a630; font-weight:bold;">✅ 已付全款</span>'}</span>
+                                <span>${balVal > 0 && !item.fullpaid ? '<span style="color:#e56b3f; font-weight:bold;">⏳ 待付尾款</span>' : '<span style="color:#55a630; font-weight:bold;">✅ 已付款</span>'}</span>
                             </div>
                         </div>
                     </div>
