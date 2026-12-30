@@ -1223,7 +1223,7 @@
 
             // 檢查網址參數 (?buyer=xxx) 或上次登入狀態
             const urlParams = new URLSearchParams(window.location.search);
-            const urlBuyer = urlParams.get('buyer');
+            const buyerParam = urlParams.get('id') || urlParams.get('buyer');
             const savedAuth = localStorage.getItem('gb_AuthCode');
 
             if (urlBuyer && urlBuyer.trim() !== '') {
@@ -1611,7 +1611,7 @@
         function copyBuyerShareLink() {
             const buyer = document.getElementById('share-buyer-select').value;
             if (!buyer) return alert('目前未有團友紀錄！');
-            const shareUrl = `${window.location.origin}${window.location.pathname}?buyer=${encodeURIComponent(buyer)}`;
+            const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(buyer)}`;
             navigator.clipboard.writeText(shareUrl).then(() => {
                 alert(`✅ 已複製「${buyer}」嘅專屬查詢連結：\n\n${shareUrl}\n\n傳送俾佢就可以直接睇到自己啲貨！`);
             }).catch(() => {
