@@ -1409,9 +1409,10 @@
             let readyCount = 0, pendingCount = 0, balTotalHKD = 0;
 
             baseList.forEach(item => {
-                if (item.status !== '完成') {
+                if (item.status === '現貨') {
+                    readyCount++;
+                } else if (item.status === '待發貨' || item.status === '已發貨') {
                     pendingCount++;
-                    if (item.status === '現貨') readyCount++;
                 }
                 if (!item.fullpaid && item.status !== '完成') {
                     balTotalHKD += Number(item.balance || 0);
