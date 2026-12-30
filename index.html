@@ -622,11 +622,16 @@
 
         .status-select-btn {
             border: none;
-            padding: 4px 10px;
+            height: 24px;
+            padding: 0 10px;
             border-radius: 12px;
             font-size: 11px;
             font-weight: bold;
             white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            line-height: 1;
         }
 
         .status-pending { background-color: #f1f3f5; color: #495057; }
@@ -671,7 +676,8 @@
             background-color: var(--primary-light);
             color: var(--primary-color);
             border: none;
-            padding: 4px 10px;
+            height: 24px;
+            padding: 0 10px;
             border-radius: 12px;
             font-size: 11px;
             font-weight: bold;
@@ -679,6 +685,7 @@
             display: inline-flex;
             align-items: center;
             gap: 3px;
+            line-height: 1;
         }
 
         .goods-pic img { width: 100%; height: 100%; object-fit: contain; }
@@ -1013,17 +1020,19 @@
             display: block;
         }
 
-        /* 3. 移上左上角嘅購買平台膠囊（大細、橢圓度同原本 buyer-badge 一致，底色維持灰色） */
+        /* 統一卡片頂部所有標籤高度為 24px */
         .platform-header-badge {
             background: #e9ecef;
             color: #495057;
-            padding: 2px 9px;
+            height: 24px;
+            padding: 0 10px;
             border-radius: 12px;
             font-size: 11px;
             font-weight: bold;
             display: inline-flex;
             align-items: center;
             gap: 4px;
+            line-height: 1;
         }
     </style>
 </head>
