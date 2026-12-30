@@ -1033,8 +1033,8 @@
             </div>
             <div>
                 <div class="filter-row-container">
-                    <!-- 團友圓圈列（僅管理員可見） -->
-                    <div class="filter-row admin-only" id="buyer-filters"></div>
+                    
+                    <div class="filter-row" id="buyer-filters"></div>
                     <select class="sort-select" id="sort-select" onchange="changeSortMode(this.value)">
                         <option value="order_desc">🛒 下單日 ▼</option>
                         <option value="order_asc">🛒 下單日 ▲</option>
@@ -1089,7 +1089,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>分類標籤 (可多選)</label>
+                    <label>分類標籤</label>
                     <div class="ip-tags-container" id="form-ip-container"></div>
                 </div>
 
@@ -1210,6 +1210,7 @@
         let selectedFormIPs = [];
         let currentStatusFilter = 'all';
         let currentBuyerFilter = 'all';
+        let currentPlatformFilter = 'all';
         let isBalanceFilterActive = false;
 
         document.addEventListener("DOMContentLoaded", async function() {
@@ -1221,9 +1222,9 @@
             await loadCloudData();
             isDownloading = false;
 
-            // 檢查網址參數 (?buyer=xxx) 或上次登入狀態
+            // 檢查網址參數 (?id=xxx 或 ?buyer=xxx) 或上次登入狀態
             const urlParams = new URLSearchParams(window.location.search);
-            const buyerParam = urlParams.get('id') || urlParams.get('buyer');
+            const urlBuyer = urlParams.get('id') || urlParams.get('buyer');
             const savedAuth = localStorage.getItem('gb_AuthCode');
 
             if (urlBuyer && urlBuyer.trim() !== '') {
@@ -1347,6 +1348,7 @@
 
             currentStatusFilter = 'all';
             currentBuyerFilter = 'all';
+            currentPlatformFilter = 'all';
             isBalanceFilterActive = false;
             render();
         }
@@ -1439,8 +1441,11 @@
             });
             statusContainer.innerHTML = statusHTML;
 
-            // 管理員模式：渲染團友圓圈篩選列 & Datalist
+            const buyerFilterEl = document.getElementById('buyer-filters');
+            const currentStatusTotal = currentStatusFilter === 'all' ? totalAll : (statusCounts[currentStatusFilter] || 0);
+
             if (userRole === 'admin') {
+                // 管理員模式：渲染團友圓圈篩選列 & Datalist
                 const buyerCounts = {};
                 const allBuyersSet = new Set();
 
@@ -1458,8 +1463,6 @@
                 if (datalist) datalist.innerHTML = [...allBuyersSet].map(b => `<option value="${b}">`).join('');
                 if (shareSelect) shareSelect.innerHTML = [...allBuyersSet].map(b => `<option value="${b}">${b}</option>`).join('');
 
-                const buyerFilterEl = document.getElementById('buyer-filters');
-                const currentStatusTotal = currentStatusFilter === 'all' ? totalAll : (statusCounts[currentStatusFilter] || 0);
                 let buyerHTML = `
                     <button class="filter-btn ${currentBuyerFilter === 'all' ? 'active' : ''}" onclick="filterBuyer('all')">
                         <div class="buyer-circle-wrapper">👥</div>
@@ -1478,6 +1481,39 @@
                     `;
                 });
                 buyerFilterEl.innerHTML = buyerHTML;
+            } else {
+                // 團友模式：渲染「來源 / 平台」圓圈篩選列（第1粒：全部，後面：買過嘢嘅平台）
+                const platCounts = {};
+                baseList.forEach(item => {
+                    const matchStatus = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
+                    if (matchStatus) {
+                        const pKey = item.platform || '其他';
+                        platCounts[pKey] = (platCounts[pKey] || 0) + 1;
+                    }
+                });
+
+                let platHTML = `
+                    <button class="filter-btn ${currentPlatformFilter === 'all' ? 'active' : ''}" onclick="filterPlatform('all')">
+                        <div class="buyer-circle-wrapper">📦</div>
+                        <div class="buyer-circle-text">全部(${currentStatusTotal})</div>
+                    </button>
+                `;
+
+                Object.keys(platCounts).sort((a, b) => platCounts[b] - platCounts[a]).forEach(pId => {
+                    const cnt = platCounts[pId];
+                    const platSetting = platformSettings.find(p => p.id === pId);
+                    const platName = (platSetting && platSetting.name) ? platSetting.name : pId;
+                    const iconInner = (platSetting && platSetting.pic)
+                        ? `<img src="${platSetting.pic}" style="width:24px;height:24px;object-fit:contain;">`
+                        : platName.charAt(0);
+                    platHTML += `
+                        <button class="filter-btn ${currentPlatformFilter === pId ? 'active' : ''}" onclick="filterPlatform('${pId.replace(/'/g, "\\'")}')">
+                            <div class="buyer-circle-wrapper">${iconInner}</div>
+                            <div class="buyer-circle-text">${platName}(${cnt})</div>
+                        </button>
+                    `;
+                });
+                buyerFilterEl.innerHTML = platHTML;
             }
 
             calculateStats();
@@ -1495,8 +1531,9 @@
             let filteredList = baseList.filter(item => {
                 const statusMatch = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
                 const buyerMatch = (userRole !== 'admin' || currentBuyerFilter === 'all') ? true : ((item.buyer || '未指定').trim() === currentBuyerFilter);
+                const platformMatch = (userRole === 'admin' || currentPlatformFilter === 'all') ? true : ((item.platform || '其他') === currentPlatformFilter);
                 const balanceMatch = isBalanceFilterActive ? (!item.fullpaid && Number(item.balance || 0) > 0 && item.status !== '完成') : true;
-                return statusMatch && buyerMatch && balanceMatch;
+                return statusMatch && buyerMatch && platformMatch && balanceMatch;
             });
 
             filteredList.sort((a, b) => {
@@ -1532,7 +1569,8 @@
                 const balVal = Number(item.balance || 0);
                 const totalCostHKD = paidVal + balVal;
 
-                let ipBadgesHTML = `<span class="buyer-badge">👤 ${item.buyer || '未指定'}</span>`;
+                // 管理員先顯示 [👤 Wyee]，團友隱藏；兩邊都照常顯示分類標籤（如：栗子）
+                let ipBadgesHTML = userRole === 'admin' ? `<span class="buyer-badge">👤 ${item.buyer || '未指定'}</span>` : '';
                 const itemIps = Array.isArray(item.ip) ? item.ip : [];
                 itemIps.forEach(val => {
                     const ipSetting = ipSettings.find(ip => ip.id === val);
@@ -1545,6 +1583,9 @@
                 const platSetting = platformSettings.find(p => p.id === item.platform);
                 const platName = (platSetting && platSetting.name) ? platSetting.name : (item.platform || '其他');
                 const platIconHTML = (platSetting && platSetting.pic) ? `<img src="${platSetting.pic}" class="platform-tag-icon">` : '🛒 ';
+                // 管理員先喺卡片中間顯示平台標籤，團友隱藏
+                const platformTagHTML = userRole === 'admin' ? `<span class="platform-tag">${platIconHTML}${platName}</span>` : '';
+
                 const isRealImage = item.pic && (item.pic.startsWith('http') || item.pic.startsWith('data:image'));
 
                 const statusButtonHTML = userRole === 'admin'
@@ -1572,7 +1613,7 @@
                             <div>
                                 <div class="goods-title">${item.item}</div>
                                 <div style="display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: 12px;">
-                                    <span class="platform-tag">${platIconHTML}${platName}</span>
+                                    ${platformTagHTML}
                                     <span style="color: var(--text-light); font-size: 11px;">總額 HKD <span class="total-cost-tag">$${totalCostHKD.toFixed(1)}</span></span>
                                 </div>
                                 <div style="font-size: 11px; color: var(--text-light); margin-top: 4px;">
@@ -1596,6 +1637,7 @@
 
         function filterStatus(status) { currentStatusFilter = status; render(); }
         function filterBuyer(buyer) { currentBuyerFilter = buyer; render(); }
+        function filterPlatform(plat) { currentPlatformFilter = plat; render(); }
         function toggleBalanceFilter() { isBalanceFilterActive = !isBalanceFilterActive; render(); }
         function changeSortMode(val) { currentSortMode = val; localStorage.setItem('gb_SortMode', val); render(); }
 
@@ -1951,9 +1993,7 @@
             updateFormIPClasses();
         }
         function toggleFormIP(val) {
-            const idx = selectedFormIPs.indexOf(val);
-            if (idx > -1) selectedFormIPs.splice(idx, 1);
-            else selectedFormIPs.push(val);
+            selectedFormIPs = selectedFormIPs[0] === val ? [] : [val];
             updateFormIPClasses();
         }
         function updateFormIPClasses() {
