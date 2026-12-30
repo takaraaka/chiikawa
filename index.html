@@ -1792,12 +1792,20 @@
                     ? `<img src="${platSetting.pic}" class="platform-tag-icon">`
                     : '🛒 ';
 
-                // 3. 左上角第一個膠囊：團長版顯示「購買平台」（大細橢圓度同原本一致，底色維持灰色）；團員版隱藏
+                // 1. 到貨日期由 "2027年1月" 轉成 "1月到貨"（如只填年份則維持原樣）
+                let arrivedBadgeHTML = '';
+                if (item.arrived && item.arrived.trim() !== '') {
+                    const mMatch = item.arrived.match(/(\d+)月/);
+                    const arrivedLabel = mMatch ? `${mMatch[1]}月到貨` : item.arrived.trim();
+                    arrivedBadgeHTML = `<span class="arrived-pill-badge">📦 ${arrivedLabel}</span>`;
+                }
+
+                // 2. 左上角第一個膠囊：團長版顯示「購買平台」；團員版顯示「X月到貨」
                 let headerLeftHTML = userRole === 'admin'
                     ? `<span class="platform-header-badge">${platIconHTML}${platName}</span>`
-                    : '';
+                    : arrivedBadgeHTML;
 
-                // 2. 緊接顯示「純圓形角色分類 Icon」（保留自訂底色，無圖時顯示首字；新增表單維持原樣）
+                // 3. 緊接顯示「純圓形角色分類 Icon」（保留自訂底色，無圖時顯示首字；新增表單維持原樣）
                 const itemIps = Array.isArray(item.ip) ? item.ip : [];
                 itemIps.forEach(val => {
                     const ipSetting = ipSettings.find(ip => ip.id === val);
@@ -1816,20 +1824,17 @@
                     ? `<span class="status-select-btn ${statusClass}" style="cursor:pointer;" onclick="toggleStatus(${actualIndex}, event)">${item.status} 🔄</span>`
                     : `<span class="status-select-btn ${statusClass}">${item.status}</span>`;
 
+                // 4. 右上角：團長版保留「X月到貨 + 狀態」，團員版只留「狀態」
+                const headerRightHTML = userRole === 'admin'
+                    ? `${arrivedBadgeHTML}${statusButtonHTML}`
+                    : `${statusButtonHTML}`;
+
                 const adminActionsHTML = userRole === 'admin' ? `
                     <div class="card-actions">
                         <button type="button" class="action-btn" onclick="duplicateGoods(${actualIndex})" style="color:#6c757d;">複製</button>
                         <button type="button" class="action-btn edit" onclick="editGoods(${actualIndex})">修改</button>
                         <button type="button" class="action-btn delete" onclick="deleteGoods(${actualIndex})">刪除</button>
                     </div>` : '';
-
-                // 1. 到貨日期由 "2027年1月" 轉成 "1月到貨"（如只填年份則維持原樣）
-                let arrivedBadgeHTML = '';
-                if (item.arrived && item.arrived.trim() !== '') {
-                    const mMatch = item.arrived.match(/(\d+)月/);
-                    const arrivedLabel = mMatch ? `${mMatch[1]}月到貨` : item.arrived.trim();
-                    arrivedBadgeHTML = `<span class="arrived-pill-badge">📦 ${arrivedLabel}</span>`;
-                }
 
                 // 統一收款明細區塊
                 const payBadge = (balVal > 0 && !item.fullpaid)
@@ -1870,8 +1875,7 @@
                     <div class="goods-header">
                         <div class="ip-badges-wrapper">${headerLeftHTML}</div>
                         <div class="header-right-badges">
-                            ${arrivedBadgeHTML}
-                            ${statusButtonHTML}
+                            ${headerRightHTML}
                         </div>
                     </div>
                     <div class="goods-body">
