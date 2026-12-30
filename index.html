@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#d85c80">
+    <meta name="apple-mobile-web-app-status-bar-style" content="#d85c80">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <title>🛍️ 代購客單查詢系統</title>
+    <link rel="icon" href="https://fav.farm/🛍️">
+    <link rel="apple-touch-icon" href="https://fav.farm/🛍️">
+    <style>
+        :root {
+            --primary-color: #d85c80;
+            --primary-light: #fbebee;
+            --bg-color: #faf6f7;
+            --card-bg: #ffffff;
+            --text-color: #4a3e41;
+            --text-light: #8c7e81;
+            --border-color: #f0e2e5;
+            --accent-sb: #ffccd5;
+            --status-pending: #ecebeb;
+            --status-shipped: #fef1cf;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        html, body {
+            background-color: var(--bg-color);
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        html::-webkit-scrollbar, body::-webkit-scrollbar, .modal-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        body {
+            color: var(--text-color);
+            padding-bottom: 100px;
+            font-size: 14px;
+        }
+
+        body.modal-open {
+            overflow: hidden !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logout-btn {
+            position: absolute;
+            right: 14px;
+            background: rgba(255, 255, 255, 0.22);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .container {
+            padding: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 登入畫面遮罩 */
+        #login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(250, 246, 247, 0.96);
+            backdrop-filter: blur(8px);
+            z-index: 95000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            width: 100%;
+            max-width: 360px;
+            border-radius: 20px;
+            padding: 28px 22px;
+            box-shadow: 0 10px 30px rgba(216, 92, 128, 0.14);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .login-box h2 {
+            font-size: 18px;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .login-box p {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        .login-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 11px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 團友專屬橫幅 */
+        .buyer-banner {
+            background: linear-gradient(135deg, #fff0f4, #ffe3eb);
+            border: 1px solid #ffd1df;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-color);
+        }
+
+        /* 3-Block Summary Dashboard */
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-item {
+            background: #fafafa;
+            padding: 8px 4px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #fdfdfd;
+            min-width: 0;
+        }
+
+        .stat-item.highlight-stat {
+            background: #fff0f3;
+            border-color: #ffe3e8;
+        }
+
+        .stat-item .value {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stat-item .label {
+            font-size: 11px;
+            color: var(--text-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Exchange Rate & System Settings */
+        .rate-setting {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 11px;
+            color: var(--text-light);
+            background: #fff;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .rate-setting.settings-active {
+            justify-content: center;
+        }
+
+        .rate-setting input[type="number"] {
+            width: 52px;
+            padding: 2px 4px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 11px;
+            -moz-appearance: textfield;
+        }
+
+        .rate-setting input[type="number"]::-webkit-outer-spin-button,
+        .rate-setting input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .system-settings-toggle {
+            color: var(--primary-color);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .hide-rate, .admin-only-hidden {
+            display: none !important;
+        }
+
+        .system-settings-panel {
+            display: none;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px dashed var(--border-color);
+            text-align: left;
+        }
+
+        .system-settings-panel.active {
+            display: block;
+        }
+
+        .settings-subpage { display: none; }
+        #subpage-title { display: block; }
+
+        .settings-section-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 6px;
+            margin-top: 10px;
+        }
+        .settings-section-title:first-of-type { margin-top: 0; }
+
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fdfafb;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .settings-add-form {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .settings-add-form input[type="text"] {
+            flex: 1;
+            padding: 4px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .settings-add-form input[type="color"] {
+            border: none;
+            width: 28px;
+            height: 28px;
+            background: none;
+            cursor: pointer;
+        }
+
+        .custom-icon-upload-wrapper {
+            border: 1px dashed var(--primary-color);
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .custom-icon-upload-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+        .settings-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .icon-clear-btn {
+            font-size: 10px;
+            font-weight: bold;
+            color: #e24a4a;
+            cursor: pointer;
+            display: none;
+        }
+
+        /* Filters */
+        .filter-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .filter-row-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+            flex: 1;
+        }
+        .filter-row::-webkit-scrollbar { display: none; }
+
+        .filter-btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            white-space: nowrap;
+            color: var(--text-color);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        #status-filters {
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 6px;
+            padding: 6px 4px 0 4px;
+        }
+
+        #status-filters .filter-btn {
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 8px 12px 10px 12px !important;
+            color: var(--text-light) !important;
+            position: relative;
+        }
+
+        #status-filters .filter-btn.active {
+            color: var(--text-color) !important;
+            font-weight: bold !important;
+        }
+
+        #status-filters .filter-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 15%;
+            width: 70%;
+            height: 3px;
+            background-color: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        /* 團友圓圈篩選列 */
+        #buyer-filters {
+            display: flex;
+            gap: 6px;
+            padding: 4px 6px;
+            align-items: flex-start;
+        }
+
+        #buyer-filters .filter-btn {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            width: 54px;
+            min-width: 54px;
+            color: var(--text-light) !important;
+        }
+
+        #buyer-filters .filter-btn.active {
+            color: var(--text-color) !important;
+            font-weight: bold;
+        }
+
+        .buyer-circle-wrapper {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            background: #ffe8ef;
+            color: var(--primary-color);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        #buyer-filters .filter-btn.active .buyer-circle-wrapper {
+            border: 2.5px solid var(--primary-color) !important;
+            transform: scale(1.05);
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .buyer-circle-text {
+            font-size: 10px;
+            line-height: 1.2;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        .sort-select {
+            background: var(--primary-light);
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            cursor: pointer;
+            outline: none;
+            margin-bottom: 4px;
+            margin-left: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        /* Card List */
+        .goods-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .goods-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .goods-card.card-completed {
+            background-color: #e9e9e9 !important;
+            border-color: #dcdcdc;
+        }
+
+        .goods-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ip-badges-wrapper {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .buyer-badge {
+            background: #d85c80;
+            color: #ffffff;
+            padding: 2px 9px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .ip-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            border: 1px solid rgba(0,0,0,0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .square-badge-icon {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            object-fit: cover;
+        }
+
+        .platform-tag {
+            background: #e9ecef;
+            color: #495057;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .platform-tag-icon {
+            width: 13px;
+            height: 13px;
+            border-radius: 2px;
+            object-fit: cover;
+        }
+
+        .status-select-btn {
+            border: none;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-pending { background-color: #f1f3f5; color: #495057; }
+        .status-shipped { background-color: #fff3cd; color: #856404; }
+        .status-arrived { background-color: #d4edda; color: #155724; }
+        .status-completed { background-color: #5c5556; color: #ffffff; }
+
+        .goods-body {
+            display: flex;
+            gap: 12px;
+        }
+
+        .goods-pic {
+            width: 115px;
+            height: 96px;
+            background: #ffffff;
+            border: 1px dashed #e0ccd0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .pic-arrived-badge {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            background: rgba(216, 92, 128, 0.85);
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .goods-pic img { width: 100%; height: 100%; object-fit: contain; }
+        .goods-pic span { font-size: 10px; color: var(--text-light); text-align: center; padding: 4px; }
+
+        .goods-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .goods-title {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .price-tag { color: var(--primary-color); font-weight: bold; }
+        .balance-tag { color: #e56b3f; font-weight: bold; }
+        .total-cost-tag { color: #55a630; font-weight: bold; }
+
+        .remarks-section {
+            font-size: 11px;
+            color: #7a6a6d;
+            background: #fff9fa;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 8px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+        .action-btn.edit { color: #4a90e2; }
+        .action-btn.delete { color: #e24a4a; }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 -3px 15px rgba(0,0,0,0.05);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            align-items: center;
+            min-height: 60px;
+            z-index: 9999;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+
+        .bottom-bar > *:nth-child(1) { justify-self: start; padding-left: 15dvw; }
+        .bottom-bar > *:nth-child(2) { justify-self: center; }
+        .bottom-bar > *:nth-child(3) { justify-self: end; padding-right: 15dvw; }
+
+        .bottom-bar span {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(216, 92, 128, 0.3);
+        }
+        .add-btn svg { width: 18px; height: 18px; }
+
+        /* Lightbox */
+        .lightbox-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 20000;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .lightbox-overlay.active { display: flex; }
+        .lightbox-content { max-width: 90vw; max-height: 80vh; border-radius: 8px; object-fit: contain; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex !important; }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 12px 16px 18px;
+            border-radius: 16px;
+            width: 92%;
+            max-width: 420px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            max-height: 82dvh;
+            overflow-y: auto !important;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .form-group { margin-bottom: 12px; min-width: 0; }
+        .form-group label { display: block; font-size: 12px; color: var(--text-light); margin-bottom: 4px; }
+
+        .form-control {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fafafa;
+        }
+        input.form-control, select.form-control { height: 36px; }
+        .form-control:focus { outline: none; border-color: var(--primary-color); background: white; }
+
+        .form-row, .financial-row-form { display: flex; gap: 10px; margin-bottom: 12px; }
+        .form-row .form-group, .financial-row-form .form-group { flex: 1; min-width: 0; margin-bottom: 0; }
+
+        .dropdown-double-row { display: flex; gap: 6px; }
+        .dropdown-double-row select { flex: 1; min-width: 0; }
+
+        .ip-tags-container { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+        .ip-tag-option {
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .ip-tag-option.unselected { background: #f1f3f5 !important; color: var(--text-color) !important; border-color: transparent !important; }
+
+        .submit-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .checkbox-group { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+        .checkbox-group input { width: 18px; height: 18px; }
+
+        .upload-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: #fafafa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .upload-preview {
+            width: 56px; height: 56px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: #f1f3f5;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .upload-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+        .upload-btn-wrapper { position: relative; overflow: hidden; flex: 1; }
+        .upload-btn-wrapper input[type=file] { font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; }
+        .upload-btn-styled {
+            border: 1px dashed var(--primary-color);
+            color: var(--primary-color);
+            background: white;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            display: block;
+        }
+
+        /* Loading 遮罩 */
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(250, 246, 247, 0.94);
+            backdrop-filter: blur(4px);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.3s ease;
+        }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 12px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Desktop 2-3 欄排版 */
+        @media (min-width: 820px) {
+            .container { max-width: 1160px !important; width: 92% !important; }
+            #goods-container {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 16px !important;
+                align-items: stretch !important;
+            }
+            #goods-container > div {
+                margin-bottom: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+            }
+            #buyer-filters { flex-wrap: wrap !important; gap: 10px !important; }
+        }
+        @media (min-width: 1100px) {
+            #goods-container { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading 遮罩 -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div style="color: var(--primary-color); font-weight: bold; font-size: 12px;">🛍️ 正在讀取訂單資料...</div>
+    </div>
+
+    <!-- 登入驗證畫面 -->
+    <div id="login-overlay" style="display: none;">
+        <div class="login-box">
+            <h2>🛍️ 代購客單查詢</h2>
+            <p>團友請輸入你的<strong>下單人名稱 / IG名</strong>查詢訂單進度；<br>團主請輸入管理密碼登入。</p>
+            <input type="text" id="login-code-input" class="login-input" placeholder="請輸入下單人名稱..." onkeydown="if(event.key==='Enter') handleLogin()">
+            <button type="button" class="login-btn" onclick="handleLogin()">進入系統 ✨</button>
+        </div>
+    </div>
+
+    <header>
+        <span id="main-header">🛍️ 代購客單管理系統</span>
+        <button type="button" class="logout-btn" onclick="logoutUser()">切換帳號</button>
+    </header>
+
+    <div class="container">
+        <!-- 團友專屬提示橫幅 -->
+        <div id="buyer-welcome-banner" class="buyer-banner admin-only-hidden">
+            <span>👋 歡迎你，<strong id="banner-buyer-name" style="color: var(--primary-color);"></strong>！以下為你的專屬訂單紀錄：</span>
+            <span style="font-size: 11px; color: var(--text-light);">點擊尾款框可篩選未付項目</span>
+        </div>
+
+        <!-- 3 格儀表板 -->
+        <div class="summary-card">
+            <div class="stat-item highlight-stat">
+                <div class="label" id="stat-label-1">現貨 / 已到貨 📦</div>
+                <div class="value" id="imminent-count">0 件</div>
+            </div>
+            <div class="stat-item">
+                <div class="label" id="stat-label-2">未完成訂單 ⌛</div>
+                <div class="value" id="pending-count">0 件</div>
+            </div>
+            <div class="stat-item" id="balance-stat-card" onclick="toggleBalanceFilter()" style="cursor: pointer;">
+                <div class="label" id="stat-label-3">待收尾款 (HKD) 💸</div>
+                <div class="value" id="total-balance">$0</div>
+            </div>
+        </div>
+
+        <!-- 匯率與系統設定列（僅管理員可見） -->
+        <div class="rate-setting admin-only" id="rate-setting-wrapper">
+            <div id="rate-container">💰 預設匯率 1 RMB = <input type="number" step="0.001" id="global-rate" value="1.16" oninput="updateGlobalRate()"> HKD</div>
+            <span class="system-settings-toggle" onclick="toggleSystemSettings()">⚙️ 系統設定</span>
+        </div>
+
+        <!-- 系統設定面板（僅管理員可見） -->
+        <div class="system-settings-panel admin-only" id="system-settings-panel">
+            <div id="settings-menu-tabs" style="display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; overflow-x: auto;">
+                <button class="settings-btn" id="tab-btn-title" onclick="switchSettingsSubPage('title')" style="background: var(--primary-light); color: var(--primary-color);">✍️ 標題</button>
+                <button class="settings-btn" id="tab-btn-ip" onclick="switchSettingsSubPage('ip')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🎨 分類標籤</button>
+                <button class="settings-btn" id="tab-btn-platform" onclick="switchSettingsSubPage('platform')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🛒 來源/平台</button>
+                <button class="settings-btn" id="tab-btn-system" onclick="switchSettingsSubPage('system')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🔗 分享連結</button>
+            </div>
+
+            <div id="subpage-title" class="settings-subpage">
+                <div class="settings-section-title">✍️ 自訂系統標題</div>
+                <div class="settings-add-form">
+                    <input type="text" id="custom-header-title" placeholder="輸入新的網頁標題">
+                    <button class="settings-btn" onclick="updateHeaderTitle()">儲存標題</button>
+                </div>
+            </div>
+
+            <div id="subpage-ip" class="settings-subpage" style="display: none;">
+                <div class="settings-section-title">🎨 商品分類標籤管理</div>
+                <div class="settings-list" id="ip-manager-list"></div>
+                <div class="settings-add-form">
+                    <input type="hidden" id="edit-ip-id">
+                    <input type="text" id="new-ip-name" placeholder="分類名稱 (如: Sanrio)">
+                    <input type="color" id="new-ip-color" value="#ffccd5">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div class="custom-icon-upload-wrapper" onclick="document.getElementById('new-ip-file').click()">
+                            <span id="new-ip-icon-placeholder">📷</span>
+                            <img id="new-ip-icon-preview" style="display:none;">
+                        </div>
+                        <span class="icon-clear-btn" id="ip-icon-clear-btn" onclick="clearIpIconUpload()">清除 ✕</span>
+                    </div>
+                    <input type="file" id="new-ip-file" accept="image/*" style="display:none;" onchange="handleIpIconUpload(event)">
+                    <input type="hidden" id="new-ip-pic">
+                    <button class="settings-btn" id="ip-submit-btn" onclick="addNewIp()">＋新增</button>
+                </div>
+            </div>
+
+            <div id="subpage-platform" class="settings-subpage" style="display: none;">
+                <div class="settings-section-title">🛒 貨源 / 平台管理</div>
+                <div class="settings-list" id="platform-manager-list"></div>
+                <div class="settings-add-form">
+                    <input type="hidden" id="edit-platform-id">
+                    <input type="text" id="new-platform-name" placeholder="平台名稱">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div class="custom-icon-upload-wrapper" onclick="document.getElementById('new-platform-file').click()">
+                            <span id="new-platform-icon-placeholder">📷</span>
+                            <img id="new-platform-icon-preview" style="display:none;">
+                        </div>
+                        <span class="icon-clear-btn" id="platform-icon-clear-btn" onclick="clearPlatformIconUpload()">清除 ✕</span>
+                    </div>
+                    <input type="file" id="new-platform-file" accept="image/*" style="display:none;" onchange="handlePlatformIconUpload(event)">
+                    <input type="hidden" id="new-platform-pic">
+                    <button class="settings-btn" id="platform-submit-btn" onclick="addNewPlatform()">＋新增</button>
+                </div>
+            </div>
+
+            <div id="subpage-system" class="settings-subpage" style="display: none;">
+                <div class="settings-section-title">🔗 團友專屬查詢連結產生器</div>
+                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px;">選擇團友名稱即可複製專屬免輸入查詢網址，直接傳給客人：</p>
+                <div class="settings-add-form">
+                    <select id="share-buyer-select" class="form-control" style="height: 30px; font-size: 12px;"></select>
+                    <button class="settings-btn" type="button" onclick="copyBuyerShareLink()" style="height: 30px; white-space: nowrap;">📋 複製連結</button>
+                </div>
+                <hr style="border: none; border-top: 1px dashed var(--border-color); margin: 12px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <button class="settings-btn" type="button" onclick="forceHardRefresh()">⚡ 強制刷新網頁</button>
+                    <button class="action-btn delete" type="button" onclick="forceClearLocalStorage()" style="font-size: 11px; font-weight: bold;">🧹 清理本地快取</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 狀態與團友篩選 -->
+        <div class="filter-section">
+            <div>
+                <div class="filter-row" id="status-filters"></div>
+            </div>
+            <div>
+                <div class="filter-row-container">
+                    <!-- 團友圓圈列（僅管理員可見） -->
+                    <div class="filter-row admin-only" id="buyer-filters"></div>
+                    <select class="sort-select" id="sort-select" onchange="changeSortMode(this.value)">
+                        <option value="order_desc">🛒 下單日 ▼</option>
+                        <option value="order_asc">🛒 下單日 ▲</option>
+                        <option value="arrived_desc">📅 到貨日 ▼</option>
+                        <option value="arrived_asc">📅 到貨日 ▲</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 訂單卡片列表 -->
+        <div class="goods-list" id="goods-container"></div>
+    </div>
+
+    <!-- 底部操作列（僅管理員可見） -->
+    <div class="bottom-bar admin-only" id="admin-bottom-bar">
+        <span onclick="exportData()">💾 備份</span>
+        <button type="button" class="add-btn" onclick="openModal('add')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        </button>
+        <span onclick="importData()">📂 導入</span>
+    </div>
+
+    <!-- 圖片放大預覽 -->
+    <div class="lightbox-overlay" id="lightbox" onclick="closeLightbox()">
+        <img class="lightbox-content" id="lightbox-img" src="" alt="圖片放大預覽">
+    </div>
+
+    <!-- 新增/修改客單 Modal -->
+    <div class="modal" id="goods-modal">
+        <div class="modal-content">
+            <div class="modal-title">
+                <span id="modal-action-title">新增客單記錄</span>
+                <button type="button" class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="goods-form" onsubmit="saveGoods(event)">
+                <input type="hidden" id="edit-index">
+
+                <!-- 新增：下單人名稱（團友登入查詢依據） -->
+                <div class="form-group">
+                    <label>👤 下單人名稱 / IG名 * (團友用此名稱登入查詢)</label>
+                    <input type="text" id="form-buyer" class="form-control" list="buyer-datalist" placeholder="例如: Amy / @amy_chan" required>
+                    <datalist id="buyer-datalist"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <label>貨品名稱 *</label>
+                    <input type="text" id="form-item" class="form-control" placeholder="例如: Kuromi 掛件 x 1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>分類標籤 (可多選)</label>
+                    <div class="ip-tags-container" id="form-ip-container"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>下單日期</label>
+                        <input type="date" id="form-date" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>預計到貨(年/月)</label>
+                        <div class="dropdown-double-row">
+                            <input type="number" id="form-arrived-year" class="form-control" placeholder="年" min="2026" max="2100">
+                            <input type="number" id="form-arrived-month" class="form-control" placeholder="月" min="1" max="12">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>貨物狀態</label>
+                        <select id="form-status" class="form-control">
+                            <option value="待發貨">待發貨</option>
+                            <option value="已發貨">已發貨</option>
+                            <option value="現貨">現貨</option>
+                            <option value="完成">完成</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>貨源 / 平台</label>
+                        <select id="form-platform" class="form-control"></select>
+                    </div>
+                </div>
+
+                <div class="financial-row-form">
+                    <div class="form-group">
+                        <label>已付金額</label>
+                        <div class="dropdown-double-row">
+                            <select id="form-currency" class="form-control" style="flex: 0.45;" onchange="calculateConvertedPrice()">
+                                <option value="HKD">HKD</option>
+                                <option value="RMB">RMB</option>
+                            </select>
+                            <input type="number" step="0.01" id="form-paid" class="form-control" style="flex: 0.6;" placeholder="金額" oninput="calculateConvertedPrice()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>尾款金額</label>
+                        <div class="dropdown-double-row">
+                            <select id="form-balance-currency" class="form-control" style="flex: 0.45;" onchange="calculateConvertedPrice()">
+                                <option value="HKD">HKD</option>
+                                <option value="RMB">RMB</option>
+                            </select>
+                            <input type="number" step="0.1" id="form-balance" class="form-control" style="flex: 0.6;" placeholder="金額" oninput="calculateConvertedPrice()">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="conversion-preview" style="font-size:11px; color:var(--primary-color); margin-top:-6px; margin-bottom:6px;"></div>
+
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="form-fullpaid">
+                        <label for="form-fullpaid" style="margin-bottom:0; font-size:12px; cursor:pointer;">已全付 (Full Paid)</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>貨品相片</label>
+                    <div class="upload-container">
+                        <div class="upload-preview" id="pic-preview">
+                            <span style="font-size:10px; color:var(--text-light);">📸 無圖</span>
+                        </div>
+                        <div class="upload-btn-wrapper">
+                            <button type="button" class="upload-btn-styled">選擇相簿 / 拍照</button>
+                            <input type="file" id="form-file" accept="image/*" onchange="handleImageUpload(event)">
+                        </div>
+                        <button type="button" class="action-btn delete" style="font-size:11px;font-weight:bold;" onclick="clearUploadedImage()">清除</button>
+                    </div>
+                    <input type="hidden" id="form-pic">
+                </div>
+
+                <div class="form-group">
+                    <label>備註 (團友亦可見)</label>
+                    <textarea id="form-remarks" class="form-control" rows="2" placeholder="例如: 順豐到付 / 面交"></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">儲存客單</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 防爆 LocalStorage
+        (function() {
+            const originalSetItem = localStorage.setItem.bind(localStorage);
+            localStorage.setItem = function(key, value) {
+                try { originalSetItem(key, value); } catch (e) { console.warn('LocalStorage 空間不足:', key); }
+            };
+        })();
+
+        // 🔐 權限與雲端設定（獨立資料庫 Key，唔會影響你原本個人手帳）
+        const ADMIN_PASSCODE = "admin-mickey";
+        const CLOUD_DB_KEY = "chiikawa_groupbuy_v1";
+        const SUPABASE_URL = "https://knmqsvsnccftshmcijxk.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_c_2lOi4u_oEXGz-aY6Bcvw_u-ZAo-fD";
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let userRole = null; // 'admin' | 'buyer'
+        let loggedInBuyer = "";
+        let isDownloading = false;
+
+        const defaultIpSettings = [
+            { id: "SANRIO", name: "Sanrio", color: "#ffe3e8", textColor: "#d85c80", pic: "" },
+            { id: "CHIIKAWA", name: "Chiikawa", color: "#fef1cf", textColor: "#9e7715", pic: "" },
+            { id: "KOREA", name: "韓國文創", color: "#e3f0ff", textColor: "#3b7ec4", pic: "" },
+            { id: "OTHERS", name: "其他", color: "#ecebeb", textColor: "#5c5556", pic: "" }
+        ];
+
+        const defaultPlatformSettings = [
+            { id: "官網", name: "官網", pic: "" },
+            { id: "門市", name: "門市", pic: "" },
+            { id: "淘寶", name: "淘寶", pic: "" },
+            { id: "其他", name: "其他", pic: "" }
+        ];
+
+        let goodsList = [];
+        let globalRate = parseFloat(localStorage.getItem('gb_Rate')) || 1.16;
+        let ipSettings = JSON.parse(localStorage.getItem('gb_IpSettings')) || defaultIpSettings;
+        let platformSettings = JSON.parse(localStorage.getItem('gb_PlatformSettings')) || defaultPlatformSettings;
+        let headerTitle = localStorage.getItem('gb_HeaderTitle') || "🛍️ 拼團管理系統";
+        let currentSortMode = localStorage.getItem('gb_SortMode') || 'order_desc';
+
+        let selectedFormIPs = [];
+        let currentStatusFilter = 'all';
+        let currentBuyerFilter = 'all';
+        let isBalanceFilterActive = false;
+
+        document.addEventListener("DOMContentLoaded", async function() {
+            const loader = document.getElementById('loading-overlay');
+            document.getElementById('global-rate').value = globalRate;
+            document.getElementById('sort-select').value = currentSortMode;
+
+            // 先從雲端拉取最新代購資料庫
+            isDownloading = true;
+            await loadCloudData();
+            isDownloading = false;
+
+            // 檢查網址參數 (?buyer=xxx) 或上次登入狀態
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlBuyer = urlParams.get('buyer');
+            const savedAuth = localStorage.getItem('gb_AuthCode');
+
+            if (urlBuyer && urlBuyer.trim() !== '') {
+                loginAsBuyer(urlBuyer.trim());
+            } else if (savedAuth) {
+                applyAuthCode(savedAuth, true);
+            } else {
+                showLoginScreen();
+            }
+
+            if (loader) {
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.display = 'none'; }, 300);
+            }
+        });
+
+        function showLoginScreen() {
+            document.getElementById('login-overlay').style.display = 'flex';
+        }
+
+        function handleLogin() {
+            const code = document.getElementById('login-code-input').value.trim();
+            if (!code) return alert("請輸入你的下單人名稱或密碼！");
+            applyAuthCode(code, false);
+        }
+
+        function applyAuthCode(code, isAuto) {
+            if (code === ADMIN_PASSCODE) {
+                userRole = 'admin';
+                loggedInBuyer = '';
+                localStorage.setItem('gb_AuthCode', ADMIN_PASSCODE);
+                document.getElementById('login-overlay').style.display = 'none';
+                setupRoleUI();
+            } else {
+                loginAsBuyer(code, isAuto);
+            }
+        }
+
+        function loginAsBuyer(buyerName, isAuto = false) {
+            // 檢查資料庫中有沒有此團友（不分大小寫）
+            const matched = goodsList.some(g => (g.buyer || '').trim().toLowerCase() === buyerName.toLowerCase());
+            if (!matched && !isAuto) {
+                alert(`找不到下單人「${buyerName}」的訂單紀錄，請確認名稱是否與落單時一致！`);
+                return;
+            }
+            userRole = 'buyer';
+            loggedInBuyer = buyerName;
+            localStorage.setItem('gb_AuthCode', buyerName);
+            document.getElementById('login-overlay').style.display = 'none';
+            setupRoleUI();
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('gb_AuthCode');
+            // 清除網址上的 ?buyer= 參數
+            if (window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            userRole = null;
+            loggedInBuyer = '';
+            document.getElementById('login-code-input').value = '';
+            showLoginScreen();
+        }
+
+        function setupRoleUI() {
+            document.getElementById('main-header').innerText = headerTitle;
+            document.getElementById('custom-header-title').value = headerTitle;
+
+            const adminEls = document.querySelectorAll('.admin-only');
+            const banner = document.getElementById('buyer-welcome-banner');
+
+            if (userRole === 'admin') {
+                adminEls.forEach(el => el.classList.remove('admin-only-hidden'));
+                banner.classList.add('admin-only-hidden');
+                document.getElementById('stat-label-1').innerText = '現貨 / 待交收 📦';
+                document.getElementById('stat-label-2').innerText = '未完成 ⌛';
+                document.getElementById('stat-label-3').innerText = '待收尾款 (HKD) 💸';
+                renderSettingsManager();
+                renderFormPlatforms();
+                renderFormIpTags();
+            } else {
+                adminEls.forEach(el => el.classList.add('admin-only-hidden'));
+                banner.classList.remove('admin-only-hidden');
+                document.getElementById('banner-buyer-name').innerText = loggedInBuyer;
+                document.getElementById('stat-label-1').innerText = '已到貨 / 現貨 📦';
+                document.getElementById('stat-label-2').innerText = '待收貨件 ⌛';
+                document.getElementById('stat-label-3').innerText = '待付尾款 (HKD) 💸';
+            }
+
+            currentStatusFilter = 'all';
+            currentBuyerFilter = 'all';
+            isBalanceFilterActive = false;
+            render();
+        }
+
+        // 雲端資料讀取
+        async function loadCloudData() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('user_data')
+                    .select('data_json')
+                    .eq('secret_key', CLOUD_DB_KEY)
+                    .single();
+
+                if (data && data.data_json) {
+                    const p = typeof data.data_json === 'string' ? JSON.parse(data.data_json) : data.data_json;
+                    if (Array.isArray(p.goodsList)) goodsList = p.goodsList;
+                    if (p.globalRate) globalRate = parseFloat(p.globalRate);
+                    if (p.ipSettings) ipSettings = p.ipSettings;
+                    if (p.platformSettings) platformSettings = p.platformSettings;
+                    if (p.headerTitle) headerTitle = p.headerTitle;
+
+                    document.getElementById('global-rate').value = globalRate;
+                    localStorage.setItem('gb_Data', JSON.stringify(goodsList));
+                } else {
+                    goodsList = JSON.parse(localStorage.getItem('gb_Data')) || [];
+                }
+            } catch (e) {
+                console.error("雲端讀取失敗，改用本地快取:", e);
+                goodsList = JSON.parse(localStorage.getItem('gb_Data')) || [];
+            }
+        }
+
+        async function pushToCloud() {
+            if (isDownloading || userRole !== 'admin') return;
+            const payload = { goodsList, globalRate, ipSettings, platformSettings, headerTitle };
+            try {
+                await supabaseClient.from('user_data').upsert({
+                    secret_key: CLOUD_DB_KEY,
+                    data_json: payload,
+                    updated_at: new Date().toISOString()
+                });
+            } catch (e) { console.error("雲端儲存失敗:", e); }
+        }
+
+        function saveData() {
+            if (userRole !== 'admin') return;
+            localStorage.setItem('gb_Data', JSON.stringify(goodsList));
+            pushToCloud();
+            render();
+        }
+
+        function getVisibleGoodsBase() {
+            if (userRole === 'admin') return goodsList;
+            return goodsList.filter(item => (item.buyer || '').trim().toLowerCase() === loggedInBuyer.toLowerCase());
+        }
+
+        function calculateStats() {
+            const baseList = getVisibleGoodsBase();
+            let readyCount = 0, pendingCount = 0, balTotalHKD = 0;
+
+            baseList.forEach(item => {
+                if (item.status !== '完成') {
+                    pendingCount++;
+                    if (item.status === '現貨') readyCount++;
+                }
+                if (!item.fullpaid && item.status !== '完成') {
+                    const balInHKD = (item.balanceCurrency || 'HKD') === 'RMB'
+                        ? (Number(item.balance || 0) * globalRate)
+                        : Number(item.balance || 0);
+                    balTotalHKD += balInHKD;
+                }
+            });
+
+            document.getElementById('imminent-count').innerText = readyCount + " 件";
+            document.getElementById('pending-count').innerText = pendingCount + " 件";
+            document.getElementById('total-balance').innerText = `$${Math.round(balTotalHKD)}`;
+        }
+
+        function render() {
+            const baseList = getVisibleGoodsBase();
+            const activeGoods = baseList.filter(item => item.status !== '完成');
+            const totalAll = activeGoods.length;
+
+            // 狀態統計
+            let statusCounts = { '待發貨': 0, '已發貨': 0, '現貨': 0, '完成': 0 };
+            baseList.forEach(item => {
+                if (statusCounts.hasOwnProperty(item.status)) statusCounts[item.status]++;
+            });
+
+            const statusContainer = document.getElementById('status-filters');
+            let statusHTML = `<button class="filter-btn ${currentStatusFilter === 'all' ? 'active' : ''}" onclick="filterStatus('all')">全部 (${totalAll})</button>`;
+            ['待發貨', '已發貨', '現貨', '完成'].forEach(st => {
+                const c = statusCounts[st] || 0;
+                statusHTML += `<button class="filter-btn ${currentStatusFilter === st ? 'active' : ''}" onclick="filterStatus('${st}')">${st}${c > 0 ? ` (${c})` : ''}</button>`;
+            });
+            statusContainer.innerHTML = statusHTML;
+
+            // 管理員模式：渲染團友圓圈篩選列 & Datalist
+            if (userRole === 'admin') {
+                const buyerCounts = {};
+                const allBuyersSet = new Set();
+
+                goodsList.forEach(item => {
+                    const bName = (item.buyer || '未指定').trim();
+                    allBuyersSet.add(bName);
+                    const matchStatus = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
+                    if (matchStatus) {
+                        buyerCounts[bName] = (buyerCounts[bName] || 0) + 1;
+                    }
+                });
+
+                // 更新新增表單的自動補全名單與分享連結下拉選單
+                const datalist = document.getElementById('buyer-datalist');
+                const shareSelect = document.getElementById('share-buyer-select');
+                if (datalist) datalist.innerHTML = [...allBuyersSet].map(b => `<option value="${b}">`).join('');
+                if (shareSelect) shareSelect.innerHTML = [...allBuyersSet].map(b => `<option value="${b}">${b}</option>`).join('');
+
+                const buyerFilterEl = document.getElementById('buyer-filters');
+                const currentStatusTotal = currentStatusFilter === 'all' ? totalAll : (statusCounts[currentStatusFilter] || 0);
+                let buyerHTML = `
+                    <button class="filter-btn ${currentBuyerFilter === 'all' ? 'active' : ''}" onclick="filterBuyer('all')">
+                        <div class="buyer-circle-wrapper">👥</div>
+                        <div class="buyer-circle-text">全部(${currentStatusTotal})</div>
+                    </button>
+                `;
+
+                Object.keys(buyerCounts).sort((a, b) => buyerCounts[b] - buyerCounts[a]).forEach(bName => {
+                    const cnt = buyerCounts[bName];
+                    const initial = bName.replace(/^@/, '').charAt(0).toUpperCase() || '客';
+                    buyerHTML += `
+                        <button class="filter-btn ${currentBuyerFilter === bName ? 'active' : ''}" onclick="filterBuyer('${bName.replace(/'/g, "\\'")}')">
+                            <div class="buyer-circle-wrapper">${initial}</div>
+                            <div class="buyer-circle-text">${bName}(${cnt})</div>
+                        </button>
+                    `;
+                });
+                buyerFilterEl.innerHTML = buyerHTML;
+            }
+
+            calculateStats();
+
+            const balCard = document.getElementById('balance-stat-card');
+            if (isBalanceFilterActive) {
+                balCard.classList.add('highlight-stat');
+                balCard.style.border = '1px solid var(--primary-color)';
+            } else {
+                balCard.classList.remove('highlight-stat');
+                balCard.style.border = '1px solid #fdfdfd';
+            }
+
+            // 過濾顯示卡片
+            let filteredList = baseList.filter(item => {
+                const statusMatch = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
+                const buyerMatch = (userRole !== 'admin' || currentBuyerFilter === 'all') ? true : ((item.buyer || '未指定').trim() === currentBuyerFilter);
+                const balanceMatch = isBalanceFilterActive ? (!item.fullpaid && Number(item.balance || 0) > 0 && item.status !== '完成') : true;
+                return statusMatch && buyerMatch && balanceMatch;
+            });
+
+            filteredList.sort((a, b) => {
+                if (currentSortMode.startsWith('arrived')) {
+                    let tA = parseArrivalDate(a.arrived), tB = parseArrivalDate(b.arrived);
+                    if (tA === null) return 1; if (tB === null) return -1;
+                    return currentSortMode === 'arrived_desc' ? tA - tB : tB - tA;
+                } else {
+                    let dA = a.date ? new Date(a.date).getTime() : 0, dB = b.date ? new Date(b.date).getTime() : 0;
+                    return currentSortMode === 'order_desc' ? dB - dA : dA - dB;
+                }
+            });
+
+            const container = document.getElementById('goods-container');
+            container.innerHTML = '';
+
+            if (filteredList.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-light); grid-column: 1 / -1;">暫時無相關訂單紀錄 ✨</div>`;
+                return;
+            }
+
+            filteredList.forEach(item => {
+                const actualIndex = goodsList.indexOf(item);
+                const card = document.createElement('div');
+                card.className = item.status === '完成' ? 'goods-card card-completed' : 'goods-card';
+
+                let statusClass = 'status-pending';
+                if (item.status === '已發貨') statusClass = 'status-shipped';
+                if (item.status === '現貨') statusClass = 'status-arrived';
+                if (item.status === '完成') statusClass = 'status-completed';
+
+                const isRMB = item.currency === 'RMB';
+                const originalPaidDisplay = `${isRMB ? '¥' : '$'}${Number(item.paid || 0).toFixed(2)}`;
+                const balCurrency = item.balanceCurrency || 'HKD';
+                const totalCostHKD = (isRMB ? (item.paid * globalRate) : item.paid) + (balCurrency === 'RMB' ? ((item.balance || 0) * globalRate) : (item.balance || 0));
+
+                let ipBadgesHTML = `<span class="buyer-badge">👤 ${item.buyer || '未指定'}</span>`;
+                const itemIps = Array.isArray(item.ip) ? item.ip : [];
+                itemIps.forEach(val => {
+                    const ipSetting = ipSettings.find(ip => ip.id === val);
+                    if (ipSetting) {
+                        const iconTag = ipSetting.pic ? `<img src="${ipSetting.pic}" class="square-badge-icon">` : '';
+                        ipBadgesHTML += `<span class="ip-badge" style="background-color: ${ipSetting.color}; color: ${ipSetting.textColor || getContrastYIQ(ipSetting.color)}">${iconTag}${ipSetting.name}</span>`;
+                    }
+                });
+
+                const platSetting = platformSettings.find(p => p.id === item.platform);
+                const platName = (platSetting && platSetting.name) ? platSetting.name : (item.platform || '其他');
+                const platIconHTML = (platSetting && platSetting.pic) ? `<img src="${platSetting.pic}" class="platform-tag-icon">` : '🛒 ';
+                const isRealImage = item.pic && (item.pic.startsWith('http') || item.pic.startsWith('data:image'));
+
+                // 僅管理員可點擊切換狀態及顯示操作按鈕
+                const statusButtonHTML = userRole === 'admin'
+                    ? `<span class="status-select-btn ${statusClass}" style="cursor:pointer;" onclick="toggleStatus(${actualIndex}, event)">${item.status} 🔄</span>`
+                    : `<span class="status-select-btn ${statusClass}">${item.status}</span>`;
+
+                const adminActionsHTML = userRole === 'admin' ? `
+                    <div class="card-actions">
+                        <button type="button" class="action-btn" onclick="duplicateGoods(${actualIndex})" style="color:#6c757d;">複製</button>
+                        <button type="button" class="action-btn edit" onclick="editGoods(${actualIndex})">修改</button>
+                        <button type="button" class="action-btn delete" onclick="deleteGoods(${actualIndex})">刪除</button>
+                    </div>` : '';
+
+                card.innerHTML = `
+                    <div class="goods-header">
+                        <div class="ip-badges-wrapper">${ipBadgesHTML}</div>
+                        ${statusButtonHTML}
+                    </div>
+                    <div class="goods-body">
+                        <div class="goods-pic" onclick="${isRealImage ? `openLightbox('${item.pic}', event)` : ''}">
+                            ${isRealImage ? `<img src="${item.pic}">` : `<span>📸 暫無相片</span>`}
+                            ${(item.arrived && item.arrived.trim() !== '') ? `<div class="pic-arrived-badge">📦 ${item.arrived}</div>` : ''}
+                        </div>
+                        <div class="goods-details">
+                            <div>
+                                <div class="goods-title">${item.item}</div>
+                                <div style="display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: 12px;">
+                                    <span class="platform-tag">${platIconHTML}${platName}</span>
+                                    <span style="color: var(--text-light); font-size: 11px;">總額 HKD <span class="total-cost-tag">${totalCostHKD.toFixed(2)}</span></span>
+                                </div>
+                                <div style="font-size: 11px; color: var(--text-light); margin-top: 4px;">
+                                    📅 ${item.date || '無日期'} 下單
+                                </div>
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-light); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px;">
+                                <span>已付: <span class="price-tag">${originalPaidDisplay}</span></span>
+                                <span>尾款: ${item.balance ? `<span class="balance-tag">${(balCurrency === 'RMB' ? '¥' : '$') + item.balance}</span>` : `無`}</span>
+                                <span>${item.balance > 0 && !item.fullpaid ? '<span style="color:#e56b3f; font-weight:bold;">⏳ 待付尾款</span>' : '<span style="color:#55a630; font-weight:bold;">✅ 已全付</span>'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${item.remarks ? `<div class="remarks-section">📝 ${item.remarks}</div>` : ''}
+                    ${adminActionsHTML}
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function filterStatus(status) { currentStatusFilter = status; render(); }
+        function filterBuyer(buyer) { currentBuyerFilter = buyer; render(); }
+        function toggleBalanceFilter() { isBalanceFilterActive = !isBalanceFilterActive; render(); }
+        function changeSortMode(val) { currentSortMode = val; localStorage.setItem('gb_SortMode', val); render(); }
+
+        function toggleStatus(index, event) {
+            if (userRole !== 'admin') return;
+            if (event) event.stopPropagation();
+            const flow = ['待發貨', '已發貨', '現貨', '完成'];
+            const nextIdx = (flow.indexOf(goodsList[index].status) + 1) % flow.length;
+            goodsList[index].status = flow[nextIdx];
+            saveData();
+        }
+
+        function copyBuyerShareLink() {
+            const buyer = document.getElementById('share-buyer-select').value;
+            if (!buyer) return alert('目前未有團友紀錄！');
+            const shareUrl = `${window.location.origin}${window.location.pathname}?buyer=${encodeURIComponent(buyer)}`;
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                alert(`✅ 已複製「${buyer}」嘅專屬查詢連結：\n\n${shareUrl}\n\n傳送俾佢就可以直接睇到自己啲貨！`);
+            }).catch(() => {
+                prompt('請複製以下專屬查詢連結：', shareUrl);
+            });
+        }
+
+        // --- Modal 與表單操作 ---
+        function openModal(action, index = null) {
+            if (userRole !== 'admin') return;
+            const modal = document.getElementById('goods-modal');
+            document.getElementById('goods-form').reset();
+            clearUploadedImage();
+            document.getElementById('conversion-preview').innerText = '';
+            renderFormIpTags();
+            renderFormPlatforms();
+
+            if (action === 'edit' && index !== null) {
+                document.getElementById('modal-action-title').innerText = '修改客單記錄';
+                const item = goodsList[index];
+                document.getElementById('edit-index').value = index;
+                document.getElementById('form-buyer').value = item.buyer || '';
+                document.getElementById('form-item').value = item.item;
+                selectedFormIPs = Array.isArray(item.ip) ? [...item.ip] : [];
+                updateFormIPClasses();
+                document.getElementById('form-status').value = item.status;
+                document.getElementById('form-date').value = item.date;
+
+                let yVal = '', mVal = '';
+                if (item.arrived) {
+                    const yM = item.arrived.match(/(\d+)年/), mM = item.arrived.match(/(\d+)月/);
+                    if (yM) yVal = yM[1]; if (mM) mVal = mM[1];
+                }
+                document.getElementById('form-arrived-year').value = yVal;
+                document.getElementById('form-arrived-month').value = mVal;
+                document.getElementById('form-paid').value = item.paid;
+                document.getElementById('form-currency').value = item.currency || 'HKD';
+                document.getElementById('form-balance').value = item.balance;
+                document.getElementById('form-balance-currency').value = item.balanceCurrency || 'HKD';
+                document.getElementById('form-platform').value = platformSettings.some(p => p.id === item.platform) ? item.platform : '其他';
+                document.getElementById('form-fullpaid').checked = item.fullpaid;
+                document.getElementById('form-pic').value = item.pic;
+                document.getElementById('form-remarks').value = item.remarks;
+
+                if (item.pic && (item.pic.startsWith('http') || item.pic.startsWith('data:image'))) {
+                    document.getElementById('pic-preview').innerHTML = `<img src="${item.pic}">`;
+                }
+                calculateConvertedPrice();
+            } else {
+                document.getElementById('modal-action-title').innerText = '新增客單記錄';
+                document.getElementById('edit-index').value = '';
+                if (currentBuyerFilter !== 'all') document.getElementById('form-buyer').value = currentBuyerFilter;
+                selectedFormIPs = ipSettings.length > 0 ? [ipSettings[0].id] : [];
+                updateFormIPClasses();
+                document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('form-currency').value = 'HKD';
+                document.getElementById('form-balance-currency').value = 'HKD';
+                document.getElementById('form-arrived-year').value = new Date().getFullYear();
+                if (platformSettings.length > 0) document.getElementById('form-platform').value = platformSettings[0].id;
+            }
+
+            document.body.classList.add('modal-open');
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('goods-modal').classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+
+        function saveGoods(event) {
+            event.preventDefault();
+            if (userRole !== 'admin') return;
+            const index = document.getElementById('edit-index').value;
+            const y = document.getElementById('form-arrived-year').value.trim();
+            const m = document.getElementById('form-arrived-month').value.trim();
+            const combined = (y || m) ? `${y ? y + '年' : ''}${m ? m + '月' : ''}` : '';
+
+            const itemData = {
+                buyer: document.getElementById('form-buyer').value.trim(),
+                item: document.getElementById('form-item').value.trim(),
+                ip: [...selectedFormIPs],
+                status: document.getElementById('form-status').value,
+                date: document.getElementById('form-date').value,
+                arrived: combined,
+                paid: parseFloat(document.getElementById('form-paid').value) || 0,
+                currency: document.getElementById('form-currency').value,
+                balance: parseFloat(document.getElementById('form-balance').value) || 0,
+                balanceCurrency: document.getElementById('form-balance-currency').value,
+                platform: document.getElementById('form-platform').value,
+                fullpaid: document.getElementById('form-fullpaid').checked,
+                pic: document.getElementById('form-pic').value,
+                remarks: document.getElementById('form-remarks').value.trim()
+            };
+
+            if (index !== '') goodsList[index] = itemData;
+            else goodsList.push(itemData);
+
+            saveData();
+            closeModal();
+        }
+
+        function duplicateGoods(index) {
+            const dup = JSON.parse(JSON.stringify(goodsList[index]));
+            goodsList.splice(index + 1, 0, dup);
+            saveData();
+            editGoods(index + 1); // 複製後直接打開修改視窗，方便你秒改下一個團友名！
+        }
+
+        function editGoods(index) { openModal('edit', index); }
+        function deleteGoods(index) { if (confirm('確定要刪除這筆客單嗎？')) { goodsList.splice(index, 1); saveData(); } }
+
+        // --- 工具與設定函數 ---
+        function parseArrivalDate(str) {
+            if (!str) return null;
+            let matches = str.match(/\d+/g); if (!matches) return null;
+            let year = 2026, month = 1;
+            if (matches.length === 1) month = parseInt(matches[0]);
+            else if (matches.length >= 2) { year = parseInt(matches[0]); if (year < 100) year += 2000; month = parseInt(matches[1]); }
+            return new Date(year, month - 1, 1).getTime();
+        }
+
+        function calculateConvertedPrice() {
+            const amount = parseFloat(document.getElementById('form-paid').value) || 0;
+            const currency = document.getElementById('form-currency').value;
+            const balAmount = parseFloat(document.getElementById('form-balance').value) || 0;
+            const balCurrency = document.getElementById('form-balance-currency').value;
+            const preview = document.getElementById('conversion-preview');
+            let parts = [];
+            if (amount > 0 && currency === 'RMB') parts.push(`已付折合 $${(amount * globalRate).toFixed(2)} HKD`);
+            if (balAmount > 0 && balCurrency === 'RMB') parts.push(`尾款折合 $${(balAmount * globalRate).toFixed(2)} HKD`);
+            preview.innerHTML = parts.length > 0 ? `💡 ` + parts.join(' | ') : '';
+        }
+
+        function updateGlobalRate() {
+            const val = parseFloat(document.getElementById('global-rate').value);
+            if (!isNaN(val) && val > 0) {
+                globalRate = val;
+                localStorage.setItem('gb_Rate', globalRate);
+                render();
+                pushToCloud();
+            }
+        }
+
+        function updateHeaderTitle() {
+            const val = document.getElementById('custom-header-title').value.trim();
+            if (!val) return;
+            headerTitle = val;
+            document.getElementById('main-header').innerText = headerTitle;
+            localStorage.setItem('gb_HeaderTitle', headerTitle);
+            pushToCloud();
+            alert('標題已更新！');
+        }
+
+        function toggleSystemSettings() {
+            const panel = document.getElementById('system-settings-panel');
+            const rateContainer = document.getElementById('rate-container');
+            const rateWrapper = document.getElementById('rate-setting-wrapper');
+            panel.classList.toggle('active');
+            rateContainer.classList.toggle('hide-rate');
+            rateWrapper.classList.toggle('settings-active');
+        }
+
+        function switchSettingsSubPage(pageId) {
+            document.querySelectorAll('.settings-subpage').forEach(el => el.style.display = 'none');
+            document.getElementById('subpage-' + pageId).style.display = 'block';
+            ['title', 'ip', 'platform', 'system'].forEach(id => {
+                const btn = document.getElementById('tab-btn-' + id);
+                btn.style.background = id === pageId ? 'var(--primary-light)' : 'transparent';
+                btn.style.color = id === pageId ? 'var(--primary-color)' : 'var(--text-light)';
+                btn.style.border = id === pageId ? 'none' : '1px solid var(--border-color)';
+            });
+        }
+
+        function getContrastYIQ(hex) {
+            hex = hex.replace("#", "");
+            const r = parseInt(hex.substr(0,2),16), g = parseInt(hex.substr(2,2),16), b = parseInt(hex.substr(4,2),16);
+            return (((r*299)+(g*587)+(b*114))/1000 >= 128) ? '#4a3e41' : '#ffffff';
+        }
+
+        function compressImage(base64Str, maxWidth = 500, quality = 0.7) {
+            return new Promise((resolve) => {
+                if (!base64Str || !base64Str.startsWith('data:image')) return resolve(base64Str);
+                const img = new Image();
+                img.onload = function() {
+                    let w = img.width, h = img.height;
+                    if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => resolve(base64Str);
+                img.src = base64Str;
+            });
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => compressImage(ev.target.result, 500, 0.7).then(c => {
+                document.getElementById('form-pic').value = c;
+                document.getElementById('pic-preview').innerHTML = `<img src="${c}">`;
+            });
+            reader.readAsDataURL(file);
+        }
+
+        function clearUploadedImage() {
+            document.getElementById('form-pic').value = '';
+            document.getElementById('form-file').value = '';
+            document.getElementById('pic-preview').innerHTML = `<span style="font-size:10px; color:var(--text-light);">📸 無圖</span>`;
+        }
+
+        function openLightbox(src, e) {
+            if (e) e.stopPropagation();
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox').classList.add('active');
+        }
+        function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+
+        // 分類與平台管理
+        function renderSettingsManager() {
+            const ipList = document.getElementById('ip-manager-list');
+            ipList.innerHTML = ipSettings.map(ip => `
+                <div class="settings-item">
+                    <span class="ip-badge" style="background:${ip.color}; color:${ip.textColor || getContrastYIQ(ip.color)};">${ip.pic ? `<img src="${ip.pic}" class="square-badge-icon">` : ''}${ip.name}</span>
+                    <div>
+                        <button class="action-btn edit" onclick="startEditIp('${ip.id}')">修改</button>
+                        ${ip.id !== 'OTHERS' ? `<button class="action-btn delete" onclick="deleteIp('${ip.id}')">刪除</button>` : ''}
+                    </div>
+                </div>`).join('');
+
+            const platList = document.getElementById('platform-manager-list');
+            platList.innerHTML = platformSettings.map(p => `
+                <div class="settings-item">
+                    <span style="font-size:12px; font-weight:bold;">${p.pic ? `<img src="${p.pic}" class="platform-tag-icon"> ` : '🛒 '}${p.name}</span>
+                    <div>
+                        <button class="action-btn edit" onclick="startEditPlatform('${p.id}')">修改</button>
+                        ${p.id !== '其他' ? `<button class="action-btn delete" onclick="deletePlatform('${p.id}')">刪除</button>` : ''}
+                    </div>
+                </div>`).join('');
+        }
+
+        function handleIpIconUpload(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => compressImage(ev.target.result, 100, 0.7).then(c => {
+                document.getElementById('new-ip-pic').value = c;
+                document.getElementById('new-ip-icon-preview').src = c;
+                document.getElementById('new-ip-icon-preview').style.display = 'block';
+                document.getElementById('new-ip-icon-placeholder').style.display = 'none';
+                document.getElementById('ip-icon-clear-btn').style.display = 'inline-block';
+            });
+            r.readAsDataURL(f);
+        }
+        function clearIpIconUpload() {
+            document.getElementById('new-ip-pic').value = '';
+            document.getElementById('new-ip-icon-preview').style.display = 'none';
+            document.getElementById('new-ip-icon-placeholder').style.display = 'block';
+            document.getElementById('ip-icon-clear-btn').style.display = 'none';
+        }
+        function startEditIp(id) {
+            const ip = ipSettings.find(x => x.id === id); if (!ip) return;
+            document.getElementById('edit-ip-id').value = ip.id;
+            document.getElementById('new-ip-name').value = ip.name;
+            document.getElementById('new-ip-color').value = ip.color;
+            document.getElementById('ip-submit-btn').innerText = '💾 儲存';
+        }
+        function addNewIp() {
+            const editId = document.getElementById('edit-ip-id').value;
+            const name = document.getElementById('new-ip-name').value.trim();
+            const color = document.getElementById('new-ip-color').value;
+            const pic = document.getElementById('new-ip-pic').value;
+            if (!name && !pic) return alert('請輸入名稱或上傳圖片！');
+            if (editId) {
+                const ip = ipSettings.find(x => x.id === editId);
+                if (ip) { ip.name = name; ip.color = color; ip.textColor = getContrastYIQ(color); if (pic) ip.pic = pic; }
+                document.getElementById('edit-ip-id').value = '';
+                document.getElementById('ip-submit-btn').innerText = '＋新增';
+            } else {
+                ipSettings.push({ id: 'IP_' + Date.now(), name, color, textColor: getContrastYIQ(color), pic });
+            }
+            localStorage.setItem('gb_IpSettings', JSON.stringify(ipSettings));
+            document.getElementById('new-ip-name').value = '';
+            clearIpIconUpload(); renderSettingsManager(); renderFormIpTags(); saveData();
+        }
+        function deleteIp(id) {
+            if (confirm('確定刪除標籤？')) {
+                ipSettings = ipSettings.filter(x => x.id !== id);
+                localStorage.setItem('gb_IpSettings', JSON.stringify(ipSettings));
+                renderSettingsManager(); renderFormIpTags(); saveData();
+            }
+        }
+
+        function handlePlatformIconUpload(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => compressImage(ev.target.result, 100, 0.7).then(c => {
+                document.getElementById('new-platform-pic').value = c;
+                document.getElementById('new-platform-icon-preview').src = c;
+                document.getElementById('new-platform-icon-preview').style.display = 'block';
+                document.getElementById('new-platform-icon-placeholder').style.display = 'none';
+                document.getElementById('platform-icon-clear-btn').style.display = 'inline-block';
+            });
+            r.readAsDataURL(f);
+        }
+        function clearPlatformIconUpload() {
+            document.getElementById('new-platform-pic').value = '';
+            document.getElementById('new-platform-icon-preview').style.display = 'none';
+            document.getElementById('new-platform-icon-placeholder').style.display = 'block';
+            document.getElementById('platform-icon-clear-btn').style.display = 'none';
+        }
+        function startEditPlatform(id) {
+            const p = platformSettings.find(x => x.id === id); if (!p) return;
+            document.getElementById('edit-platform-id').value = p.id;
+            document.getElementById('new-platform-name').value = p.name;
+            document.getElementById('platform-submit-btn').innerText = '💾 儲存';
+        }
+        function addNewPlatform() {
+            const editId = document.getElementById('edit-platform-id').value;
+            const name = document.getElementById('new-platform-name').value.trim();
+            const pic = document.getElementById('new-platform-pic').value;
+            if (!name && !pic) return;
+            if (editId) {
+                const p = platformSettings.find(x => x.id === editId);
+                if (p) { p.name = name; if (pic) p.pic = pic; }
+                document.getElementById('edit-platform-id').value = '';
+                document.getElementById('platform-submit-btn').innerText = '＋新增';
+            } else {
+                platformSettings.push({ id: name || ('PLAT_' + Date.now()), name, pic });
+            }
+            localStorage.setItem('gb_PlatformSettings', JSON.stringify(platformSettings));
+            document.getElementById('new-platform-name').value = '';
+            clearPlatformIconUpload(); renderSettingsManager(); renderFormPlatforms(); saveData();
+        }
+        function deletePlatform(id) {
+            if (confirm('確定刪除平台？')) {
+                platformSettings = platformSettings.filter(x => x.id !== id);
+                localStorage.setItem('gb_PlatformSettings', JSON.stringify(platformSettings));
+                renderSettingsManager(); renderFormPlatforms(); saveData();
+            }
+        }
+
+        function renderFormIpTags() {
+            const c = document.getElementById('form-ip-container');
+            c.innerHTML = ipSettings.map(ip => `
+                <div class="ip-tag-option" data-value="${ip.id}" style="background:${ip.color}; color:${ip.textColor || getContrastYIQ(ip.color)};" onclick="toggleFormIP('${ip.id}')">
+                    ${ip.pic ? `<img src="${ip.pic}" class="square-badge-icon">` : ''}${ip.name}
+                </div>`).join('');
+            updateFormIPClasses();
+        }
+        function toggleFormIP(val) {
+            const idx = selectedFormIPs.indexOf(val);
+            if (idx > -1) selectedFormIPs.splice(idx, 1);
+            else selectedFormIPs.push(val);
+            updateFormIPClasses();
+        }
+        function updateFormIPClasses() {
+            document.querySelectorAll('.ip-tag-option').forEach(el => {
+                const val = el.getAttribute('data-value');
+                const ip = ipSettings.find(x => x.id === val);
+                if (selectedFormIPs.includes(val) && ip) {
+                    el.classList.remove('unselected');
+                    el.style.backgroundColor = ip.color;
+                    el.style.color = ip.textColor || getContrastYIQ(ip.color);
+                } else {
+                    el.classList.add('unselected');
+                }
+            });
+        }
+        function renderFormPlatforms() {
+            document.getElementById('form-platform').innerHTML = platformSettings.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
+
+        // 備份與導入
+        function exportData() {
+            const blob = new Blob([JSON.stringify({ goodsList, globalRate, ipSettings, platformSettings, headerTitle }, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `groupbuy_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click(); URL.revokeObjectURL(url);
+        }
+
+        function importData() {
+            const input = document.createElement('input'); input.type = 'file'; input.accept = '.json';
+            input.onchange = e => {
+                const reader = new FileReader();
+                reader.onload = re => {
+                    try {
+                        const parsed = JSON.parse(re.target.result);
+                        if (Array.isArray(parsed.goodsList)) {
+                            goodsList = parsed.goodsList;
+                            if (parsed.ipSettings) ipSettings = parsed.ipSettings;
+                            if (parsed.platformSettings) platformSettings = parsed.platformSettings;
+                            saveData();
+                            alert('✅ 客單備份已成功導入並同步至雲端！');
+                        }
+                    } catch (err) { alert('導入失敗：' + err.message); }
+                };
+                reader.readAsText(e.target.files[0]);
+            };
+            input.click();
+        }
+
+        function forceHardRefresh() { window.location.href = window.location.origin + window.location.pathname + '?v=' + Date.now(); }
+        function forceClearLocalStorage() {
+            if (confirm('確定清空本地快取？（雲端客單資料不會受影響）')) { localStorage.clear(); location.reload(); }
+        }
+    </script>
+</body>
+</html>
