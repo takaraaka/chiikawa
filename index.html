@@ -957,7 +957,7 @@
     <div class="container">
         <!-- 團友專屬提示橫幅 -->
         <div id="buyer-welcome-banner" class="buyer-banner admin-only-hidden">
-            <span>👋🏻 Hello&nbsp;<strong id="banner-buyer-name" style="color: var(--primary-color);"></strong>！以下為你的訂單紀錄：</span>
+            <span>👋🏻 Hello&nbsp;<strong id="banner-buyer-name" style="color: var(--primary-color);"></strong>！以下為你的訂單記錄：</span>
             <span style="font-size: 11px; color: var(--text-light);">點擊尾款框可篩選未付項目</span>
         </div>
 
@@ -1327,7 +1327,7 @@
         function loginAsBuyer(buyerName, isAuto = false) {
             const matched = goodsList.some(g => (g.buyer || '').trim().toLowerCase() === buyerName.toLowerCase());
             if (!matched && !isAuto) {
-                alert(`找不到下單人「${buyerName}」的訂單紀錄，請確認名稱是否與落單時一致！`);
+                alert(`未找到團友「${buyerName}」的記錄，\n請重新確認ID名稱！`);
                 return;
             }
             userRole = 'buyer';
@@ -1579,7 +1579,7 @@
             container.innerHTML = '';
 
             if (filteredList.length === 0) {
-                container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-light); grid-column: 1 / -1;">暫時無相關訂單紀錄 ✨</div>`;
+                container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-light); grid-column: 1 / -1;">暫無相關訂單記錄 ✨</div>`;
                 return;
             }
 
@@ -1686,7 +1686,7 @@
 
         function copyBuyerShareLink() {
             const buyer = document.getElementById('share-buyer-select').value;
-            if (!buyer) return alert('目前未有團友紀錄！');
+            if (!buyer) return alert('目前未有團友記錄！');
             const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(buyer)}`;
             navigator.clipboard.writeText(shareUrl).then(() => {
                 alert(`✅ 已複製「${buyer}」嘅專屬查詢連結：\n\n${shareUrl}\n\n傳送俾佢就可以直接睇到自己啲貨！`);
