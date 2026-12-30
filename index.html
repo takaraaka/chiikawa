@@ -1070,7 +1070,7 @@
         <!-- 3 格儀表板 -->
         <div class="summary-card">
             <div class="stat-item highlight-stat">
-                <div class="label" id="stat-label-1">現貨 / 已到貨 📦</div>
+                <div class="label" id="stat-label-1">現貨 / 待交收 📦</div>
                 <div class="value" id="imminent-count">0 件</div>
             </div>
             <div class="stat-item">
@@ -1792,15 +1792,15 @@
                     ? `<img src="${platSetting.pic}" class="platform-tag-icon">`
                     : '🛒 ';
 
-                // 1. 到貨日期由 "2027年1月" 轉成 "1月到貨"（如只填年份則維持原樣）
+                // 1. 到貨日期由 "2027年1月" 轉成 "1月"（如只填年份則維持原樣）
                 let arrivedBadgeHTML = '';
                 if (item.arrived && item.arrived.trim() !== '') {
                     const mMatch = item.arrived.match(/(\d+)月/);
-                    const arrivedLabel = mMatch ? `${mMatch[1]}月到貨` : item.arrived.trim();
+                    const arrivedLabel = mMatch ? `${mMatch[1]}月` : item.arrived.trim();
                     arrivedBadgeHTML = `<span class="arrived-pill-badge">📦 ${arrivedLabel}</span>`;
                 }
 
-                // 2. 左上角第一個膠囊：團長版顯示「購買平台」；團員版顯示「X月到貨」
+                // 2. 左上角第一個膠囊：團長版顯示「購買平台」；團員版顯示「X月」
                 let headerLeftHTML = userRole === 'admin'
                     ? `<span class="platform-header-badge">${platIconHTML}${platName}</span>`
                     : arrivedBadgeHTML;
@@ -1824,7 +1824,7 @@
                     ? `<span class="status-select-btn ${statusClass}" style="cursor:pointer;" onclick="toggleStatus(${actualIndex}, event)">${item.status} 🔄</span>`
                     : `<span class="status-select-btn ${statusClass}">${item.status}</span>`;
 
-                // 4. 右上角：團長版保留「X月到貨 + 狀態」，團員版只留「狀態」
+                // 4. 右上角：團長版保留「X月 + 狀態」，團員版只留「狀態」
                 const headerRightHTML = userRole === 'admin'
                     ? `${arrivedBadgeHTML}${statusButtonHTML}`
                     : `${statusButtonHTML}`;
