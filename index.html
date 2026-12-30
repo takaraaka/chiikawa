@@ -673,9 +673,9 @@
         }
 
         .arrived-pill-badge {
-            background-color: #e9ecef;
-            color: #495057;
-            border: none;
+            background-color: #f9f6f7;
+            color: var(--text-color);
+            border: 1px solid #f0e6e8;
             height: 24px;
             padding: 0 10px;
             border-radius: 12px;
@@ -1022,8 +1022,9 @@
 
         /* 統一卡片頂部所有標籤高度為 24px */
         .platform-header-badge {
-            background: #e9ecef;
-            color: #495057;
+            background-color: #f9f6f7;
+            color: var(--text-color);
+            border: 1px solid #f0e6e8;
             height: 24px;
             padding: 0 10px;
             border-radius: 12px;
@@ -1208,6 +1209,7 @@
             </div>
             <form id="goods-form" onsubmit="saveGoods(event)">
                 <input type="hidden" id="edit-index">
+                <input type="hidden" id="copy-index">
 
                 <!-- 下單人名稱（團員登入查詢依據） -->
                 <div class="form-group">
@@ -1948,8 +1950,9 @@
                 const item = isDup ? copySource : goodsList[index];
 
                 document.getElementById('modal-action-title').innerText = isDup ? '複製訂單記錄' : '修改訂單記錄';
-                // 複製模式將 edit-index 留空：按儲存先會新增，按交叉(✕)會直接放棄唔會儲存
+                
                 document.getElementById('edit-index').value = isDup ? '' : index;
+                document.getElementById('copy-index').value = isDup ? index : '';
 
                 document.getElementById('form-buyer').value = item.buyer || '';
                 document.getElementById('form-series').value = item.series || '';
@@ -1982,6 +1985,7 @@
             } else {
                 document.getElementById('modal-action-title').innerText = '新增訂單記錄';
                 document.getElementById('edit-index').value = '';
+                document.getElementById('copy-index').value = '';
                 if (currentBuyerFilter !== 'all') document.getElementById('form-buyer').value = currentBuyerFilter;
                 selectedFormIPs = ipSettings.length > 0 ? [ipSettings[0].id] : [];
                 updateFormIPClasses();
@@ -2030,8 +2034,15 @@
                 remarks: document.getElementById('form-remarks').value.trim()
             };
 
-            if (index !== '') goodsList[index] = itemData;
-            else goodsList.unshift(itemData);
+            const copyIdx = document.getElementById('copy-index').value;
+
+            if (index !== '') {
+                goodsList[index] = itemData;
+            } else if (copyIdx !== '') {
+                goodsList.splice(parseInt(copyIdx, 10), 0, itemData);
+            } else {
+                goodsList.unshift(itemData);
+            }
 
             saveData();
             closeModal();
@@ -2039,7 +2050,7 @@
 
         function duplicateGoods(index) {
             const dup = JSON.parse(JSON.stringify(goodsList[index]));
-            openModal('duplicate', null, dup);
+            openModal('duplicate', index, dup);
         }
 
         function editGoods(index) { openModal('edit', index); }
