@@ -629,11 +629,11 @@
         }
 
         .goods-pic {
-            width: 96px;
-            height: 96px;
+            width: 125px;
+            height: 125px;
             background: #ffffff;
             border: 1px dashed #e0ccd0;
-            border-radius: 8px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -941,9 +941,9 @@
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* Desktop 2-3 欄排版 */
+        /* Desktop 2 欄排版 */
         @media (min-width: 820px) {
-            .container { max-width: 1160px !important; width: 92% !important; }
+            .container { max-width: 1080px !important; width: 92% !important; }
             #goods-container {
                 display: grid !important;
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -957,9 +957,6 @@
                 justify-content: space-between !important;
             }
             #buyer-filters { flex-wrap: wrap !important; gap: 10px !important; }
-        }
-        @media (min-width: 1100px) {
-            #goods-container { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
         }
     </style>
 </head>
@@ -1126,11 +1123,11 @@
         <img class="lightbox-content" id="lightbox-img" src="" alt="圖片放大預覽">
     </div>
 
-    <!-- 新增/修改客單 Modal -->
+    <!-- 新增/修改訂單 Modal -->
     <div class="modal" id="goods-modal">
         <div class="modal-content">
             <div class="modal-title">
-                <span id="modal-action-title">新增客單記錄</span>
+                <span id="modal-action-title">新增訂單記錄</span>
                 <button type="button" class="close-modal" onclick="closeModal()">&times;</button>
             </div>
             <form id="goods-form" onsubmit="saveGoods(event)">
@@ -1738,7 +1735,7 @@
             renderFormPlatforms();
 
             if (action === 'edit' && index !== null) {
-                document.getElementById('modal-action-title').innerText = '修改客單記錄';
+                document.getElementById('modal-action-title').innerText = '修改訂單記錄';
                 const item = goodsList[index];
                 document.getElementById('edit-index').value = index;
                 document.getElementById('form-buyer').value = item.buyer || '';
@@ -1766,7 +1763,7 @@
                     document.getElementById('pic-preview').innerHTML = `<img src="${item.pic}">`;
                 }
             } else {
-                document.getElementById('modal-action-title').innerText = '新增客單記錄';
+                document.getElementById('modal-action-title').innerText = '新增訂單記錄';
                 document.getElementById('edit-index').value = '';
                 if (currentBuyerFilter !== 'all') document.getElementById('form-buyer').value = currentBuyerFilter;
                 selectedFormIPs = ipSettings.length > 0 ? [ipSettings[0].id] : [];
@@ -1833,7 +1830,7 @@
         }
 
         function editGoods(index) { openModal('edit', index); }
-        function deleteGoods(index) { if (confirm('確定要刪除這筆客單嗎？')) { goodsList.splice(index, 1); saveData(); } }
+        function deleteGoods(index) { if (confirm('確定要刪除這筆記錄嗎？')) { goodsList.splice(index, 1); saveData(); } }
 
         // --- 工具與設定函數 ---
         function parseArrivalDate(str) {
@@ -2101,7 +2098,7 @@
                             if (parsed.ipSettings) ipSettings = parsed.ipSettings;
                             if (parsed.platformSettings) platformSettings = parsed.platformSettings;
                             saveData();
-                            alert('✅ 客單備份已成功導入並同步至雲端！');
+                            alert('✅ 拼團備份已成功導入並同步至雲端！');
                         }
                     } catch (err) { alert('導入失敗：' + err.message); }
                 };
@@ -2112,7 +2109,7 @@
 
         function forceHardRefresh() { window.location.href = window.location.origin + window.location.pathname + '?v=' + Date.now(); }
         function forceClearLocalStorage() {
-            if (confirm('確定清空本地快取？（雲端客單資料不會受影響）')) { localStorage.clear(); location.reload(); }
+            if (confirm('確定清空本地快取？（雲端拼團資料不會受影響）')) { localStorage.clear(); location.reload(); }
         }
     </script>
 </body>
