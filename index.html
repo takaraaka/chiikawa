@@ -1628,7 +1628,7 @@
                     pendingCount++;
                 }
                 if (!item.fullpaid && item.status !== '完成') {
-                    balTotalHKD += Number(item.balance || 0);
+                    balTotalHKD += Number(item.paid || 0) + Number(item.balance || 0);
                 }
             });
 
@@ -1766,7 +1766,9 @@
                 const statusMatch = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
                 const buyerMatch = (userRole !== 'admin' || currentBuyerFilter === 'all') ? true : ((item.buyer || '未指定').trim() === currentBuyerFilter);
                 const platformMatch = (userRole === 'admin' || currentPlatformFilter === 'all') ? true : ((item.platform || '其他') === currentPlatformFilter);
-                const balanceMatch = isBalanceFilterActive ? (!item.fullpaid && Number(item.balance || 0) > 0 && item.status !== '完成') : true;
+                const balanceMatch = isBalanceFilterActive
+                    ? (!item.fullpaid && (Number(item.paid || 0) + Number(item.balance || 0)) > 0 && item.status !== '完成')
+                    : true;
                 return statusMatch && buyerMatch && platformMatch && balanceMatch;
             });
 
@@ -1865,6 +1867,9 @@
                     if (payMetaParts.length > 0) payMetaText = ` ｜ ${payMetaParts.join(' ')}`;
                 }
 
+               const paidLabel = item.fullpaid ? '已付' : '待付';
+                const balText = balVal > 0 ? ` · 尾款 $${balVal}` : '';
+
                 const paymentSectionHTML = `
                     <div style="background: #f9f6f7; border: 1px solid #f0e6e8; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 11px; line-height: 1.5;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1872,7 +1877,7 @@
                             ${payBadge}
                         </div>
                         <div style="color: var(--text-light); font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            已付 $${paidVal.toFixed(1)} · 尾款 ${balVal > 0 ? '$' + balVal : '$0'}${payMetaText}
+                            ${paidLabel} $${paidVal.toFixed(1)}${balText}${payMetaText}
                         </div>
                     </div>
                 `;
