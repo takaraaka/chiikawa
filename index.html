@@ -1711,52 +1711,40 @@
                     ? `<span class="arrived-pill-badge">📦 ${item.arrived}</span>`
                     : '';
                     
-                                // 組合團長版收款明細區塊（團員版完全隱藏，維持原本簡潔樣式）
-                let paymentSectionHTML = '';
+                                // 統一收款明細區塊（團長版包含付款日期/平台，團員版只顯示金額與狀態）
+                const payBadge = (balVal > 0 && !item.fullpaid)
+                    ? `<span style="color:#d9534f; background:#fdecea; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待付尾款</span>`
+                    : `<span style="color:#3d8b40; background:#eaf6ec; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">已付款</span>`;
+
+                let payMetaText = '';
                 if (userRole === 'admin') {
-                    const payBadge = (balVal > 0 && !item.fullpaid)
-                        ? `<span style="color:#d9534f; background:#fdecea; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待付尾款</span>`
-                        : `<span style="color:#3d8b40; background:#eaf6ec; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">已付款</span>`;
-
-                    const shortDate = item.payDate ? item.payDate.slice(5) : ''; // 只顯示 MM-DD 更精簡
+                    const shortDate = item.payDate ? item.payDate.slice(5) : '';
                     const payMetaParts = [shortDate, item.payPlatform].filter(Boolean);
-                    const payMetaText = payMetaParts.length > 0 ? ` ｜ ${payMetaParts.join(' ')}` : '';
-
-                    paymentSectionHTML = `
-                        <div style="background: #f9f6f7; border: 1px solid #f0e6e8; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 11px; line-height: 1.5;">
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="color: var(--text-color); font-weight: bold;">總額 $${totalCostHKD.toFixed(1)}</span>
-                                ${payBadge}
-                            </div>
-                            <div style="color: var(--text-light); font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                已付 $${paidVal.toFixed(1)} · 尾款 ${balVal > 0 ? '$' + balVal : '$0'}${payMetaText}
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    // 團員版維持原本簡潔顯示
-                    paymentSectionHTML = `
-                        <div style="font-size: 11px; color: var(--text-light); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px;">
-                            <span>已付: <span class="price-tag">$${paidVal.toFixed(1)}</span></span>
-                            <span>尾款: ${balVal > 0 ? `<span class="balance-tag">$${balVal}</span>` : `無`}</span>
-                            <span>${balVal > 0 && !item.fullpaid ? '<span style="color:#e56b3f; font-weight:bold;">⏳ 待付尾款</span>' : '<span style="color:#55a630; font-weight:bold;">✅ 已付款</span>'}</span>
-                        </div>
-                    `;
+                    if (payMetaParts.length > 0) payMetaText = ` ｜ ${payMetaParts.join(' ')}`;
                 }
 
-                // 團長版把「購買平台＋下單日」合併成一行淺灰資訊，視覺更清爽
+                const paymentSectionHTML = `
+                    <div style="background: #f9f6f7; border: 1px solid #f0e6e8; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 11px; line-height: 1.5;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--text-color); font-weight: bold;">總額 $${totalCostHKD.toFixed(1)}</span>
+                            ${payBadge}
+                        </div>
+                        <div style="color: var(--text-light); font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            已付 $${paidVal.toFixed(1)} · 尾款 ${balVal > 0 ? '$' + balVal : '$0'}${payMetaText}
+                        </div>
+                    </div>
+                `;
+
+                // 團長版顯示「購買平台 · 下單日」，團員版只顯示「下單日」
                 const subMetaHTML = userRole === 'admin'
                     ? `<div style="font-size: 11px; color: var(--text-light); margin-top: 3px; display: flex; align-items: center; gap: 5px;">
                            ${platformTagHTML}
                            <span>· ${item.date || '無日期'} 下單</span>
                        </div>`
-                    : `<div style="display: flex; gap: 8px; align-items: center; margin: 8px 0 4px 0; font-size: 12px;">
-                           <span style="color: var(--text-light); font-size: 11px;">HKD <span class="total-cost-tag">$${totalCostHKD.toFixed(1)}</span></span>
-                       </div>
-                       <div style="font-size: 11px; color: var(--text-light); margin-top: 4px;">
-                           📅 ${item.date || '無日期'} 下單
+                    : `<div style="font-size: 11px; color: var(--text-light); margin-top: 3px;">
+                           ${item.date || '無日期'} 下單
                        </div>`;
-
+                    
                 card.innerHTML = `
                     <div class="goods-header">
                         <div class="ip-badges-wrapper">${ipBadgesHTML}</div>
