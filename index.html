@@ -1710,9 +1710,17 @@
 
         function duplicateGoods(index) {
             const dup = JSON.parse(JSON.stringify(goodsList[index]));
-            goodsList.splice(index + 1, 0, dup);
+            
+            // 1. 貨品名稱自動加上 (Copy)
+            dup.item = dup.item + ' (Copy)';
+            
+            // 2. 下單日期設為今日（如果想保留原單日期，可刪走下面呢行）
+            dup.date = new Date().toISOString().split('T')[0];
+
+            // 3. 插喺原本張單前面（配合「下單日 ▼」由新到舊排序，新複製嘅單會排喺最頂）
+            goodsList.splice(index, 0, dup);
             saveData();
-            editGoods(index + 1); // 複製後直接打開修改視窗，方便秒改下一個團友名！
+            editGoods(index);
         }
 
         function editGoods(index) { openModal('edit', index); }
