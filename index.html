@@ -653,6 +653,11 @@
             cursor: pointer;
             flex-shrink: 0;
         }
+        /* 團長版卡片多一行資訊，相框同步放大 */
+        #goods-container.is-admin-grid .goods-pic {
+            width: 114px;
+            height: 114px;
+        }
 
         .header-right-badges {
             display: flex;
@@ -978,6 +983,10 @@
                 width: 125px;
                 height: 125px;
             }
+            #goods-container.is-admin-grid .goods-pic {
+                width: 142px;
+                height: 142px;
+            }
         }
     </style>
 </head>
@@ -1219,6 +1228,23 @@
                         <label for="form-fullpaid" style="margin-bottom:0; font-size:12px; cursor:pointer;">已付款 (Full Paid)</label>
                     </div>
                 </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>付款日期</label>
+                        <input type="date" id="payDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>付款平台</label>
+                        <select id="payPlatform" class="form-control">
+                            <option value="">未填寫</option>
+                            <option value="PayMe">PayMe</option>
+                            <option value="FPS">FPS</option>
+                            <option value="AlipayHK">AlipayHK</option>
+                            <option value="Alipay">Alipay</option>
+                            <option value="N/A">N/A</option>
+                        </select>
+                    </div>
+                </div>
 
                 <div class="form-group">
                     <label>圖片</label>
@@ -1399,16 +1425,18 @@
             showLoginScreen();
         }
 
-        function setupRoleUI() {
+                function setupRoleUI() {
             document.getElementById('main-header').innerText = headerTitle;
             document.getElementById('custom-header-title').value = headerTitle;
 
             const adminEls = document.querySelectorAll('.admin-only');
             const banner = document.getElementById('buyer-welcome-banner');
+            const goodsContainer = document.getElementById('goods-container');
 
             if (userRole === 'admin') {
                 adminEls.forEach(el => el.classList.remove('admin-only-hidden'));
                 banner.classList.add('admin-only-hidden');
+                if (goodsContainer) goodsContainer.classList.add('is-admin-grid');
                 document.getElementById('stat-label-1').innerText = '現貨 / 待交收 📦';
                 document.getElementById('stat-label-2').innerText = '未完成 ⌛';
                 document.getElementById('stat-label-3').innerText = '待付款 💸';
@@ -1418,6 +1446,7 @@
             } else {
                 adminEls.forEach(el => el.classList.add('admin-only-hidden'));
                 banner.classList.remove('admin-only-hidden');
+                if (goodsContainer) goodsContainer.classList.remove('is-admin-grid');
                 document.getElementById('banner-buyer-name').innerText = loggedInBuyer;
                 document.getElementById('stat-label-1').innerText = '已到貨 / 現貨 📦';
                 document.getElementById('stat-label-2').innerText = '待收貨件 ⌛';
@@ -1681,6 +1710,19 @@
                 const arrivedBadgeHTML = (item.arrived && item.arrived.trim() !== '')
                     ? `<span class="arrived-pill-badge">📦 ${item.arrived}</span>`
                     : '';
+                    
+                // 1. 喺 card.innerHTML 上面加入呢段（只限 userRole === 'admin' 先會顯示）
+                let adminPayInfoHTML = '';
+                if (userRole === 'admin' && (item.payDate || item.payPlatform)) {
+                    const pDate = item.payDate ? `💳 ${item.payDate}` : '';
+                    const pPlat = item.payPlatform ? `${item.payPlatform}` : '';
+                    const sep = (pDate && pPlat) ? ' ｜ ' : '';
+                    adminPayInfoHTML = `
+                        <div style="font-size: 11px; color: #8c6d73; margin-top: 4px; background: #fdf6f7; padding: 2px 8px; border-radius: 6px; display: inline-block; align-self: flex-start;">
+                            ${pDate}${sep}${pPlat}
+                        </div>
+                    `;
+                }
 
                 card.innerHTML = `
                     <div class="goods-header">
@@ -1710,6 +1752,7 @@
                                 <span>尾款: ${balVal > 0 ? `<span class="balance-tag">$${balVal}</span>` : `無`}</span>
                                 <span>${balVal > 0 && !item.fullpaid ? '<span style="color:#e56b3f; font-weight:bold;">⏳ 待付尾款</span>' : '<span style="color:#55a630; font-weight:bold;">✅ 已付款</span>'}</span>
                             </div>
+                            ${adminPayInfoHTML}
                         </div>
                     </div>
                     ${item.remarks ? `<div class="remarks-section">📝 ${item.remarks}</div>` : ''}
@@ -1718,6 +1761,7 @@
 
                 container.appendChild(card);
             });
+            updateFilterMask();
         }
 
         function filterStatus(status) { currentStatusFilter = status; render(); }
@@ -1777,6 +1821,8 @@
                 document.getElementById('form-balance').value = item.balance;
                 document.getElementById('form-platform').value = platformSettings.some(p => p.id === item.platform) ? item.platform : '其他';
                 document.getElementById('form-fullpaid').checked = item.fullpaid;
+                document.getElementById('payDate').value = item.payDate || '';
+                document.getElementById('payPlatform').value = item.payPlatform || '';
                 document.getElementById('form-pic').value = item.pic;
                 document.getElementById('form-remarks').value = item.remarks;
 
@@ -1792,6 +1838,8 @@
                 document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
                 document.getElementById('form-arrived-year').value = new Date().getFullYear();
                 if (platformSettings.length > 0) document.getElementById('form-platform').value = platformSettings[0].id;
+                document.getElementById('payDate').value = '';
+                document.getElementById('payPlatform').value = '';
             }
 
             document.body.classList.add('modal-open');
@@ -1824,12 +1872,14 @@
                 balanceCurrency: 'HKD',
                 platform: document.getElementById('form-platform').value,
                 fullpaid: document.getElementById('form-fullpaid').checked,
+                payDate: document.getElementById('payDate').value,             // 👈 加呢行
+                payPlatform: document.getElementById('payPlatform').value,     // 👈 加呢行
                 pic: document.getElementById('form-pic').value,
                 remarks: document.getElementById('form-remarks').value.trim()
             };
 
             if (index !== '') goodsList[index] = itemData;
-            else goodsList.push(itemData);
+            else goodsList.unshift(itemData);
 
             saveData();
             closeModal();
