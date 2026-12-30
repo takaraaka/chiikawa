@@ -991,6 +991,40 @@
             }
             */
         }
+
+        /* 2. 卡片頂部純圓形角色分類頭像（保留自訂底色，PNG 透明底會透出底色） */
+        .ip-circle-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            flex-shrink: 0;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+        .ip-circle-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* 3. 移上左上角嘅購買平台膠囊（大細、橢圓度同原本 buyer-badge 一致，底色維持灰色） */
+        .platform-header-badge {
+            background: #e9ecef;
+            color: #495057;
+            padding: 2px 9px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
     </style>
 </head>
 <body>
@@ -1680,22 +1714,29 @@
                 const balVal = Number(item.balance || 0);
                 const totalCostHKD = paidVal + balVal;
 
-                // 管理員先顯示 [👤 Wyee]，團友隱藏；兩邊都照常顯示分類標籤（如：栗子）
-                let ipBadgesHTML = userRole === 'admin' ? `<span class="buyer-badge">👤 ${item.buyer || '未指定'}</span>` : '';
+                const platSetting = platformSettings.find(p => p.id === item.platform);
+                const platName = (platSetting && platSetting.name) ? platSetting.name : (item.platform || '其他');
+                const platIconHTML = (platSetting && platSetting.pic)
+                    ? `<img src="${platSetting.pic}" class="platform-tag-icon">`
+                    : '🛒 ';
+
+                // 3. 左上角第一個膠囊：團長版顯示「購買平台」（大細橢圓度同原本一致，底色維持灰色）；團員版隱藏
+                let headerLeftHTML = userRole === 'admin'
+                    ? `<span class="platform-header-badge">${platIconHTML}${platName}</span>`
+                    : '';
+
+                // 2. 緊接顯示「純圓形角色分類 Icon」（保留自訂底色，無圖時顯示首字；新增表單維持原樣）
                 const itemIps = Array.isArray(item.ip) ? item.ip : [];
                 itemIps.forEach(val => {
                     const ipSetting = ipSettings.find(ip => ip.id === val);
                     if (ipSetting) {
-                        const iconTag = ipSetting.pic ? `<img src="${ipSetting.pic}" class="square-badge-icon">` : '';
-                        ipBadgesHTML += `<span class="ip-badge" style="background-color: ${ipSetting.color}; color: ${ipSetting.textColor || getContrastYIQ(ipSetting.color)}">${iconTag}${ipSetting.name}</span>`;
+                        const txtColor = ipSetting.textColor || getContrastYIQ(ipSetting.color);
+                        const circleInner = ipSetting.pic
+                            ? `<img src="${ipSetting.pic}" alt="${ipSetting.name}">`
+                            : (ipSetting.name ? ipSetting.name.charAt(0) : '');
+                        headerLeftHTML += `<span class="ip-circle-badge" title="${ipSetting.name}" style="background-color: ${ipSetting.color}; color: ${txtColor};">${circleInner}</span>`;
                     }
                 });
-
-                const platSetting = platformSettings.find(p => p.id === item.platform);
-                const platName = (platSetting && platSetting.name) ? platSetting.name : (item.platform || '其他');
-                const platIconHTML = (platSetting && platSetting.pic) ? `<img src="${platSetting.pic}" class="platform-tag-icon">` : '🛒 ';
-                // 管理員先喺卡片中間顯示平台標籤，團友隱藏
-                const platformTagHTML = userRole === 'admin' ? `<span class="platform-tag">${platIconHTML}${platName}</span>` : '';
 
                 const isRealImage = item.pic && (item.pic.startsWith('http') || item.pic.startsWith('data:image'));
 
@@ -1710,11 +1751,15 @@
                         <button type="button" class="action-btn delete" onclick="deleteGoods(${actualIndex})">刪除</button>
                     </div>` : '';
 
-                const arrivedBadgeHTML = (item.arrived && item.arrived.trim() !== '')
-                    ? `<span class="arrived-pill-badge">📦 ${item.arrived}</span>`
-                    : '';
-                    
-                                // 統一收款明細區塊（團長版包含付款日期/平台，團員版只顯示金額與狀態）
+                // 1. 到貨日期由 "2027年1月" 轉成 "1月到貨"（如只填年份則維持原樣）
+                let arrivedBadgeHTML = '';
+                if (item.arrived && item.arrived.trim() !== '') {
+                    const mMatch = item.arrived.match(/(\d+)月/);
+                    const arrivedLabel = mMatch ? `${mMatch[1]}月到貨` : item.arrived.trim();
+                    arrivedBadgeHTML = `<span class="arrived-pill-badge">📦 ${arrivedLabel}</span>`;
+                }
+
+                // 統一收款明細區塊
                 const payBadge = (balVal > 0 && !item.fullpaid)
                     ? `<span style="color:#d9534f; background:#fdecea; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待付尾款</span>`
                     : `<span style="color:#3d8b40; background:#eaf6ec; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">已付款</span>`;
@@ -1738,19 +1783,16 @@
                     </div>
                 `;
 
-                // 團長版顯示「購買平台 · 下單日」，團員版只顯示「下單日」
-                const subMetaHTML = userRole === 'admin'
-                    ? `<div style="font-size: 11px; color: var(--text-light); margin-top: 3px; display: flex; align-items: center; gap: 5px;">
-                           ${platformTagHTML}
-                           <span>· ${item.date || '無日期'} 下單</span>
-                       </div>`
-                    : `<div style="font-size: 11px; color: var(--text-light); margin-top: 3px;">
-                           ${item.date || '無日期'} 下單
-                       </div>`;
-                    
+                // 因為購買平台已移上左上角，產品名下面兩邊都只需清爽顯示「下單日期」
+                const subMetaHTML = `
+                    <div style="font-size: 11px; color: var(--text-light); margin-top: 3px;">
+                        ${item.date || '無日期'} 下單
+                    </div>
+                `;
+
                 card.innerHTML = `
                     <div class="goods-header">
-                        <div class="ip-badges-wrapper">${ipBadgesHTML}</div>
+                        <div class="ip-badges-wrapper">${headerLeftHTML}</div>
                         <div class="header-right-badges">
                             ${arrivedBadgeHTML}
                             ${statusButtonHTML}
@@ -1771,7 +1813,7 @@
                     ${item.remarks ? `<div class="remarks-section">📝 ${item.remarks}</div>` : ''}
                     ${adminActionsHTML}
                 `;
-
+                
                 container.appendChild(card);
             });
             updateFilterMask();
