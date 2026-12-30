@@ -1764,7 +1764,7 @@
             return (((r*299)+(g*587)+(b*114))/1000 >= 128) ? '#4a3e41' : '#ffffff';
         }
 
-        function compressImage(base64Str, maxWidth = 500, quality = 0.7) {
+        function compressImage(base64Str, maxWidth = 500, quality = 0.7, keepTransparent = false) {
             return new Promise((resolve) => {
                 if (!base64Str || !base64Str.startsWith('data:image')) return resolve(base64Str);
                 const img = new Image();
@@ -1774,10 +1774,16 @@
                     const canvas = document.createElement('canvas');
                     canvas.width = w; canvas.height = h;
                     const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, w, h);
-                    ctx.drawImage(img, 0, 0, w, h);
-                    resolve(canvas.toDataURL('image/jpeg', quality));
+                    if (keepTransparent) {
+                        ctx.clearRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/png'));
+                    } else {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    }
                 };
                 img.onerror = () => resolve(base64Str);
                 img.src = base64Str;
@@ -1833,7 +1839,7 @@
         function handleIpIconUpload(e) {
             const f = e.target.files[0]; if (!f) return;
             const r = new FileReader();
-            r.onload = ev => compressImage(ev.target.result, 100, 0.7).then(c => {
+            r.onload = ev => compressImage(ev.target.result, 100, 0.7, true).then(c => {
                 document.getElementById('new-ip-pic').value = c;
                 document.getElementById('new-ip-icon-preview').src = c;
                 document.getElementById('new-ip-icon-preview').style.display = 'block';
@@ -1884,7 +1890,7 @@
         function handlePlatformIconUpload(e) {
             const f = e.target.files[0]; if (!f) return;
             const r = new FileReader();
-            r.onload = ev => compressImage(ev.target.result, 100, 0.7).then(c => {
+            r.onload = ev => compressImage(ev.target.result, 100, 0.7, true).then(c => {
                 document.getElementById('new-platform-pic').value = c;
                 document.getElementById('new-platform-icon-preview').src = c;
                 document.getElementById('new-platform-icon-preview').style.display = 'block';
