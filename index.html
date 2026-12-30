@@ -243,6 +243,10 @@
             text-overflow: ellipsis;
         }
 
+        .stat-item .value.zero-val {
+            color: var(--text-color);
+        }
+
         .stat-item .label {
             font-size: 11px;
             color: var(--text-light);
@@ -1627,9 +1631,19 @@
                 }
             });
 
-            document.getElementById('imminent-count').innerText = readyCount + " 件";
-            document.getElementById('pending-count').innerText = pendingCount + " 件";
-            document.getElementById('total-balance').innerText = `$${Math.round(balTotalHKD)}`;
+            const imminentEl = document.getElementById('imminent-count');
+            const pendingEl = document.getElementById('pending-count');
+            const balanceEl = document.getElementById('total-balance');
+            const balRounded = Math.round(balTotalHKD);
+
+            imminentEl.innerText = readyCount + " 件";
+            imminentEl.classList.toggle('zero-val', readyCount === 0);
+
+            pendingEl.innerText = pendingCount + " 件";
+            pendingEl.classList.toggle('zero-val', pendingCount === 0);
+
+            balanceEl.innerText = `$${balRounded}`;
+            balanceEl.classList.toggle('zero-val', balRounded === 0);
         }
 
         function render() {
