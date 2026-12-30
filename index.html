@@ -450,13 +450,20 @@
         /* 團友圓圈篩選列 */
         #buyer-filters {
             display: flex;
-            gap: 2px;
+            gap: 4px;
             overflow-x: auto;
-            padding: 4px 28px 8px 2px; /* 右邊留多啲內距，令最後一粒滑過去時可以完整顯示 */
+            padding: 4px 8px;
             scrollbar-width: none;
-            /* 👇 加入呢兩行做到圖 1 嘅右邊淡出漸變效果 */
             -webkit-mask-image: linear-gradient(to right, #000 82%, transparent 98%);
             mask-image: linear-gradient(to right, #000 82%, transparent 98%);
+        }
+        #buyer-filters.in-middle {
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 88%, transparent 98%);
+            mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 88%, transparent 98%);
+        }
+        #buyer-filters.at-end {
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 100%);
+            mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 100%);
         }
 
         #buyer-filters .filter-btn {
