@@ -1071,11 +1071,11 @@
         <!-- 3 格儀表板 -->
         <div class="summary-card">
             <div class="stat-item highlight-stat">
-                <div class="label" id="stat-label-1">現貨 / 待交收 📦</div>
+                <div class="label" id="stat-label-1">已到貨 📦</div>
                 <div class="value" id="imminent-count">0 件</div>
             </div>
             <div class="stat-item">
-                <div class="label" id="stat-label-2">未完成訂單 ⌛</div>
+                <div class="label" id="stat-label-2">未到貨 ⌛</div>
                 <div class="value" id="pending-count">0 件</div>
             </div>
             <div class="stat-item" id="balance-stat-card" onclick="toggleBalanceFilter()" style="cursor: pointer;">
@@ -1539,8 +1539,8 @@
                 adminEls.forEach(el => el.classList.remove('admin-only-hidden'));
                 banner.classList.add('admin-only-hidden');
                 if (goodsContainer) goodsContainer.classList.add('is-admin-grid');
-                document.getElementById('stat-label-1').innerText = '現貨 / 待交收 📦';
-                document.getElementById('stat-label-2').innerText = '未完成 ⌛';
+                document.getElementById('stat-label-1').innerText = '已到貨 📦';
+                document.getElementById('stat-label-2').innerText = '未到貨 ⌛';
                 document.getElementById('stat-label-3').innerText = '待付款 💸';
                 renderSettingsManager();
                 renderFormPlatforms();
@@ -1550,8 +1550,8 @@
                 banner.classList.remove('admin-only-hidden');
                 if (goodsContainer) goodsContainer.classList.remove('is-admin-grid');
                 document.getElementById('banner-buyer-name').innerText = loggedInBuyer;
-                document.getElementById('stat-label-1').innerText = '現貨 / 待交收 📦';
-                document.getElementById('stat-label-2').innerText = '待收貨件 ⌛';
+                document.getElementById('stat-label-1').innerText = '已到貨 📦';
+                document.getElementById('stat-label-2').innerText = '未到貨 ⌛';
                 document.getElementById('stat-label-3').innerText = '待付款 💸';
             }
 
