@@ -461,6 +461,10 @@
             -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 100%);
             mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 100%);
         }
+        #buyer-filters.no-scroll {
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
 
         #buyer-filters .filter-btn {
             display: inline-flex;
@@ -2291,20 +2295,20 @@
         }
 
         function updateFilterMask() {
-            const el = document.getElementById('buyer-filters'); // 谷子手帳則為 'ip-filters'
+            const el = document.getElementById('buyer-filters');
             if (!el) return;
 
             const maxScroll = el.scrollWidth - el.clientWidth;
-            el.classList.remove('in-middle', 'at-end');
+            el.classList.remove('in-middle', 'at-end', 'no-scroll');
 
-            // 如果內容未超出螢幕（唔需要左右滑），直接取消漸變
+            // 內容未超出螢幕（唔需要左右滑）-> 完全取消漸變
             if (maxScroll <= 2) {
-                el.classList.add('at-end');
+                el.classList.add('no-scroll');
                 return;
             }
 
             if (el.scrollLeft >= maxScroll - 4) {
-                // 已經拉到最右盡頭 -> 取消右邊漸變，完整顯示最後一粒
+                // 拉到最右盡頭 -> 取消右邊漸變，保留左邊提示可以拉返轉頭
                 el.classList.add('at-end');
             } else if (el.scrollLeft > 4) {
                 // 滑動到中間位置 -> 左右兩邊微漸變
