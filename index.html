@@ -450,9 +450,13 @@
         /* 團友圓圈篩選列 */
         #buyer-filters {
             display: flex;
-            gap: 6px;
-            padding: 4px 6px;
-            align-items: flex-start;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 4px 28px 8px 2px; /* 右邊留多啲內距，令最後一粒滑過去時可以完整顯示 */
+            scrollbar-width: none;
+            /* 👇 加入呢兩行做到圖 1 嘅右邊淡出漸變效果 */
+            -webkit-mask-image: linear-gradient(to right, #000 82%, transparent 98%);
+            mask-image: linear-gradient(to right, #000 82%, transparent 98%);
         }
 
         #buyer-filters .filter-btn {
@@ -956,7 +960,12 @@
                 flex-direction: column !important;
                 justify-content: space-between !important;
             }
-            #buyer-filters { flex-wrap: wrap !important; gap: 10px !important; }
+            #buyer-filters {
+                flex-wrap: wrap !important;
+                gap: 10px !important;
+                -webkit-mask-image: none !important;
+                mask-image: none !important;
+            }
 
             .goods-pic {
                 width: 125px;
