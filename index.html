@@ -1901,8 +1901,17 @@
             });
         }
 
+        // 取得本地今日日期 (YYYY-MM-DD，不受 UTC 時差影響)
+        function getTodayLocalStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
         // --- Modal 與表單操作 ---
-        function openModal(action, index = null) {
+        function openModal(action, index = null, copySource = null) {
             if (userRole !== 'admin') return;
             const modal = document.getElementById('goods-modal');
             document.getElementById('goods-form').reset();
@@ -1910,16 +1919,21 @@
             renderFormIpTags();
             renderFormPlatforms();
 
-            if (action === 'edit' && index !== null) {
-                document.getElementById('modal-action-title').innerText = '修改訂單記錄';
-                const item = goodsList[index];
-                document.getElementById('edit-index').value = index;
+            if ((action === 'edit' && index !== null) || (action === 'duplicate' && copySource)) {
+                const isDup = action === 'duplicate';
+                const item = isDup ? copySource : goodsList[index];
+
+                document.getElementById('modal-action-title').innerText = isDup ? '複製訂單記錄' : '修改訂單記錄';
+                // 複製模式將 edit-index 留空：按儲存先會新增，按交叉(✕)會直接放棄唔會儲存
+                document.getElementById('edit-index').value = isDup ? '' : index;
+
                 document.getElementById('form-buyer').value = item.buyer || '';
-                document.getElementById('form-item').value = item.item;
+                document.getElementById('form-item').value = isDup ? `${item.item} (Copy)` : item.item;
                 selectedFormIPs = Array.isArray(item.ip) ? [...item.ip] : [];
                 updateFormIPClasses();
                 document.getElementById('form-status').value = item.status;
-                document.getElementById('form-date').value = item.date;
+                // 保留原本下單日期（如原單無日期則填今日）
+                document.getElementById('form-date').value = item.date || getTodayLocalStr();
 
                 let yVal = '', mVal = '';
                 if (item.arrived) {
@@ -1946,7 +1960,8 @@
                 if (currentBuyerFilter !== 'all') document.getElementById('form-buyer').value = currentBuyerFilter;
                 selectedFormIPs = ipSettings.length > 0 ? [ipSettings[0].id] : [];
                 updateFormIPClasses();
-                document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
+                // 新增記錄自動預填今日本地日期
+                document.getElementById('form-date').value = getTodayLocalStr();
                 document.getElementById('form-arrived-year').value = new Date().getFullYear();
                 if (platformSettings.length > 0) document.getElementById('form-platform').value = platformSettings[0].id;
                 document.getElementById('payDate').value = '';
@@ -1998,17 +2013,7 @@
 
         function duplicateGoods(index) {
             const dup = JSON.parse(JSON.stringify(goodsList[index]));
-            
-            // 1. 貨品名稱自動加上 (Copy)
-            dup.item = dup.item + ' (Copy)';
-            
-            // 2. 下單日期設為今日（如果想保留原單日期，可刪走下面呢行）
-            dup.date = new Date().toISOString().split('T')[0];
-
-            // 3. 插喺原本張單前面（配合「下單日 ▼」由新到舊排序，新複製嘅單會排喺最頂）
-            goodsList.splice(index, 0, dup);
-            saveData();
-            editGoods(index);
+            openModal('duplicate', null, dup);
         }
 
         function editGoods(index) { openModal('edit', index); }
