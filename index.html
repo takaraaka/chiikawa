@@ -450,7 +450,7 @@
         /* 團友圓圈篩選列 */
         #buyer-filters {
             display: flex;
-            gap: 4px;
+            gap: 2px;
             overflow-x: auto;
             padding: 4px 8px;
             scrollbar-width: none;
@@ -2132,6 +2132,35 @@
         function forceClearLocalStorage() {
             if (confirm('確定清空本地快取？（雲端拼團資料不會受影響）')) { localStorage.clear(); location.reload(); }
         }
+
+        function updateFilterMask() {
+            const el = document.getElementById('buyer-filters'); // 谷子手帳則為 'ip-filters'
+            if (!el) return;
+
+            const maxScroll = el.scrollWidth - el.clientWidth;
+            el.classList.remove('in-middle', 'at-end');
+
+            // 如果內容未超出螢幕（唔需要左右滑），直接取消漸變
+            if (maxScroll <= 2) {
+                el.classList.add('at-end');
+                return;
+            }
+
+            if (el.scrollLeft >= maxScroll - 4) {
+                // 已經拉到最右盡頭 -> 取消右邊漸變，完整顯示最後一粒
+                el.classList.add('at-end');
+            } else if (el.scrollLeft > 4) {
+                // 滑動到中間位置 -> 左右兩邊微漸變
+                el.classList.add('in-middle');
+            }
+        }
+
+        // 監聽手指左右滑動
+        const filterEl = document.getElementById('buyer-filters');
+        if (filterEl) {
+            filterEl.addEventListener('scroll', updateFilterMask, { passive: true });
+        }
+        
     </script>
 </body>
 </html>
