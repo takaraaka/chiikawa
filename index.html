@@ -941,8 +941,8 @@
     <!-- 登入驗證畫面 -->
     <div id="login-overlay" style="display: none;">
         <div class="login-box">
-            <h2>🛍️ 米米拼團查詢</h2>
-            <p>請輸入你的<strong>ID</strong>查詢訂單進度；<br>團長請輸入管理密碼登入。</p>
+            <h2>🛍️米米拼團查詢</h2>
+            <p>請輸入<strong style="color: var(--primary-color);">你的ID</strong>查詢訂單進度；<br>團長請輸入管理密碼登入。</p>
             <input type="text" id="login-code-input" class="login-input" placeholder="請輸入ID..." onkeydown="if(event.key==='Enter') handleLogin()">
             <button type="button" class="login-btn" onclick="handleLogin()">進入系統 ✨</button>
         </div>
@@ -950,14 +950,14 @@
 
     <header>
         <button type="button" class="header-btn-left" onclick="manualCloudRefresh()" title="從雲端強制刷新最新訂單">🔄 刷新</button>
-        <span id="main-header">🛍️ 米米拼團查詢</span>
+        <span id="main-header">🛍️米米拼團查詢</span>
         <button type="button" class="logout-btn" onclick="logoutUser()">切換帳號</button>
     </header>
 
     <div class="container">
         <!-- 團友專屬提示橫幅 -->
         <div id="buyer-welcome-banner" class="buyer-banner admin-only-hidden">
-            <span>👋🏻 Hello，<strong id="banner-buyer-name" style="color: var(--primary-color);"></strong>！以下為你的訂單紀錄：</span>
+            <span>👋🏻 Hello&nbsp;<strong id="banner-buyer-name" style="color: var(--primary-color);"></strong>！以下為你的訂單紀錄：</span>
             <span style="font-size: 11px; color: var(--text-light);">點擊尾款框可篩選未付項目</span>
         </div>
 
