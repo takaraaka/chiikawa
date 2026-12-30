@@ -183,6 +183,24 @@
             color: var(--text-color);
         }
 
+        @media (max-width: 600px) {
+            .buyer-banner {
+                padding: 8px 10px;
+                font-size: 10px;
+                gap: 6px;
+                white-space: nowrap;
+                overflow: hidden;
+            }
+            .buyer-banner span:first-child {
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .buyer-banner span:last-child {
+                font-size: 9.5px !important;
+                flex-shrink: 0;
+            }
+        }
+
         /* 3-Block Summary Dashboard */
         .summary-card {
             background: white;
@@ -939,7 +957,7 @@
     <div class="container">
         <!-- 團友專屬提示橫幅 -->
         <div id="buyer-welcome-banner" class="buyer-banner admin-only-hidden">
-            <span>👋 歡迎你，<strong id="banner-buyer-name" style="color: var(--primary-color);"></strong>！以下為你的專屬訂單紀錄：</span>
+            <span>👋🏻 Hello，<strong id="banner-buyer-name" style="color: var(--primary-color);"></strong>！以下為你的訂單紀錄：</span>
             <span style="font-size: 11px; color: var(--text-light);">點擊尾款框可篩選未付項目</span>
         </div>
 
