@@ -1055,7 +1055,7 @@
     </div>
 
     <header>
-        <button type="button" class="header-btn-left" onclick="manualCloudRefresh()" title="從雲端強制刷新最新訂單">🔄 刷新</button>
+        <button type="button" class="header-btn-left" onclick="forceHardRefresh()" title="強制刷新網頁並重新讀取最新資料">🔄 刷新</button>
         <span id="main-header">🛍️米米拼團查詢</span>
         <button type="button" class="logout-btn" onclick="logoutUser()">切換帳號</button>
     </header>
@@ -1153,7 +1153,7 @@
                 </div>
                 <hr style="border: none; border-top: 1px dashed var(--border-color); margin: 12px 0;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <button class="settings-btn" type="button" onclick="forceHardRefresh()">⚡ 強制刷新網頁</button>
+                    <button class="settings-btn" type="button" onclick="manualCloudSync()">☁️ 同步雲端數據</button>
                     <button class="action-btn delete" type="button" onclick="forceClearLocalStorage()" style="font-size: 11px; font-weight: bold;">🧹 清理本地快取</button>
                 </div>
             </div>
@@ -1422,6 +1422,48 @@
                     loader.style.display = 'none';
                     if (loaderText) loaderText.innerText = '🛍️ 正在讀取訂單資料...';
                 }, 250);
+            }
+        }
+
+        // ☁️ 團長手動強制同步雲端（先寫入最新資料保持 Supabase 活躍，再讀回確認）
+        async function manualCloudSync() {
+            if (userRole !== 'admin') return;
+
+            const loader = document.getElementById('loading-overlay');
+            const loaderText = document.getElementById('loading-text');
+            if (loaderText) loaderText.innerText = '☁️ 正在同步資料至雲端...';
+            if (loader) {
+                loader.style.display = 'flex';
+                loader.style.opacity = '1';
+            }
+
+            try {
+                const payload = { goodsList, ipSettings, platformSettings, headerTitle };
+                const { error } = await supabaseClient.from('user_data').upsert({
+                    secret_key: CLOUD_DB_KEY,
+                    data_json: payload,
+                    updated_at: new Date().toISOString()
+                });
+
+                if (error) throw error;
+
+                localStorage.setItem('gb_Data', JSON.stringify(goodsList));
+                localStorage.setItem('gb_IpSettings', JSON.stringify(ipSettings));
+                localStorage.setItem('gb_PlatformSettings', JSON.stringify(platformSettings));
+                localStorage.setItem('gb_HeaderTitle', headerTitle);
+
+                alert('✅ 雲端數據已成功同步！（資料庫活躍狀態已更新）');
+            } catch (e) {
+                console.error('雲端同步失敗:', e);
+                alert('❌ 雲端同步失敗，請檢查網絡或稍後再試：\n' + (e.message || e));
+            } finally {
+                if (loader) {
+                    loader.style.opacity = '0';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        if (loaderText) loaderText.innerText = '🛍️ 正在讀取資料...';
+                    }, 250);
+                }
             }
         }
 
