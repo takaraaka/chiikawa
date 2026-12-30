@@ -174,7 +174,7 @@
             cursor: pointer;
         }
 
-        /* 團友專屬橫幅 */
+        /* 團員專屬橫幅 */
         .buyer-banner {
             background: linear-gradient(135deg, #fff0f4, #ffe3eb);
             border: 1px solid #ffd1df;
@@ -254,7 +254,7 @@
         /* System Settings Bar */
         .rate-setting {
             display: flex;
-            justify-content: flex-end;
+            justify-content: center;
             align-items: center;
             margin-bottom: 12px;
             font-size: 11px;
@@ -263,10 +263,6 @@
             padding: 10px 12px;
             border-radius: 8px;
             border: 1px dashed var(--border-color);
-        }
-
-        .rate-setting.settings-active {
-            justify-content: center;
         }
 
         .system-settings-toggle {
@@ -447,7 +443,7 @@
             border-radius: 2px;
         }
 
-        /* 團友圓圈篩選列 */
+        /* 團員圓圈篩選列 */
         #buyer-filters {
             display: flex;
             gap: 0px;
@@ -1061,7 +1057,7 @@
     </header>
 
     <div class="container">
-        <!-- 團友專屬提示橫幅 -->
+        <!-- 團員專屬提示橫幅 -->
         <div id="buyer-welcome-banner" class="buyer-banner admin-only-hidden">
             <span>👋🏻 Hello&nbsp;<strong id="banner-buyer-name" style="color: var(--primary-color);"></strong>！以下為你的訂單記錄：</span>
             <span style="font-size: 11px; color: var(--text-light);">點擊尾款框可篩選未付項目</span>
@@ -1145,8 +1141,8 @@
             </div>
 
             <div id="subpage-system" class="settings-subpage" style="display: none;">
-                <div class="settings-section-title">🔗 團友專屬查詢連結產生器</div>
-                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px;">選擇團友名稱即可複製專屬免輸入查詢網址：</p>
+                <div class="settings-section-title">🔗 團員專屬查詢連結產生器</div>
+                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px;">選擇團員名稱即可複製專屬免輸入查詢網址：</p>
                 <div class="settings-add-form">
                     <select id="share-buyer-select" class="form-control" style="height: 30px; font-size: 12px;"></select>
                     <button class="settings-btn" type="button" onclick="copyBuyerShareLink()" style="height: 30px; white-space: nowrap;">📋 複製連結</button>
@@ -1159,7 +1155,7 @@
             </div>
         </div>
 
-        <!-- 狀態與團友篩選 -->
+        <!-- 狀態與團員篩選 -->
         <div class="filter-section">
             <div>
                 <div class="filter-row" id="status-filters"></div>
@@ -1209,9 +1205,9 @@
             <form id="goods-form" onsubmit="saveGoods(event)">
                 <input type="hidden" id="edit-index">
 
-                <!-- 下單人名稱（團友登入查詢依據） -->
+                <!-- 下單人名稱（團員登入查詢依據） -->
                 <div class="form-group">
-                    <label>👤 團友ID * (團友用此名稱登入查詢)</label>
+                    <label>👤 團員ID * (團員用此名稱登入查詢)</label>
                     <input type="text" id="form-buyer" class="form-control" list="buyer-datalist" placeholder="例如: Amy / @amy_chan" required>
                     <datalist id="buyer-datalist"></datalist>
                 </div>
@@ -1308,7 +1304,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>備註 (團友亦可見)</label>
+                    <label>備註 (團員亦可見)</label>
                     <textarea id="form-remarks" class="form-control" rows="2" placeholder="例如: 順豐到付 / 面交"></textarea>
                 </div>
 
@@ -1406,7 +1402,7 @@
             isDownloading = false;
 
             if (userRole) {
-                document.getElementById('main-header').innerText = headerTitle;
+                renderHeaderTitle();
                 document.getElementById('custom-header-title').value = headerTitle;
                 if (userRole === 'admin') {
                     renderSettingsManager();
@@ -1492,7 +1488,7 @@
         function loginAsBuyer(buyerName, isAuto = false) {
             const matched = goodsList.some(g => (g.buyer || '').trim().toLowerCase() === buyerName.toLowerCase());
             if (!matched && !isAuto) {
-                alert(`未找到團友「${buyerName}」的記錄，\n請重新確認ID名稱！`);
+                alert(`未找到團員「${buyerName}」的記錄，\n請重新確認ID名稱！`);
                 return;
             }
             userRole = 'buyer';
@@ -1513,8 +1509,13 @@
             showLoginScreen();
         }
 
-                function setupRoleUI() {
-            document.getElementById('main-header').innerText = headerTitle;
+        function renderHeaderTitle() {
+            const suffix = userRole === 'admin' ? '(團長版)' : '';
+            document.getElementById('main-header').innerText = headerTitle + suffix;
+        }
+
+        function setupRoleUI() {
+            renderHeaderTitle();
             document.getElementById('custom-header-title').value = headerTitle;
 
             const adminEls = document.querySelectorAll('.admin-only');
@@ -1641,7 +1642,7 @@
             const currentStatusTotal = currentStatusFilter === 'all' ? totalAll : (statusCounts[currentStatusFilter] || 0);
 
             if (userRole === 'admin') {
-                // 管理員模式：渲染團友圓圈篩選列 & Datalist
+                // 管理員模式：渲染團員圓圈篩選列 & Datalist
                 const buyerCounts = {};
                 const allBuyersSet = new Set();
 
@@ -1678,7 +1679,7 @@
                 });
                 buyerFilterEl.innerHTML = buyerHTML;
             } else {
-                // 團友模式：渲染「來源 / 平台」圓圈篩選列（第1粒：全部，後面：買過嘢嘅平台）
+                // 團員模式：渲染「來源 / 平台」圓圈篩選列（第1粒：全部，後面：買過嘢嘅平台）
                 const platCounts = {};
                 baseList.forEach(item => {
                     const matchStatus = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
@@ -1887,7 +1888,7 @@
 
         function copyBuyerShareLink() {
             const buyer = document.getElementById('share-buyer-select').value;
-            if (!buyer) return alert('目前未有團友記錄！');
+            if (!buyer) return alert('目前未有團員記錄！');
             const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(buyer)}`;
             navigator.clipboard.writeText(shareUrl).then(() => {
                 alert(`✅ 已複製「${buyer}」嘅專屬查詢連結：\n\n${shareUrl}\n\n傳送俾佢就可以直接睇到自己啲貨！`);
@@ -2023,7 +2024,7 @@
             const val = document.getElementById('custom-header-title').value.trim();
             if (!val) return;
             headerTitle = val;
-            document.getElementById('main-header').innerText = headerTitle;
+            renderHeaderTitle();
             localStorage.setItem('gb_HeaderTitle', headerTitle);
             pushToCloud();
             alert('標題已更新！');
