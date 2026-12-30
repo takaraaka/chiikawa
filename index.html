@@ -564,6 +564,7 @@
             height: 14px;
             border-radius: 3px;
             object-fit: cover;
+            background-color: #ffffff;
         }
 
         .platform-tag {
@@ -583,6 +584,7 @@
             height: 13px;
             border-radius: 2px;
             object-fit: cover;
+            background-color: #ffffff;
         }
 
         .status-select-btn {
@@ -1771,7 +1773,10 @@
                     if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
                     const canvas = document.createElement('canvas');
                     canvas.width = w; canvas.height = h;
-                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
                     resolve(canvas.toDataURL('image/jpeg', quality));
                 };
                 img.onerror = () => resolve(base64Str);
