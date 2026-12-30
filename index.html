@@ -1837,9 +1837,9 @@
                     </div>` : '';
 
                 // 統一收款明細區塊
-                const payBadge = (balVal > 0 && !item.fullpaid)
-                    ? `<span style="color:#d9534f; background:#fdecea; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待付尾款</span>`
-                    : `<span style="color:#3d8b40; background:#eaf6ec; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">已付款</span>`;
+                const payBadge = item.fullpaid
+                    ? `<span style="color:#3d8b40; background:#eaf6ec; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">已付款</span>`
+                    : `<span style="color:#d9534f; background:#fdecea; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待付款</span>`;
 
                 let payMetaText = '';
                 if (userRole === 'admin') {
