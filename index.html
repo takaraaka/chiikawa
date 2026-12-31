@@ -3427,20 +3427,20 @@
             const alipayQrImg = includePayInfo ? await loadImgForCanvas(paymentInfo.alipayQr) : null;
 
             const W = 750;
-            const pad = 32;
-            const gap = 16;
-            const cols = 2;
+            const pad = 28;
+            const gap = 10;
+            const cols = 3;
             const rows = Math.ceil(items.length / cols);
-            const cardW = (W - pad * 2 - gap) / 2;
-            const cardH = 260;
+            const cardW = (W - pad * 2 - gap * (cols - 1)) / cols; // 約 224.6px
+            const cardH = 266;
 
-            const headerH = 148;
-            const summaryH = 112;
+            const headerH = 118;
+            const summaryH = 66;
             const hasPayContent = includePayInfo && (paymentInfo.paymeLink || paymentInfo.fpsPhone || paymentInfo.alipayPhone || paymeQrImg || alipayQrImg);
-            const payBoxH = hasPayContent ? ((paymeQrImg || alipayQrImg) ? 235 : 138) : 0;
-            const noteH = customNote ? 54 : 0;
-            const footerH = 48;
-            const H = headerH + (rows * cardH + Math.max(0, rows - 1) * gap) + 22 + summaryH + payBoxH + noteH + footerH;
+            const payBoxH = hasPayContent ? ((paymeQrImg || alipayQrImg) ? 242 : 140) : 0;
+            const noteH = customNote ? 48 : 0;
+            const bottomPad = 24;
+            const H = headerH + (rows * cardH + Math.max(0, rows - 1) * gap) + 16 + summaryH + 14 + payBoxH + noteH + bottomPad;
 
             const canvas = document.createElement('canvas');
             canvas.width = W;
@@ -3466,65 +3466,91 @@
             }
 
             // 外框白底圓角主卡
-            drawRoundedRect(ctx, 18, 18, W - 36, H - 36, 26);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+            drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 24);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
             ctx.fill();
             ctx.lineWidth = 2.5;
             ctx.strokeStyle = '#f5c6d4';
             ctx.stroke();
 
-            // 2. 頂部標題與團員資訊
-            const shopTitle = headerTitle || '米米拼團查詢';
+            // 2. 頂部左側標題（移除蝴蝶結與 · ，精簡「查詢」字眼）
+            const cleanBrand = (headerTitle || '米米拼團').replace(/查詢/g, '').trim();
             ctx.fillStyle = '#d85c80';
-            ctx.font = 'bold 27px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
-            ctx.fillText(`🎀 ${shopTitle} · 收款單`, pad + 6, 66);
+            ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`${cleanBrand} 收款單`, pad + 4, 66);
 
+            // 頂部右上角 3 行資訊（團員 / 日期 / 共 X 件）
             const todayStr = new Date().toLocaleDateString('zh-HK');
-            ctx.fillStyle = '#8c7e81';
-            ctx.font = '16px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
-            ctx.fillText(`團員：${buyer}   ｜   日期：${todayStr}   ｜   共 ${items.length} 件`, pad + 8, 102);
+            const rightX = W - pad - 4;
+            ctx.textAlign = 'right';
 
+            ctx.fillStyle = '#8c7e81';
+            ctx.font = '13px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
+            ctx.fillText(`團員：${buyer}`, rightX, 46);
+            ctx.fillText(`日期：${todayStr}`, rightX, 66);
+
+            ctx.fillStyle = '#4a3e41';
+            ctx.font = 'bold 16.5px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
+            ctx.fillText(`共 ${items.length} 件`, rightX, 90);
+
+            ctx.textAlign = 'left';
+
+            // 虛線分隔線
             ctx.beginPath();
             ctx.setLineDash([6, 6]);
-            ctx.moveTo(pad + 4, 122);
-            ctx.lineTo(W - pad - 4, 122);
+            ctx.moveTo(pad + 2, 104);
+            ctx.lineTo(W - pad - 2, 104);
             ctx.strokeStyle = '#f0b8c9';
             ctx.lineWidth = 1.5;
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // 3. 雙排格仔商品卡片
-            let sumTotal = 0, sumPaid = 0, sumDue = 0;
+            // 3. 三排緊湊垂直商品卡片
+            let sumDue = 0;
 
             items.forEach((item, idx) => {
                 const r = Math.floor(idx / cols);
                 const c = idx % cols;
                 const cx = pad + c * (cardW + gap);
                 const cy = headerH + r * (cardH + gap);
+                const centerX = cx + cardW / 2;
 
                 const { total, paid, due } = getInvoiceItemNumbers(item);
-                sumTotal += total;
-                sumPaid += paid;
                 sumDue += due;
 
-                drawRoundedRect(ctx, cx, cy, cardW, cardH, 16);
+                // 卡片外框
+                drawRoundedRect(ctx, cx, cy, cardW, cardH, 14);
                 ctx.fillStyle = '#ffffff';
                 ctx.fill();
                 ctx.strokeStyle = '#f0e2e5';
                 ctx.lineWidth = 1.5;
                 ctx.stroke();
 
-                const imgBoxSize = 114;
-                const imgX = cx + 14;
-                const imgY = cy + 14;
-                drawRoundedRect(ctx, imgX, imgY, imgBoxSize, imgBoxSize, 12);
+                ctx.textAlign = 'center';
+
+                // (1) 商品名（置頂單行，過長自動省略）
+                const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
+                ctx.fillStyle = '#4a3e41';
+                ctx.font = 'bold 13.5px -apple-system, "PingFang HK", sans-serif';
+                let titleLine = wrapCanvasText(ctx, fullTitle, cardW - 16, 1)[0] || fullTitle;
+                if (titleLine.length < fullTitle.length) {
+                    titleLine = titleLine.slice(0, -1) + '…';
+                }
+                ctx.fillText(titleLine, centerX, cy + 22);
+
+                // (2) 商品圖（置中）
+                const imgBoxSize = 104;
+                const imgX = centerX - imgBoxSize / 2;
+                const imgY = cy + 31;
+                drawRoundedRect(ctx, imgX, imgY, imgBoxSize, imgBoxSize, 10);
                 ctx.fillStyle = '#faf6f7';
                 ctx.fill();
 
                 const pImg = itemImgs[idx];
                 if (pImg) {
                     ctx.save();
-                    drawRoundedRect(ctx, imgX, imgY, imgBoxSize, imgBoxSize, 12);
+                    drawRoundedRect(ctx, imgX, imgY, imgBoxSize, imgBoxSize, 10);
                     ctx.clip();
                     const minSide = Math.min(pImg.width, pImg.height);
                     const sx = (pImg.width - minSide) / 2;
@@ -3533,61 +3559,59 @@
                     ctx.restore();
                 } else {
                     ctx.fillStyle = '#b9a6ab';
-                    ctx.font = '14px -apple-system, "PingFang HK", sans-serif';
-                    ctx.fillText('🛍️ 拼團商品', imgX + 18, imgY + 62);
+                    ctx.font = '12px -apple-system, "PingFang HK", sans-serif';
+                    ctx.fillText('🛍️ 拼團商品', centerX, imgY + 56);
                 }
 
-                const infoX = imgX + imgBoxSize + 12;
-                ctx.fillStyle = '#8c7e81';
-                ctx.font = '14px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`總額：$${total.toFixed(1)}`, infoX, imgY + 26);
-                ctx.fillText(`已付：$${paid.toFixed(1)}`, infoX, imgY + 52);
+                // (3) 貨物狀態（不顯示預計到貨）
+                const statusText = item.status || '待發貨';
+                ctx.fillStyle = '#7a6a6d';
+                ctx.font = 'bold 11.5px -apple-system, "PingFang HK", sans-serif';
+                ctx.fillText(`📦 ${statusText}`, centerX, cy + 153);
 
-                drawRoundedRect(ctx, infoX, imgY + 68, cardW - imgBoxSize - 38, 36, 10);
+                // (4) 總額（細字）
+                ctx.fillStyle = '#8c7e81';
+                ctx.font = '11.5px -apple-system, "PingFang HK", sans-serif';
+                ctx.fillText(`總額: $${total.toFixed(1)}`, centerX, cy + 173);
+
+                // (5) 已付（細字）
+                ctx.fillText(`已付: $${paid.toFixed(1)}`, centerX, cy + 190);
+
+                // (6) 金額膠囊（移除「應付」二字，維持原有字級大小）
+                const pillW = cardW - 22;
+                const pillH = 34;
+                const pillX = cx + 11;
+                const pillY = cy + 201;
+                drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 9);
                 ctx.fillStyle = due > 0 ? '#fbebee' : '#eaf6ec';
                 ctx.fill();
+
                 ctx.fillStyle = due > 0 ? '#d85c80' : '#3d8b40';
                 ctx.font = 'bold 15px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(due > 0 ? `應付 $${due.toFixed(1)}` : '✅ 已付清', infoX + 10, imgY + 91);
+                ctx.fillText(due > 0 ? `$${due.toFixed(1)}` : '✅ 已付清', centerX, pillY + 23);
 
-                const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
-                ctx.fillStyle = '#4a3e41';
-                ctx.font = 'bold 15.5px -apple-system, "PingFang HK", sans-serif';
-                const lines = wrapCanvasText(ctx, fullTitle, cardW - 28, 2);
-                lines.forEach((line, lIdx) => {
-                    ctx.fillText(line, cx + 14, cy + 156 + lIdx * 22);
-                });
-
-                const subMeta = [item.status, item.arrived ? `預計${item.arrived}` : ''].filter(Boolean).join(' · ');
-                if (subMeta) {
-                    ctx.fillStyle = '#8c7e81';
-                    ctx.font = '13px -apple-system, "PingFang HK", sans-serif';
-                    ctx.fillText(`📦 ${subMeta}`, cx + 14, cy + 212);
-                }
+                ctx.textAlign = 'left';
             });
 
-            let curY = headerH + rows * cardH + Math.max(0, rows - 1) * gap + 18;
+            let curY = headerH + rows * cardH + Math.max(0, rows - 1) * gap + 16;
 
-            // 4. 合計總結欄
-            drawRoundedRect(ctx, pad, curY, W - pad * 2, 92, 16);
+            // 4. 單行總結欄（只保留「本次應付合共」）
+            drawRoundedRect(ctx, pad, curY, W - pad * 2, summaryH, 14);
             ctx.fillStyle = '#fbebee';
             ctx.fill();
             ctx.strokeStyle = '#f5c6d4';
             ctx.lineWidth = 1.5;
             ctx.stroke();
 
-            ctx.fillStyle = '#4a3e41';
-            ctx.font = 'bold 16.5px -apple-system, "PingFang HK", sans-serif';
-            ctx.fillText(`訂單總額：$${sumTotal.toFixed(1)}    ｜    已付金額：$${sumPaid.toFixed(1)}`, pad + 20, curY + 34);
-
             ctx.fillStyle = '#d85c80';
             ctx.font = 'bold 22px -apple-system, "PingFang HK", sans-serif';
-            ctx.fillText(`💖 本次應付合計：HK$ ${sumDue.toFixed(1)}`, pad + 20, curY + 72);
-            curY += 108;
+            ctx.fillText(`💖 本次應付合共：HK$ ${sumDue.toFixed(1)}`, pad + 20, curY + 41);
+            curY += summaryH + 14;
 
-            // 5. 接駁「付款資料」區塊
+            // 5. 收款方式與放大版 QR Code（移除多餘備註行）
             if (payBoxH > 0) {
-                drawRoundedRect(ctx, pad, curY, W - pad * 2, payBoxH - 12, 16);
+                const boxActualH = payBoxH - 8;
+                drawRoundedRect(ctx, pad, curY, W - pad * 2, boxActualH, 16);
                 ctx.fillStyle = '#ffffff';
                 ctx.fill();
                 ctx.strokeStyle = '#f0e2e5';
@@ -3595,59 +3619,58 @@
 
                 ctx.fillStyle = '#d85c80';
                 ctx.font = 'bold 16px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText('💳 收款方式（過數後請截圖通知）', pad + 18, curY + 30);
+                ctx.fillText('💳 收款方式（過數後請截圖通知）', pad + 18, curY + 32);
 
-                let textY = curY + 58;
+                let textY = curY + 64;
                 ctx.fillStyle = '#4a3e41';
                 ctx.font = '15px -apple-system, "PingFang HK", sans-serif';
                 if (paymentInfo.fpsPhone) {
                     ctx.fillText(`• FPS 轉數快：${paymentInfo.fpsPhone}`, pad + 18, textY);
-                    textY += 26;
+                    textY += 28;
                 }
                 if (paymentInfo.alipayPhone) {
                     ctx.fillText(`• AlipayHK：${paymentInfo.alipayPhone}`, pad + 18, textY);
-                    textY += 26;
+                    textY += 28;
                 }
                 if (paymentInfo.paymeLink) {
-                    const shortLink = paymentInfo.paymeLink.length > 35 ? paymentInfo.paymeLink.slice(0, 35) + '...' : paymentInfo.paymeLink;
+                    const maxLinkLen = (paymeQrImg || alipayQrImg) ? 28 : 44;
+                    const shortLink = paymentInfo.paymeLink.length > maxLinkLen
+                        ? paymentInfo.paymeLink.slice(0, maxLinkLen) + '...'
+                        : paymentInfo.paymeLink;
                     ctx.fillText(`• PayMe：${shortLink}`, pad + 18, textY);
-                    textY += 26;
-                }
-                if (paymentInfo.note) {
-                    ctx.fillStyle = '#8c7e81';
-                    ctx.font = '13px -apple-system, "PingFang HK", sans-serif';
-                    const noteLine = wrapCanvasText(ctx, `📝 ${paymentInfo.note}`, (paymeQrImg || alipayQrImg) ? 390 : 640, 1)[0] || '';
-                    ctx.fillText(noteLine, pad + 18, textY);
                 }
 
-                let qrX = W - pad - 125;
+                // 放大版 QR Code（145x145）
+                const qrSize = 145;
+                const qrGap = 14;
+                const qrY = curY + 36;
+                let qrX = W - pad - 18 - qrSize;
+
+                ctx.textAlign = 'center';
                 if (alipayQrImg) {
-                    ctx.drawImage(alipayQrImg, qrX, curY + 42, 105, 105);
+                    ctx.drawImage(alipayQrImg, qrX, qrY, qrSize, qrSize);
                     ctx.fillStyle = '#00a0e9';
-                    ctx.font = 'bold 11px sans-serif';
-                    ctx.fillText('AlipayHK QR', qrX + 18, curY + 162);
-                    qrX -= 120;
+                    ctx.font = 'bold 12px -apple-system, sans-serif';
+                    ctx.fillText('AlipayHK QR', qrX + qrSize / 2, qrY + qrSize + 17);
+                    qrX -= (qrSize + qrGap);
                 }
                 if (paymeQrImg) {
-                    ctx.drawImage(paymeQrImg, qrX, curY + 42, 105, 105);
+                    ctx.drawImage(paymeQrImg, qrX, qrY, qrSize, qrSize);
                     ctx.fillStyle = '#db0011';
-                    ctx.font = 'bold 11px sans-serif';
-                    ctx.fillText('PayMe QR', qrX + 24, curY + 162);
+                    ctx.font = 'bold 12px -apple-system, sans-serif';
+                    ctx.fillText('PayMe QR', qrX + qrSize / 2, qrY + qrSize + 17);
                 }
+                ctx.textAlign = 'left';
+
                 curY += payBoxH;
             }
 
-            // 6. 自訂備註
+            // 6. 如有填寫出單自訂備註才顯示（已移除左下角浮水印）
             if (customNote) {
                 ctx.fillStyle = '#d85c80';
                 ctx.font = 'bold 15px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`📢 備註：${customNote}`, pad + 8, curY + 24);
-                curY += noteH;
+                ctx.fillText(`📢 備註：${customNote}`, pad + 6, curY + 24);
             }
-
-            ctx.fillStyle = '#b39da3';
-            ctx.font = '12px -apple-system, "PingFang HK", sans-serif';
-            ctx.fillText(`${shopTitle} ✨`, pad + 8, H - 28);
 
             lastGeneratedInvoiceDataUrl = canvas.toDataURL('image/png');
             document.getElementById('inv-output-img').src = lastGeneratedInvoiceDataUrl;
