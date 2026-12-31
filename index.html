@@ -3548,7 +3548,7 @@
             const cols = 4;
             const rows = Math.ceil(items.length / cols);
             const cardW = (W - pad * 2 - gap * (cols - 1)) / cols; // 144.5px
-            const cardH = 239;
+            const cardH = 223;
 
             const headerH = 112;
             const summaryH = 64;
@@ -3707,25 +3707,22 @@
                     ctx.fillText('🛍️ 拼團商品', centerX, imgY + 50);
                 }
 
-                // (3) 貨物狀態
+               // (3) 貨物狀態
                 const statusText = item.status || '待發貨';
                 ctx.fillStyle = '#7a6a6d';
                 ctx.font = 'bold 11px -apple-system, "PingFang HK", sans-serif';
                 ctx.fillText(`📦 ${statusText}`, centerX, cy + 153);
 
-                // (4) 總額（細字）
+                // (4) 總額 + 已付 同一行細字
                 ctx.fillStyle = '#8c7e81';
-                ctx.font = '11px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`總額: $${formatPrice(total)}`, centerX, cy + 171);
+                ctx.font = '600 9.5px -apple-system, "PingFang HK", sans-serif';
+                ctx.fillText(`總額 $${formatPrice(total)} · 已付 $${formatPrice(paid)}`, centerX, cy + 170, cardW - 12);
 
-                // (5) 已付（細字）
-                ctx.fillText(`已付: $${formatPrice(paid)}`, centerX, cy + 187);
-
-                // (6) 金額膠囊（無「應付」二字）
+                // (5) 金額膠囊（無「應付」二字）
                 const pillW = cardW - 18;
                 const pillH = 32;
                 const pillX = cx + 9;
-                const pillY = cy + 197;
+                const pillY = cy + 181;
                 drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 8);
                 ctx.fillStyle = due > 0 ? '#fbebee' : '#eaf6ec';
                 ctx.fill();
