@@ -17,8 +17,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
 
     <style>
-    
-    :root {
+        :root {
             --primary-color: #d85c80;
             --primary-light: #fbebee;
             --bg-color: #faf6f7;
@@ -49,7 +48,7 @@
             color: var(--text-color);
             min-height: 100vh;
             min-height: 100dvh;
-            padding-bottom: 100px;
+            padding-bottom: 105px;
             font-size: 14px;
             -ms-overflow-style: none;
             scrollbar-width: none;
@@ -74,7 +73,7 @@
             font-weight: bold;
             position: sticky;
             top: 0;
-            z-index: 10500; /* 高過所有彈窗，連住頂部網址列零色差 */
+            z-index: 10500;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             display: flex;
             justify-content: center;
@@ -93,18 +92,18 @@
         }
 
         .header-btn-left {
-         position: absolute;
-         left: 14px;
-         bottom: 10px;
-         background: rgba(255, 255, 255, 0.22);
-         color: white;
-         border: 1px solid rgba(255, 255, 255, 0.45);
-         padding: 4px 10px;
-         border-radius: 14px;
-         font-size: 11px;
-         font-weight: bold;
-         cursor: pointer;
-     }
+            position: absolute;
+            left: 14px;
+            bottom: 10px;
+            background: rgba(255, 255, 255, 0.22);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
 
         .logout-btn {
             position: absolute;
@@ -120,15 +119,15 @@
         }
 
         .header-right-group {
-             position: absolute;
-             right: 12px;
-             bottom: 10px;
-             display: flex;
-             align-items: center;
-             gap: 6px;
-         }
+            position: absolute;
+            right: 12px;
+            bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
         .header-right-group .logout-btn {
-            position: static; /* 取消原本 absolute，交由群組並排 */
+            position: static;
         }
         .pay-info-card {
             background: #fdfafb;
@@ -165,6 +164,10 @@
             padding: 12px;
             max-width: 600px;
             margin: 0 auto;
+        }
+
+        .admin-only-hidden {
+            display: none !important;
         }
 
         /* 登入畫面遮罩 */
@@ -262,16 +265,6 @@
                 font-size: 9.5px !important;
                 flex-shrink: 0;
             }
-            /* 系統設定 6 個分頁按鈕（請對應你實際嘅 class 名） */
-            #settings-menu-tabs {
-                gap: 3px !important;
-            }
-            #settings-menu-tabs .settings-btn {
-                font-size: 9px;
-                padding: 2px 4px;
-                white-space: nowrap;
-                letter-spacing: -0.3px;
-            }
         }
 
         /* 3-Block Summary Dashboard */
@@ -287,7 +280,7 @@
             border: 1px solid var(--border-color);
         }
 
-        /* 訂單搜尋欄（跟隨儀表板圓角與邊框樣式） */
+        /* 訂單搜尋欄 */
         .search-bar-wrapper {
             margin-bottom: 12px;
         }
@@ -385,46 +378,31 @@
             text-overflow: ellipsis;
         }
 
-        /* System Settings Bar */
-        .rate-setting {
+        /* 彈窗內部管理列表與分頁 */
+        .modal-tabs-bar {
             display: flex;
-            justify-content: center;
-            align-items: center;
+            gap: 6px;
             margin-bottom: 12px;
-            font-size: 11px;
-            color: var(--text-light);
-            background: #fff;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px dashed var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
         }
-
-        .system-settings-toggle {
-            color: var(--primary-color);
+        .modal-tab-btn {
+            flex: 1;
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+            padding: 6px 4px;
+            border-radius: 8px;
+            font-size: 11px;
             font-weight: bold;
             cursor: pointer;
+            text-align: center;
         }
-
-        .admin-only-hidden {
-            display: none !important;
+        .modal-tab-btn.active {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            border-color: var(--primary-light);
         }
-
-        .system-settings-panel {
-            display: none;
-            margin-bottom: 12px;
-            padding: 12px;
-            background: #fff;
-            border-radius: 8px;
-            border: 1px dashed var(--border-color);
-            text-align: left;
-        }
-
-        .system-settings-panel.active {
-            display: block;
-        }
-
-        .settings-subpage { display: none; }
-        #subpage-title { display: block; }
 
         .settings-section-title {
             font-size: 12px;
@@ -447,8 +425,8 @@
             align-items: center;
             justify-content: space-between;
             background: #fdfafb;
-            padding: 4px 8px;
-            border-radius: 6px;
+            padding: 5px 8px;
+            border-radius: 8px;
             border: 1px solid var(--border-color);
         }
 
@@ -459,11 +437,13 @@
             margin-bottom: 12px;
         }
 
-        .settings-add-form input[type="text"] {
+        .settings-add-form input[type="text"],
+        .settings-add-form input[type="tel"] {
             flex: 1;
-            padding: 4px 8px;
+            min-width: 0;
+            padding: 6px 8px;
             border: 1px solid var(--border-color);
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 12px;
         }
 
@@ -473,19 +453,21 @@
             height: 28px;
             background: none;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         .custom-icon-upload-wrapper {
             border: 1px dashed var(--primary-color);
             width: 28px;
             height: 28px;
-            border-radius: 4px;
+            border-radius: 6px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             background: #fff;
             overflow: hidden;
+            flex-shrink: 0;
         }
 
         .custom-icon-upload-wrapper img { width: 100%; height: 100%; object-fit: cover; }
@@ -494,11 +476,12 @@
             background: var(--primary-color);
             color: white;
             border: none;
-            padding: 4px 10px;
-            border-radius: 6px;
+            padding: 6px 10px;
+            border-radius: 8px;
             font-size: 11px;
             font-weight: bold;
             cursor: pointer;
+            white-space: nowrap;
         }
 
         .icon-clear-btn {
@@ -704,7 +687,7 @@
             background-color: #e9e9e9 !important;
             border-color: #dcdcdc;
         }
-        /* fade in card */
+
         @keyframes cardFadeUp {
             from {
                 opacity: 0;
@@ -734,18 +717,6 @@
             align-items: center;
         }
 
-        .buyer-badge {
-            background: #d85c80;
-            color: #ffffff;
-            padding: 2px 9px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-        }
-
         .ip-badge {
             padding: 2px 8px;
             border-radius: 12px;
@@ -762,18 +733,6 @@
             height: 14px;
             border-radius: 3px;
             object-fit: cover;
-        }
-
-        .platform-tag {
-            background: #e9ecef;
-            color: #495057;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
         }
 
         .platform-tag-icon {
@@ -821,12 +780,6 @@
             cursor: pointer;
             flex-shrink: 0;
         }
-        /* 團長版卡片多一行資訊，相框同步放大（暫時停用）
-        #goods-container.is-admin-grid .goods-pic {
-            width: 114px;
-            height: 114px;
-        }
-        */ 
 
         .header-right-badges {
             display: flex;
@@ -869,10 +822,6 @@
             line-height: 1.3;
         }
 
-        .price-tag { color: var(--primary-color); font-weight: bold; }
-        .balance-tag { color: #e56b3f; font-weight: bold; }
-        .total-cost-tag { color: #55a630; font-weight: bold; }
-
         .remarks-section {
             font-size: 11px;
             color: #7a6a6d;
@@ -901,45 +850,117 @@
         .action-btn.edit { color: #4a90e2; }
         .action-btn.delete { color: #e24a4a; }
 
+        /* ===== 團長版 5 格上下排列精緻底欄 ===== */
         .bottom-bar {
             position: fixed;
-            bottom: 0; left: 0; right: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
             background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(10px);
-            box-shadow: 0 -3px 15px rgba(0,0,0,0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -4px 16px rgba(216, 92, 128, 0.10);
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             align-items: center;
-            min-height: 60px;
             z-index: 9999;
-            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            padding: 6px 4px max(8px, env(safe-area-inset-bottom));
         }
 
-        .bottom-bar > *:nth-child(1) { justify-self: start; padding-left: 15dvw; }
-        .bottom-bar > *:nth-child(2) { justify-self: center; }
-        .bottom-bar > *:nth-child(3) { justify-self: end; padding-right: 15dvw; }
-
-        .bottom-bar span {
-            font-size: 12px;
-            font-weight: bold;
-            color: var(--text-light);
-            cursor: pointer;
-        }
-
-        .add-btn {
-            background-color: var(--primary-color);
-            color: white;
+        .nav-bar-item {
+            background: transparent;
             border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 3px 2px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: transform 0.15s ease, color 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .nav-bar-item:active {
+            transform: scale(0.93);
+            color: var(--primary-color);
+        }
+
+        .nav-bar-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 9px;
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 2px 8px rgba(216, 92, 128, 0.3);
+            font-size: 16px;
+            line-height: 1;
         }
-        .add-btn svg { width: 18px; height: 18px; }
+
+        .nav-bar-item.center-add .nav-bar-icon {
+            width: 34px;
+            height: 28px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #e56d91, var(--primary-color));
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(216, 92, 128, 0.35);
+        }
+
+        .nav-bar-item.center-add .nav-bar-label {
+            color: var(--primary-color);
+        }
+
+        .nav-bar-label {
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: -0.2px;
+            white-space: nowrap;
+        }
+
+        /* 批量出單清單與預覽樣式 */
+        .invoice-checklist-box {
+            max-height: 185px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: #fdfafb;
+            padding: 4px 8px;
+            margin-bottom: 10px;
+        }
+        .invoice-chk-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 4px;
+            border-bottom: 1px dashed var(--border-color);
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .invoice-chk-row:last-child {
+            border-bottom: none;
+        }
+        .invoice-chk-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary-color);
+            flex-shrink: 0;
+        }
+        .invoice-preview-box {
+            margin-top: 12px;
+            padding: 10px;
+            background: #fff6f8;
+            border: 1px dashed var(--primary-color);
+            border-radius: 12px;
+            text-align: center;
+        }
+        .invoice-preview-box img {
+            width: 100%;
+            max-width: 340px;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(216, 92, 128, 0.16);
+        }
 
         /* Lightbox */
         .lightbox-overlay {
@@ -1156,15 +1177,9 @@
                 width: 125px;
                 height: 125px;
             }
-            /* 暫時停用團長版放大
-            #goods-container.is-admin-grid .goods-pic {
-                width: 142px;
-                height: 142px;
-            }
-            */
         }
 
-        /* 2. 卡片頂部純圓形角色分類頭像（保留自訂底色，PNG 透明底會透出底色） */
+        /* 卡片頂部純圓形角色分類頭像 */
         .ip-circle-badge {
             width: 24px;
             height: 24px;
@@ -1185,7 +1200,6 @@
             display: block;
         }
 
-        /* 統一卡片頂部所有標籤高度為 24px */
         .platform-header-badge {
             background-color: #f9f6f7;
             color: var(--text-color);
@@ -1284,10 +1298,6 @@
             animation: spin 0.8s linear infinite;
             margin: 0 auto;
         }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        
     </style>
 </head>
 <body>
@@ -1340,167 +1350,7 @@
             </div>
         </div>
 
-        <!-- 系統設定列（僅管理員可見） -->
-        <div class="rate-setting admin-only admin-only-hidden" id="rate-setting-wrapper">
-            <span class="system-settings-toggle" onclick="toggleSystemSettings()">⚙️ 系統設定</span>
-        </div>
-
-        <!-- 系統設定面板（僅管理員可見） -->
-        <div class="system-settings-panel admin-only admin-only-hidden" id="system-settings-panel">
-            <div id="settings-menu-tabs" style="display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; overflow-x: auto;">
-                <button class="settings-btn" id="tab-btn-title" onclick="switchSettingsSubPage('title')" style="background: var(--primary-light); color: var(--primary-color);">✍🏻 標題</button>
-                <button class="settings-btn" id="tab-btn-ip" onclick="switchSettingsSubPage('ip')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🎨 角色分類</button>
-                <button class="settings-btn" id="tab-btn-platform" onclick="switchSettingsSubPage('platform')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🛒 購買平台</button>
-                <button class="settings-btn" id="tab-btn-phone" onclick="switchSettingsSubPage('phone')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">📱 團員電話</button>
-                <button class="settings-btn" id="tab-btn-system" onclick="switchSettingsSubPage('system')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🔗 分享連結</button>
-                <button class="settings-btn" id="tab-btn-payinfo" onclick="switchSettingsSubPage('payinfo')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">💳 付款資料</button>
-            </div>
-
-            <div id="subpage-title" class="settings-subpage">
-                <div class="settings-section-title">✍🏻 自訂系統標題</div>
-                <div class="settings-add-form">
-                    <input type="text" id="custom-header-title" placeholder="輸入新的網頁標題">
-                    <button class="settings-btn" onclick="updateHeaderTitle()">儲存標題</button>
-                </div>
-            
-                <hr style="border: none; border-top: 1px dashed var(--border-color); margin: 12px 0;">
-                <div class="settings-section-title">📱 iPhone 主畫面圖示產生器（免上傳檔案）</div>
-                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px; line-height: 1.4;">
-                    因 iOS 系統限制，揀相後會自動轉成 180×180 專屬代碼，<br>複製貼上覆蓋 HTML 第 18-19 行即可：
-                </p>
-                <div class="upload-container" style="margin-bottom: 8px;">
-                    <div class="upload-preview" id="app-icon-preview" style="border-radius: 12px;">
-                        <span style="font-size:10px; color:var(--text-light);">無圖</span>
-                    </div>
-                    <div class="upload-btn-wrapper">
-                        <button type="button" class="upload-btn-styled">從相簿揀正方形圖</button>
-                        <input type="file" accept="image/*" onchange="generateAppIconSnippet(event)">
-                    </div>
-                    <button type="button" class="settings-btn" id="copy-icon-code-btn" style="display:none; padding: 8px 10px;" onclick="copyAppIconSnippet()">📋 複製代碼</button>
-                </div>
-                <textarea id="app-icon-code-output" class="form-control" rows="2" readonly style="display:none; font-size: 10px; font-family: monospace; color: #666;"></textarea>
-            </div>
-
-            <div id="subpage-ip" class="settings-subpage" style="display: none;">
-                <div class="settings-section-title">🎨 角色分類</div>
-                <div class="settings-list" id="ip-manager-list"></div>
-                <div class="settings-add-form">
-                    <input type="hidden" id="edit-ip-id">
-                    <input type="text" id="new-ip-name" placeholder="分類名稱 (如: Sanrio)">
-                    <input type="color" id="new-ip-color" value="#ffccd5">
-                    <div style="display: flex; flex-direction: column; align-items: center;">
-                        <div class="custom-icon-upload-wrapper" onclick="document.getElementById('new-ip-file').click()">
-                            <span id="new-ip-icon-placeholder">📷</span>
-                            <img id="new-ip-icon-preview" style="display:none;">
-                        </div>
-                        <span class="icon-clear-btn" id="ip-icon-clear-btn" onclick="clearIpIconUpload()">清除 ✕</span>
-                    </div>
-                    <input type="file" id="new-ip-file" accept="image/*" style="display:none;" onchange="handleIpIconUpload(event)">
-                    <input type="hidden" id="new-ip-pic">
-                    <button class="settings-btn" id="ip-submit-btn" onclick="addNewIp()">＋新增</button>
-                </div>
-            </div>
-
-            <div id="subpage-platform" class="settings-subpage" style="display: none;">
-                <div class="settings-section-title">🛒 購買平台</div>
-                <div class="settings-list" id="platform-manager-list"></div>
-                <div class="settings-add-form">
-                    <input type="hidden" id="edit-platform-id">
-                    <input type="text" id="new-platform-name" placeholder="平台名稱">
-                    <div style="display: flex; flex-direction: column; align-items: center;">
-                        <div class="custom-icon-upload-wrapper" onclick="document.getElementById('new-platform-file').click()">
-                            <span id="new-platform-icon-placeholder">📷</span>
-                            <img id="new-platform-icon-preview" style="display:none;">
-                        </div>
-                        <span class="icon-clear-btn" id="platform-icon-clear-btn" onclick="clearPlatformIconUpload()">清除 ✕</span>
-                    </div>
-                    <input type="file" id="new-platform-file" accept="image/*" style="display:none;" onchange="handlePlatformIconUpload(event)">
-                    <input type="hidden" id="new-platform-pic">
-                    <button class="settings-btn" id="platform-submit-btn" onclick="addNewPlatform()">＋新增</button>
-                </div>
-            </div>
-
-            <div id="subpage-phone" class="settings-subpage" style="display: none;">
-                <div class="settings-section-title">📱 團員電話綁定（支援用電話號碼登入）</div>
-                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px;">綁定後，團員在登入畫面輸入電話號碼或 ID 均可進入，頁面仍顯示其團員 ID。</p>
-                <div class="settings-list" id="phone-manager-list"></div>
-                <div class="settings-add-form">
-                    <input type="text" id="phone-buyer-input" list="buyer-datalist" placeholder="選擇或輸入團員ID">
-                    <input type="tel" id="phone-number-input" placeholder="電話號碼 (如: 91234567)" style="flex: 1; padding: 4px 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 12px;">
-                    <button class="settings-btn" type="button" onclick="saveBuyerPhone()">💾 儲存</button>
-                </div>
-            </div>
-
-            <div id="subpage-payinfo" class="settings-subpage" style="display: none;">
-                <div class="settings-section-title">💳 收款方式設定（團員頁公開顯示）</div>
-                <div class="form-group" style="margin-bottom: 8px;">
-                    <label>PayMe 連結 (PayMe Link)</label>
-                    <input type="text" id="set-payme-link" class="form-control" placeholder="https://payme.hsbc/...">
-                </div>
-                <div class="form-row" style="margin-bottom: 8px;">
-                    <div class="form-group">
-                        <label>FPS 轉數快電話 / ID</label>
-                        <input type="text" id="set-fps-phone" class="form-control" placeholder="例如: 91234567">
-                    </div>
-                    <div class="form-group">
-                        <label>AlipayHK 電話</label>
-                        <input type="text" id="set-alipay-phone" class="form-control" placeholder="例如: 91234567">
-                    </div>
-                </div>
-                <div class="form-group" style="margin-bottom: 8px;">
-                    <label>付款備註（可選）</label>
-                    <input type="text" id="set-pay-note" class="form-control" placeholder="例如: 過數後請截圖並連同團員ID傳送俾我 ✨">
-                </div>
-                <div class="form-row" style="margin-bottom: 10px;">
-                    <div class="form-group">
-                        <label>PayMe QR Code</label>
-                        <div class="upload-container" style="padding: 8px; gap: 6px;">
-                            <div class="upload-preview" id="payme-qr-preview" style="width: 44px; height: 44px; flex-shrink: 0;">
-                                <span style="font-size:10px; color:var(--text-light);">無QR</span>
-                            </div>
-                            <div class="upload-btn-wrapper">
-                                <button type="button" class="upload-btn-styled" style="padding: 6px 4px; font-size: 11px;">上傳</button>
-                                <input type="file" accept="image/*" onchange="handleQrUpload(event, 'payme')">
-                            </div>
-                            <button type="button" class="action-btn delete" style="font-size:11px; font-weight:bold; padding: 2px 4px;" onclick="clearQr('payme')">✕</button>
-                        </div>
-                        <input type="hidden" id="set-payme-qr">
-                    </div>
-
-                    <div class="form-group">
-                        <label>AlipayHK QR Code</label>
-                        <div class="upload-container" style="padding: 8px; gap: 6px;">
-                            <div class="upload-preview" id="alipay-qr-preview" style="width: 44px; height: 44px; flex-shrink: 0;">
-                                <span style="font-size:10px; color:var(--text-light);">無QR</span>
-                            </div>
-                            <div class="upload-btn-wrapper">
-                                <button type="button" class="upload-btn-styled" style="padding: 6px 4px; font-size: 11px;">上傳</button>
-                                <input type="file" accept="image/*" onchange="handleQrUpload(event, 'alipay')">
-                            </div>
-                            <button type="button" class="action-btn delete" style="font-size:11px; font-weight:bold; padding: 2px 4px;" onclick="clearQr('alipay')">✕</button>
-                        </div>
-                        <input type="hidden" id="set-alipay-qr">
-                    </div>
-                </div>
-                <button type="button" class="settings-btn" style="width:100%; padding:8px;" onclick="savePaymentSettings()">💾 儲存收款方式並同步雲端</button>
-            </div>
-
-            <div id="subpage-system" class="settings-subpage" style="display: none;">
-                <div class="settings-section-title">🔗 團員專屬查詢連結產生器</div>
-                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px;">選擇團員名稱即可複製專屬免輸入查詢網址：</p>
-                <div class="settings-add-form">
-                    <select id="share-buyer-select" class="form-control" style="height: 30px; font-size: 12px;"></select>
-                    <button class="settings-btn" type="button" onclick="copyBuyerShareLink()" style="height: 30px; white-space: nowrap;">📋 複製連結</button>
-                </div>
-                <hr style="border: none; border-top: 1px dashed var(--border-color); margin: 12px 0;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <button class="settings-btn" type="button" onclick="manualCloudSync()">☁️ 同步雲端數據</button>
-                    <button class="action-btn delete" type="button" onclick="forceClearLocalStorage()" style="font-size: 11px; font-weight: bold;">🧹 清理本地快取</button>
-                </div>
-            </div>
-        </div>
-
-         <!-- 訂單搜尋欄 -->
+        <!-- 訂單搜尋欄 -->
         <div class="search-bar-wrapper">
             <div class="search-input-box">
                 <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1519,7 +1369,6 @@
             </div>
             <div>
                 <div class="filter-row-container">
-                    
                     <div class="filter-row" id="buyer-filters"></div>
                     <select class="sort-select" id="sort-select" onchange="changeSortMode(this.value)">
                         <option value="order_desc">🛒 下單日 ▼</option>
@@ -1541,16 +1390,33 @@
         </div>
     </div>
 
-    <!-- 底部操作列（僅管理員可見） -->
+    <!-- ===== 團長版 5 格上下排列精緻底欄（僅管理員可見） ===== -->
     <div class="bottom-bar admin-only admin-only-hidden" id="admin-bottom-bar">
-        <span onclick="exportData()">💾 備份</span>
-        <button type="button" class="add-btn" onclick="openModal('add')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
+        <button type="button" class="nav-bar-item" onclick="openBatchInvoiceModal()">
+            <span class="nav-bar-icon">🧾</span>
+            <span class="nav-bar-label">批量出單</span>
         </button>
-        <span onclick="importData()">📂 導入</span>
+        <button type="button" class="nav-bar-item" onclick="openMemberPayModal()">
+            <span class="nav-bar-icon">💳</span>
+            <span class="nav-bar-label">團員收款</span>
+        </button>
+        <button type="button" class="nav-bar-item center-add" onclick="openModal('add')">
+            <span class="nav-bar-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+            </span>
+            <span class="nav-bar-label">新增訂單</span>
+        </button>
+        <button type="button" class="nav-bar-item" onclick="openCategoryMgrModal()">
+            <span class="nav-bar-icon">🏷️</span>
+            <span class="nav-bar-label">分類設定</span>
+        </button>
+        <button type="button" class="nav-bar-item" onclick="openBackupSysModal()">
+            <span class="nav-bar-icon">💾</span>
+            <span class="nav-bar-label">備份導入</span>
+        </button>
     </div>
 
     <!-- 圖片放大預覽 -->
@@ -1558,7 +1424,7 @@
         <img class="lightbox-content" id="lightbox-img" src="" alt="圖片放大預覽">
     </div>
 
-    <!-- 新增/修改訂單 Modal -->
+    <!-- ===== 彈窗 1：新增/修改訂單 Modal ===== -->
     <div class="modal" id="goods-modal">
         <div class="modal-content">
             <div class="modal-title">
@@ -1569,7 +1435,6 @@
                 <input type="hidden" id="edit-index">
                 <input type="hidden" id="copy-index">
 
-                <!-- 下單人名稱（團員登入查詢依據） -->
                 <div class="form-group">
                     <label>👤 團員ID * (團員用此名稱登入查詢)</label>
                     <input type="text" id="form-buyer" class="form-control" list="buyer-datalist" placeholder="" required>
@@ -1687,6 +1552,215 @@
         </div>
     </div>
 
+    <!-- ===== 彈窗 2：批量出單（粉紅雙排格仔收款單 PNG 生成器） ===== -->
+    <div class="modal" id="batch-invoice-modal" onclick="if(event.target===this) closeSubModal('batch-invoice-modal')">
+        <div class="modal-content">
+            <div class="modal-title">
+                <span>🧾 批量出單（粉紅格仔收款單）</span>
+                <button type="button" class="close-modal" onclick="closeSubModal('batch-invoice-modal')">&times;</button>
+            </div>
+
+            <div class="form-group">
+                <label>1. 選擇團員 ID</label>
+                <select id="inv-buyer-select" class="form-control" onchange="onInvoiceBuyerChange()"></select>
+            </div>
+
+            <div class="form-row" style="align-items: center; margin-bottom: 8px;">
+                <select id="inv-filter-mode" class="form-control" style="flex:1; font-size:12px;" onchange="renderInvoiceOrderChecklist()">
+                    <option value="unpaid">只顯示未付清 / 待補款</option>
+                    <option value="all">顯示該團員全部未完成訂單</option>
+                </select>
+                <button type="button" class="pay-copy-btn" onclick="toggleAllInvoiceChecks(true)">全選</button>
+                <button type="button" class="pay-copy-btn" onclick="toggleAllInvoiceChecks(false)">清空</button>
+            </div>
+
+            <div id="inv-order-checklist" class="invoice-checklist-box"></div>
+
+            <div class="form-group" style="margin-bottom: 8px;">
+                <label>2. 收款單備註 / 交收提示（可選）</label>
+                <input type="text" id="inv-custom-note" class="form-control" placeholder="例如：現貨已到，請於 3 日內完成尾數轉帳 ✨">
+            </div>
+
+            <div class="checkbox-group" style="margin-bottom: 12px;">
+                <input type="checkbox" id="inv-include-payinfo" checked>
+                <label for="inv-include-payinfo" style="margin-bottom:0; font-size:12px; cursor:pointer;">自動附上「付款資料」（PayMe / FPS / AlipayHK）</label>
+            </div>
+
+            <button type="button" class="submit-btn" onclick="generatePinkGridInvoicePNG()">🎀 生成粉紅雙排格仔收款單 PNG</button>
+
+            <div id="inv-preview-area" class="invoice-preview-box" style="display:none;">
+                <div style="font-size:11px; font-weight:bold; color:var(--primary-color); margin-bottom:8px;">✨ 長按圖片可直接儲存 / 傳送至 IG 或 WhatsApp</div>
+                <img id="inv-output-img" alt="粉紅格仔收款單預覽">
+                <div style="margin-top:10px; display:flex; gap:8px; justify-content:center;">
+                    <button type="button" class="settings-btn" onclick="downloadInvoicePNG()">⬇️ 下載 PNG 圖片</button>
+                    <button type="button" class="pay-copy-btn" onclick="copyInvoiceTextSummary()">📋 複製文字明細</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 彈窗 3：團員收款（付款資料 ＋ 團員電話綁定） ===== -->
+    <div class="modal" id="member-pay-modal" onclick="if(event.target===this) closeSubModal('member-pay-modal')">
+        <div class="modal-content">
+            <div class="modal-title">
+                <span>💳 團員與收款設定</span>
+                <button type="button" class="close-modal" onclick="closeSubModal('member-pay-modal')">&times;</button>
+            </div>
+
+            <div class="modal-tabs-bar">
+                <button type="button" class="modal-tab-btn active" id="mp-tab-payinfo" onclick="switchMemberPayTab('payinfo')">💳 付款資料</button>
+                <button type="button" class="modal-tab-btn" id="mp-tab-phone" onclick="switchMemberPayTab('phone')">📱 團員電話綁定</button>
+            </div>
+
+            <!-- 子頁 1：付款資料 -->
+            <div id="mp-page-payinfo">
+                <div class="form-group" style="margin-bottom: 8px;">
+                    <label>PayMe 連結 (PayMe Link)</label>
+                    <input type="text" id="set-payme-link" class="form-control" placeholder="https://payme.hsbc/...">
+                </div>
+                <div class="form-row" style="margin-bottom: 8px;">
+                    <div class="form-group">
+                        <label>FPS 轉數快電話 / ID</label>
+                        <input type="text" id="set-fps-phone" class="form-control" placeholder="例如: 91234567">
+                    </div>
+                    <div class="form-group">
+                        <label>AlipayHK 電話</label>
+                        <input type="text" id="set-alipay-phone" class="form-control" placeholder="例如: 91234567">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 8px;">
+                    <label>付款備註（可選）</label>
+                    <input type="text" id="set-pay-note" class="form-control" placeholder="例如: 過數後請截圖並連同團員ID傳送俾我 ✨">
+                </div>
+                <div class="form-row" style="margin-bottom: 12px;">
+                    <div class="form-group">
+                        <label>PayMe QR Code</label>
+                        <div class="upload-container" style="padding: 8px; gap: 6px;">
+                            <div class="upload-preview" id="payme-qr-preview" style="width: 44px; height: 44px; flex-shrink: 0;">
+                                <span style="font-size:10px; color:var(--text-light);">無QR</span>
+                            </div>
+                            <div class="upload-btn-wrapper">
+                                <button type="button" class="upload-btn-styled" style="padding: 6px 4px; font-size: 11px;">上傳</button>
+                                <input type="file" accept="image/*" onchange="handleQrUpload(event, 'payme')">
+                            </div>
+                            <button type="button" class="action-btn delete" style="font-size:11px; font-weight:bold; padding: 2px 4px;" onclick="clearQr('payme')">✕</button>
+                        </div>
+                        <input type="hidden" id="set-payme-qr">
+                    </div>
+
+                    <div class="form-group">
+                        <label>AlipayHK QR Code</label>
+                        <div class="upload-container" style="padding: 8px; gap: 6px;">
+                            <div class="upload-preview" id="alipay-qr-preview" style="width: 44px; height: 44px; flex-shrink: 0;">
+                                <span style="font-size:10px; color:var(--text-light);">無QR</span>
+                            </div>
+                            <div class="upload-btn-wrapper">
+                                <button type="button" class="upload-btn-styled" style="padding: 6px 4px; font-size: 11px;">上傳</button>
+                                <input type="file" accept="image/*" onchange="handleQrUpload(event, 'alipay')">
+                            </div>
+                            <button type="button" class="action-btn delete" style="font-size:11px; font-weight:bold; padding: 2px 4px;" onclick="clearQr('alipay')">✕</button>
+                        </div>
+                        <input type="hidden" id="set-alipay-qr">
+                    </div>
+                </div>
+                <button type="button" class="submit-btn" style="padding:10px; font-size:13px;" onclick="savePaymentSettings()">💾 儲存收款方式並同步雲端</button>
+            </div>
+
+            <!-- 子頁 2：團員電話綁定 -->
+            <div id="mp-page-phone" style="display: none;">
+                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px; line-height: 1.4;">綁定後，團員在登入畫面輸入電話號碼或 ID 均可進入，頁面仍顯示其團員 ID。</p>
+                <div class="settings-list" id="phone-manager-list"></div>
+                <div class="settings-add-form">
+                    <input type="text" id="phone-buyer-input" list="buyer-datalist" placeholder="選擇或輸入團員ID">
+                    <input type="tel" id="phone-number-input" placeholder="電話號碼 (如: 91234567)">
+                    <button class="settings-btn" type="button" onclick="saveBuyerPhone()">💾 儲存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 彈窗 4：分類設定（角色分類 ＋ 購買平台 ＋ 系統標題） ===== -->
+    <div class="modal" id="category-mgr-modal" onclick="if(event.target===this) closeSubModal('category-mgr-modal')">
+        <div class="modal-content">
+            <div class="modal-title">
+                <span>🏷️ 分類與店舖標題設定</span>
+                <button type="button" class="close-modal" onclick="closeSubModal('category-mgr-modal')">&times;</button>
+            </div>
+
+            <div class="modal-tabs-bar">
+                <button type="button" class="modal-tab-btn active" id="cm-tab-ip" onclick="switchCategoryMgrTab('ip')">🎨 角色分類</button>
+                <button type="button" class="modal-tab-btn" id="cm-tab-platform" onclick="switchCategoryMgrTab('platform')">🛒 購買平台</button>
+                <button type="button" class="modal-tab-btn" id="cm-tab-title" onclick="switchCategoryMgrTab('title')">✍🏻 系統標題</button>
+            </div>
+
+            <!-- 子頁 1：角色分類 -->
+            <div id="cm-page-ip">
+                <div class="settings-list" id="ip-manager-list"></div>
+                <div class="settings-add-form">
+                    <input type="hidden" id="edit-ip-id">
+                    <input type="text" id="new-ip-name" placeholder="分類名稱 (如: Sanrio)">
+                    <input type="color" id="new-ip-color" value="#ffccd5">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div class="custom-icon-upload-wrapper" onclick="document.getElementById('new-ip-file').click()">
+                            <span id="new-ip-icon-placeholder">📷</span>
+                            <img id="new-ip-icon-preview" style="display:none;">
+                        </div>
+                        <span class="icon-clear-btn" id="ip-icon-clear-btn" onclick="clearIpIconUpload()">清除 ✕</span>
+                    </div>
+                    <input type="file" id="new-ip-file" accept="image/*" style="display:none;" onchange="handleIpIconUpload(event)">
+                    <input type="hidden" id="new-ip-pic">
+                    <button type="button" class="settings-btn" id="ip-submit-btn" onclick="addNewIp()">＋新增</button>
+                </div>
+            </div>
+
+            <!-- 子頁 2：購買平台 -->
+            <div id="cm-page-platform" style="display: none;">
+                <div class="settings-list" id="platform-manager-list"></div>
+                <div class="settings-add-form">
+                    <input type="hidden" id="edit-platform-id">
+                    <input type="text" id="new-platform-name" placeholder="平台名稱">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div class="custom-icon-upload-wrapper" onclick="document.getElementById('new-platform-file').click()">
+                            <span id="new-platform-icon-placeholder">📷</span>
+                            <img id="new-platform-icon-preview" style="display:none;">
+                        </div>
+                        <span class="icon-clear-btn" id="platform-icon-clear-btn" onclick="clearPlatformIconUpload()">清除 ✕</span>
+                    </div>
+                    <input type="file" id="new-platform-file" accept="image/*" style="display:none;" onchange="handlePlatformIconUpload(event)">
+                    <input type="hidden" id="new-platform-pic">
+                    <button type="button" class="settings-btn" id="platform-submit-btn" onclick="addNewPlatform()">＋新增</button>
+                </div>
+            </div>
+
+            <!-- 子頁 3：系統標題 -->
+            <div id="cm-page-title" style="display: none;">
+                <div class="settings-section-title">✍🏻 自訂系統標題</div>
+                <div class="settings-add-form">
+                    <input type="text" id="custom-header-title" placeholder="輸入新的網頁標題">
+                    <button type="button" class="settings-btn" onclick="updateHeaderTitle()">儲存標題</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 彈窗 5：備份導入與系統維護 ===== -->
+    <div class="modal" id="backup-sys-modal" onclick="if(event.target===this) closeSubModal('backup-sys-modal')">
+        <div class="modal-content" style="max-width: 380px;">
+            <div class="modal-title">
+                <span>💾 備份導入與資料維護</span>
+                <button type="button" class="close-modal" onclick="closeSubModal('backup-sys-modal')">&times;</button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" class="submit-btn" style="padding: 10px; font-size: 13px;" onclick="exportData()">📤 匯出完整 JSON 備份檔</button>
+                <button type="button" class="pay-copy-btn" style="padding: 10px; font-size: 13px; text-align: center;" onclick="importData()">📥 從 JSON 檔案導入並同步雲端</button>
+                <hr style="border: none; border-top: 1px dashed var(--border-color); margin: 4px 0;">
+                <button type="button" class="pay-copy-btn" style="padding: 9px; font-size: 12px; text-align: center;" onclick="manualCloudSync()">☁️ 手動同步雲端數據</button>
+                <button type="button" class="action-btn delete" style="font-size: 12px; font-weight: bold; padding: 6px;" onclick="forceClearLocalStorage()">🧹 清理本地快取（不影響雲端）</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 團員付款方式彈窗 -->
     <div class="modal" id="payment-modal" onclick="if(event.target===this) closePaymentModal()">
         <div class="modal-content" style="max-width: 380px;">
@@ -1699,9 +1773,6 @@
     </div>
 
     <script>
-
-        
-        
         // 防爆 LocalStorage
         (function() {
             const originalSetItem = localStorage.setItem.bind(localStorage);
@@ -1710,7 +1781,7 @@
             };
         })();
 
-        // 🔐 權限與雲端設定（獨立資料庫 Key，唔會影響你原本個人手帳）
+        // 🔐 權限與雲端設定
         const ADMIN_PASSCODE = "admin-mickey";
         const CLOUD_DB_KEY = "chiikawa_groupbuy_v1";
         const SUPABASE_URL = "https://knmqsvsnccftshmcijxk.supabase.co";
@@ -1761,19 +1832,12 @@
             const loader = document.getElementById('loading-overlay');
             document.getElementById('sort-select').value = currentSortMode;
 
-            // 先從雲端拉取最新代購資料庫
             isDownloading = true;
             await loadCloudData();
             isDownloading = false;
 
-            // 檢查網址參數 (?id=xxx 或 ?buyer=xxx) 或上次登入狀態
-            const urlParams = new URLSearchParams(window.location.search);
-            const urlBuyer = urlParams.get('id') || urlParams.get('buyer');
             const savedAuth = localStorage.getItem('gb_AuthCode');
-
-            if (urlBuyer && urlBuyer.trim() !== '') {
-                loginAsBuyer(urlBuyer.trim());
-            } else if (savedAuth) {
+            if (savedAuth) {
                 applyAuthCode(savedAuth, true);
             } else {
                 showLoginScreen();
@@ -1783,10 +1847,8 @@
                 loader.style.opacity = '0';
                 setTimeout(() => { loader.style.display = 'none'; }, 300);
             }
-            
         });
 
-        // 當團員從背景切返入主畫面 App 或重新整理分頁時，自動靜默更新最新訂單
         document.addEventListener("visibilitychange", async function() {
             if (document.visibilityState === "visible" && userRole && !isDownloading) {
                 isDownloading = true;
@@ -1798,41 +1860,6 @@
             }
         });
 
-        // 🔄 頂部即時雲端強制刷新
-        async function manualCloudRefresh() {
-            const loader = document.getElementById('loading-overlay');
-            const loaderText = document.getElementById('loading-text');
-            if (loaderText) loaderText.innerText = '🔄 正在從雲端強制刷新...';
-            if (loader) {
-                loader.style.display = 'flex';
-                loader.style.opacity = '1';
-            }
-
-            isDownloading = true;
-            await loadCloudData();
-            isDownloading = false;
-
-            if (userRole) {
-                renderHeaderTitle();
-                document.getElementById('custom-header-title').value = headerTitle;
-                if (userRole === 'admin') {
-                    renderSettingsManager();
-                    renderFormPlatforms();
-                    renderFormIpTags();
-                }
-                render();
-            }
-
-            if (loader) {
-                loader.style.opacity = '0';
-                setTimeout(() => {
-                    loader.style.display = 'none';
-                    if (loaderText) loaderText.innerText = '📁 loading...';
-                }, 250);
-            }
-        }
-
-        // ☁️ 團長手動強制同步雲端（先寫入最新資料保持 Supabase 活躍，再讀回確認）
         async function manualCloudSync() {
             if (userRole !== 'admin') return;
 
@@ -1860,7 +1887,7 @@
                 localStorage.setItem('gb_HeaderTitle', headerTitle);
                 localStorage.setItem('gb_PaymentInfo', JSON.stringify(paymentInfo));
 
-                alert('✅ 雲端數據已成功同步！（資料庫活躍狀態已更新）');
+                alert('✅ 雲端數據已成功同步！');
             } catch (e) {
                 console.error('雲端同步失敗:', e);
                 alert('❌ 雲端同步失敗，請檢查網絡或稍後再試：\n' + (e.message || e));
@@ -1869,7 +1896,7 @@
                     loader.style.opacity = '0';
                     setTimeout(() => {
                         loader.style.display = 'none';
-                        if (loaderText) loaderText.innerText = '🛍️ 正在讀取資料...';
+                        if (loaderText) loaderText.innerText = '📁 loading...';
                     }, 250);
                 }
             }
@@ -1901,50 +1928,46 @@
         }
 
         function normalizePhone(str) {
-          return String(str || '').replace(/[\s\-()+]/g, '');
-      }
+            return String(str || '').replace(/[\s\-()+]/g, '');
+        }
 
-      function loginAsBuyer(inputCode, isAuto = false) {
-          const raw = inputCode.trim();
-          const cleanInputPhone = normalizePhone(raw);
+        function loginAsBuyer(inputCode, isAuto = false) {
+            const raw = inputCode.trim();
+            const cleanInputPhone = normalizePhone(raw);
 
-          // 1. 先檢查係咪已綁定嘅電話號碼，係就轉返做對應嘅團員 ID
-          let resolvedBuyer = null;
-          if (cleanInputPhone !== '') {
-              for (const [bId, phone] of Object.entries(buyerPhones)) {
-                  if (phone && normalizePhone(phone) === cleanInputPhone) {
-                      resolvedBuyer = bId;
-                      break;
-                  }
-              }
-          }
+            let resolvedBuyer = null;
+            if (cleanInputPhone !== '') {
+                for (const [bId, phone] of Object.entries(buyerPhones)) {
+                    if (phone && normalizePhone(phone) === cleanInputPhone) {
+                        resolvedBuyer = bId;
+                        break;
+                    }
+                }
+            }
 
-          // 2. 如果唔係電話號碼，就直接當作團員 ID 比對
-          if (!resolvedBuyer) {
-              resolvedBuyer = raw;
-          }
+            if (!resolvedBuyer) {
+                resolvedBuyer = raw;
+            }
 
-          // 檢查有冇訂單記錄，或者已經喺「團員電話」綁定咗帳戶
-          const matchedItem = goodsList.find(g => (g.buyer || '').trim().toLowerCase() === resolvedBuyer.toLowerCase());
-          const matchedPhoneKey = Object.keys(buyerPhones).find(k => k.trim().toLowerCase() === resolvedBuyer.toLowerCase());
+            const matchedItem = goodsList.find(g => (g.buyer || '').trim().toLowerCase() === resolvedBuyer.toLowerCase());
+            const matchedPhoneKey = Object.keys(buyerPhones).find(k => k.trim().toLowerCase() === resolvedBuyer.toLowerCase());
 
-          if (!matchedItem && !matchedPhoneKey && !isAuto) {
-              alert(`未找到「${raw}」的團員ID或電話記錄，\n請重新確認後再試！`);
-              return;
-          }
+            if (!matchedItem && !matchedPhoneKey && !isAuto) {
+                alert(`未找到「${raw}」的團員ID或電話記錄，\n請重新確認後再試！`);
+                return;
+            }
 
-          // 優先保留訂單或電話綁定入面嘅原本大小寫名稱
-          const canonicalBuyerName = matchedItem
-              ? (matchedItem.buyer || '').trim()
-              : (matchedPhoneKey ? matchedPhoneKey.trim() : resolvedBuyer);
+            const canonicalBuyerName = matchedItem
+                ? (matchedItem.buyer || '').trim()
+                : (matchedPhoneKey ? matchedPhoneKey.trim() : resolvedBuyer);
 
-          userRole = 'buyer';
-          loggedInBuyer = canonicalBuyerName;
-          localStorage.setItem('gb_AuthCode', canonicalBuyerName);
-          document.getElementById('login-overlay').style.display = 'none';
-          document.body.classList.remove('modal-open');
-          setupRoleUI();
-      }
+            userRole = 'buyer';
+            loggedInBuyer = canonicalBuyerName;
+            localStorage.setItem('gb_AuthCode', canonicalBuyerName);
+            document.getElementById('login-overlay').style.display = 'none';
+            document.body.classList.remove('modal-open');
+            setupRoleUI();
+        }
 
         function logoutUser() {
             localStorage.removeItem('gb_AuthCode');
@@ -1964,7 +1987,8 @@
 
         function setupRoleUI() {
             renderHeaderTitle();
-            document.getElementById('custom-header-title').value = headerTitle;
+            const customTitleInput = document.getElementById('custom-header-title');
+            if (customTitleInput) customTitleInput.value = headerTitle;
 
             const adminEls = document.querySelectorAll('.admin-only');
             const banner = document.getElementById('buyer-welcome-banner');
@@ -2003,7 +2027,6 @@
             
             render();
 
-            // 收起 iOS 鍵盤並確保畫面捲動回最頂部
             if (document.activeElement) document.activeElement.blur();
             window.scrollTo(0, 0);
             setTimeout(() => window.scrollTo(0, 0), 50);
@@ -2128,7 +2151,6 @@
             const activeGoods = baseList.filter(item => item.status !== '完成');
             const totalAll = activeGoods.length;
 
-            // 狀態統計
             let statusCounts = { '待發貨': 0, '已發貨': 0, '現貨': 0, '完成': 0 };
             baseList.forEach(item => {
                 if (statusCounts.hasOwnProperty(item.status)) statusCounts[item.status]++;
@@ -2146,7 +2168,6 @@
             const currentStatusTotal = currentStatusFilter === 'all' ? totalAll : (statusCounts[currentStatusFilter] || 0);
 
             if (userRole === 'admin') {
-                // 管理員模式：渲染團員圓圈篩選列 & Datalist
                 const buyerCounts = {};
                 const allBuyersSet = new Set();
 
@@ -2158,13 +2179,11 @@
                         buyerCounts[bName] = (buyerCounts[bName] || 0) + 1;
                     }
                 });
-                // 將已綁定電話但未有訂單嘅團員都加入下拉選單
                 Object.keys(buyerPhones).forEach(bName => {
                     if (bName && bName.trim()) allBuyersSet.add(bName.trim());
                 });
 
                 const datalist = document.getElementById('buyer-datalist');
-                const shareSelect = document.getElementById('share-buyer-select');
                 if (datalist) datalist.innerHTML = [...allBuyersSet].map(b => `<option value="${b}">`).join('');
                 
                 const seriesSet = new Set();
@@ -2173,8 +2192,6 @@
                 });
                 const seriesDatalist = document.getElementById('series-datalist');
                 if (seriesDatalist) seriesDatalist.innerHTML = [...seriesSet].map(s => `<option value="${s}">`).join('');
-
-                if (shareSelect) shareSelect.innerHTML = [...allBuyersSet].map(b => `<option value="${b}">${b}</option>`).join('');
 
                 let buyerHTML = `
                     <button class="filter-btn ${currentBuyerFilter === 'all' ? 'active' : ''}" onclick="filterBuyer('all')">
@@ -2195,7 +2212,6 @@
                 });
                 buyerFilterEl.innerHTML = buyerHTML;
             } else {
-                // 團員模式：渲染「來源 / 平台」圓圈篩選列（第1粒：全部，後面：買過嘢嘅平台）
                 const platCounts = {};
                 baseList.forEach(item => {
                     const matchStatus = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
@@ -2241,7 +2257,6 @@
                 balCard.style.border = '1px solid #fdfdfd';
             }
 
-            // 過濾顯示卡片
             let filteredList = baseList.filter(item => {
                 const statusMatch = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
                 const buyerMatch = (userRole !== 'admin' || currentBuyerFilter === 'all') ? true : ((item.buyer || '未指定').trim() === currentBuyerFilter);
@@ -2268,7 +2283,6 @@
                 }
             });
 
-            // 儲存篩選結果並重置分批載入計數
             currentFilteredList = filteredList;
             visibleCount = 0;
             isLoadingMore = false;
@@ -2284,7 +2298,6 @@
                 return;
             }
 
-            // 載入首 4 張
             appendNextBatch();
             updateFilterMask();
         }
@@ -2314,7 +2327,6 @@
                 const hasMore = visibleCount < currentFilteredList.length;
                 sentinel.style.display = hasMore ? 'block' : 'none';
         
-                // 如果載入後 sentinel 依然留喺可視畫面內（畫面未填滿），自動繼續補下一批
                 if (hasMore) {
                     requestAnimationFrame(() => {
                         const rect = sentinel.getBoundingClientRect();
@@ -2342,7 +2354,6 @@
                 ? `<img src="${platSetting.pic}" class="platform-tag-icon">`
                 : '🛒 ';
 
-            // 1. 到貨日期由 "2027年1月" 轉成 "1月"（如只填年份則維持原樣）
             let arrivedBadgeHTML = '';
             if (item.arrived && item.arrived.trim() !== '') {
                 const mMatch = item.arrived.match(/(\d+)月/);
@@ -2350,12 +2361,10 @@
                 arrivedBadgeHTML = `<span class="arrived-pill-badge">📦 ${arrivedLabel}</span>`;
             }
 
-            // 2. 左上角第一個膠囊：團長版顯示「購買平台」；團員版顯示「X月」
             let headerLeftHTML = userRole === 'admin'
                 ? `<span class="platform-header-badge">${platIconHTML}${platName}</span>`
                 : arrivedBadgeHTML;
 
-            // 3. 緊接顯示「純圓形角色分類 Icon」（保留自訂底色，無圖時顯示首字；新增表單維持原樣）
             const itemIps = Array.isArray(item.ip) ? item.ip : [];
             itemIps.forEach(val => {
                 const ipSetting = ipSettings.find(ip => ip.id === val);
@@ -2374,7 +2383,6 @@
                 ? `<span class="status-select-btn ${statusClass}" style="cursor:pointer;" onclick="toggleStatus(${actualIndex}, event)">${item.status} 🔄</span>`
                 : `<span class="status-select-btn ${statusClass}">${item.status}</span>`;
 
-            // 4. 右上角：團長版保留「X月 + 狀態」，團員版只留「狀態」
             const headerRightHTML = userRole === 'admin'
                 ? `${arrivedBadgeHTML}${statusButtonHTML}`
                 : `${statusButtonHTML}`;
@@ -2389,9 +2397,8 @@
             const paidVal = Number(item.paid || 0);
             const balVal = Number(item.balance || 0);
             const totalCostHKD = item.total !== undefined ? Number(item.total) : (paidVal + balVal);
-            const isPartialDeposit = !item.fullpaid && balVal > 0; // 已付訂金，尚欠尾款
+            const isPartialDeposit = !item.fullpaid && balVal > 0;
 
-            // 右側狀態徽章：已付款（綠）/ 待補款（橙）/ 待付款（紅）
             let payBadge = '';
             if (item.fullpaid) {
                 payBadge = `<span style="color:#3d8b40; background:#eaf6ec; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">已付款</span>`;
@@ -2429,7 +2436,6 @@
                 </div>
             `;
 
-            // 因為購買平台已移上左上角，產品名下面兩邊都只需清爽顯示「下單日期」
             const subMetaHTML = `
                 <div style="font-size: 11px; color: var(--text-light); margin-top: 3px;">
                     ${item.date || '無日期'} 下單
@@ -2466,7 +2472,6 @@
             return card;
         }
 
-        // 偵測碌到底部自動載入多 6 個
         (function initInfiniteScroll() {
             const sentinel = document.getElementById('scroll-sentinel');
             if (!sentinel) return;
@@ -2484,10 +2489,7 @@
             scrollObserver.observe(sentinel);
         })();
 
-        
-        
         function getOrderFingerprint(o) {
-            // 因為訂單物件無固定 id，用「買家+日期+系列+產品+總額」產生唯一識別指紋
             return [
                 (o.buyer || '').trim().toLowerCase(),
                 (o.date || '').trim(),
@@ -2507,13 +2509,11 @@
             const currentFps = buyerOrders.map(getOrderFingerprint);
             const rawSaved = localStorage.getItem(storageKey);
 
-            // 第一次使用此裝置登入：先靜默記低現有訂單指紋，避免一次過彈出舊貨
             if (!rawSaved) {
                 localStorage.setItem(storageKey, JSON.stringify(currentFps));
                 return;
             }
 
-            // 用計數 Map 比對，就算團員買咗 2 件完全一樣嘅貨都準確偵測到新增第 2 件
             const seenCounts = {};
             JSON.parse(rawSaved).forEach(fp => {
                 seenCounts[fp] = (seenCounts[fp] || 0) + 1;
@@ -2552,7 +2552,6 @@
         function closeNewItemsModal() {
             document.getElementById('new-items-modal').style.display = 'none';
         }
-        
 
         function filterStatus(status) { currentStatusFilter = status; render(); }
         function filterBuyer(buyer) { currentBuyerFilter = buyer; render(); }
@@ -2590,18 +2589,6 @@
             saveData();
         }
 
-        function copyBuyerShareLink() {
-            const buyer = document.getElementById('share-buyer-select').value;
-            if (!buyer) return alert('目前未有團員記錄！');
-            const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(buyer)}`;
-            navigator.clipboard.writeText(shareUrl).then(() => {
-                alert(`✅ 已複製「${buyer}」嘅專屬查詢連結：\n\n${shareUrl}\n\n傳送俾佢就可以直接睇到自己啲貨！`);
-            }).catch(() => {
-                prompt('請複製以下專屬查詢連結：', shareUrl);
-            });
-        }
-
-        // 取得本地今日日期 (YYYY-MM-DD，不受 UTC 時差影響)
         function getTodayLocalStr() {
             const now = new Date();
             const y = now.getFullYear();
@@ -2624,7 +2611,6 @@
                 const item = isDup ? copySource : goodsList[index];
 
                 document.getElementById('modal-action-title').innerText = isDup ? '複製訂單記錄' : '修改訂單記錄';
-                
                 document.getElementById('edit-index').value = isDup ? '' : index;
                 document.getElementById('copy-index').value = isDup ? index : '';
 
@@ -2634,7 +2620,6 @@
                 selectedFormIPs = Array.isArray(item.ip) ? [...item.ip] : [];
                 updateFormIPClasses();
                 document.getElementById('form-status').value = item.status;
-                // 保留原本下單日期（如原單無日期則填今日）
                 document.getElementById('form-date').value = item.date || getTodayLocalStr();
 
                 let yVal = '', mVal = '';
@@ -2669,7 +2654,6 @@
                 if (currentBuyerFilter !== 'all') document.getElementById('form-buyer').value = currentBuyerFilter;
                 selectedFormIPs = ipSettings.length > 0 ? [ipSettings[0].id] : [];
                 updateFormIPClasses();
-                // 新增記錄自動預填今日本地日期
                 document.getElementById('form-date').value = getTodayLocalStr();
                 document.getElementById('form-arrived-year').value = new Date().getFullYear();
                 if (platformSettings.length > 0) document.getElementById('form-platform').value = platformSettings[0].id;
@@ -2680,12 +2664,16 @@
 
             document.body.classList.add('modal-open');
             modal.classList.add('active');
-            
         }
 
         function closeModal() {
-            
             document.getElementById('goods-modal').classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+
+        function closeSubModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.remove('active');
             document.body.classList.remove('modal-open');
         }
 
@@ -2745,7 +2733,7 @@
         function editGoods(index) { openModal('edit', index); }
         function deleteGoods(index) { if (confirm('確定要刪除這筆記錄嗎？')) { goodsList.splice(index, 1); saveData(); } }
 
-        // --- 工具與設定函數 ---
+        // --- 工具與獨立彈窗開啟函數 ---
         function parseArrivalDate(str) {
             if (!str) return null;
             let matches = str.match(/\d+/g); if (!matches) return null;
@@ -2762,73 +2750,44 @@
             renderHeaderTitle();
             localStorage.setItem('gb_HeaderTitle', headerTitle);
             pushToCloud();
-            alert('標題已更新！');
+            alert('✅ 標題已更新！');
         }
-        
-        function generateAppIconSnippet(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                const img = new Image();
-                img.onload = function() {
-                    const size = 180;
-                    const canvas = document.createElement('canvas');
-                    canvas.width = size;
-                    canvas.height = size;
-                    const ctx = canvas.getContext('2d');
-        
-                    // 填滿白底，避免透明 PNG 喺 iOS 主畫面變黑底
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, size, size);
-        
-                    // 自動從正中間裁切正方形
-                    const minSide = Math.min(img.width, img.height);
-                    const sx = (img.width - minSide) / 2;
-                    const sy = (img.height - minSide) / 2;
-                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        
-                    const dataUrl = canvas.toDataURL('image/png');
-                    document.getElementById('app-icon-preview').innerHTML = `<img src="${dataUrl}">`;
-        
-                    const snippet = `<link rel="icon" type="image/png" href="${dataUrl}">\n<link rel="apple-touch-icon" sizes="180x180" href="${dataUrl}">`;
-                    const outBox = document.getElementById('app-icon-code-output');
-                    outBox.value = snippet;
-                    outBox.style.display = 'block';
-                    document.getElementById('copy-icon-code-btn').style.display = 'inline-block';
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
+
+        function openMemberPayModal() {
+            if (userRole !== 'admin') return;
+            renderSettingsManager();
+            switchMemberPayTab('payinfo');
+            document.body.classList.add('modal-open');
+            document.getElementById('member-pay-modal').classList.add('active');
         }
-        
-        function copyAppIconSnippet() {
-            const outBox = document.getElementById('app-icon-code-output');
-            if (!outBox.value) return;
-            navigator.clipboard.writeText(outBox.value).then(() => {
-                alert('✅ 已複製圖示代碼！\n請打開 GitHub 編輯 index.html，覆蓋原本第 18-19 行的 fav.farm 兩行代碼並儲存即可。');
-            }).catch(() => {
-                outBox.select();
-                alert('請長按下方文字框全選並複製代碼！');
+
+        function switchMemberPayTab(tab) {
+            document.getElementById('mp-page-payinfo').style.display = tab === 'payinfo' ? 'block' : 'none';
+            document.getElementById('mp-page-phone').style.display = tab === 'phone' ? 'block' : 'none';
+            document.getElementById('mp-tab-payinfo').classList.toggle('active', tab === 'payinfo');
+            document.getElementById('mp-tab-phone').classList.toggle('active', tab === 'phone');
+        }
+
+        function openCategoryMgrModal() {
+            if (userRole !== 'admin') return;
+            renderSettingsManager();
+            document.getElementById('custom-header-title').value = headerTitle;
+            switchCategoryMgrTab('ip');
+            document.body.classList.add('modal-open');
+            document.getElementById('category-mgr-modal').classList.add('active');
+        }
+
+        function switchCategoryMgrTab(tab) {
+            ['ip', 'platform', 'title'].forEach(t => {
+                document.getElementById('cm-page-' + t).style.display = t === tab ? 'block' : 'none';
+                document.getElementById('cm-tab-' + t).classList.toggle('active', t === tab);
             });
         }
 
-        function toggleSystemSettings() {
-            const panel = document.getElementById('system-settings-panel');
-            const rateWrapper = document.getElementById('rate-setting-wrapper');
-            panel.classList.toggle('active');
-            rateWrapper.classList.toggle('settings-active');
-        }
-
-        function switchSettingsSubPage(pageId) {
-            document.querySelectorAll('.settings-subpage').forEach(el => el.style.display = 'none');
-            document.getElementById('subpage-' + pageId).style.display = 'block';
-            ['title', 'ip', 'platform', 'phone', 'payinfo', 'system'].forEach(id => {
-                const btn = document.getElementById('tab-btn-' + id);
-                btn.style.background = id === pageId ? 'var(--primary-light)' : 'transparent';
-                btn.style.color = id === pageId ? 'var(--primary-color)' : 'var(--text-light)';
-                btn.style.border = id === pageId ? 'none' : '1px solid var(--border-color)';
-            });
+        function openBackupSysModal() {
+            if (userRole !== 'admin') return;
+            document.body.classList.add('modal-open');
+            document.getElementById('backup-sys-modal').classList.add('active');
         }
 
         function getContrastYIQ(hex) {
@@ -2886,7 +2845,7 @@
         }
         function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
 
-        // 分類與平台管理
+        // 分類、平台、電話與收款資料渲染
         function renderSettingsManager() {
             const ipList = document.getElementById('ip-manager-list');
             ipList.innerHTML = ipSettings.map(ip => `
@@ -2924,7 +2883,6 @@
             document.getElementById('alipay-qr-preview').innerHTML = paymentInfo.alipayQr
                 ? `<img src="${paymentInfo.alipayQr}">`
                 : `<span style="font-size:10px; color:var(--text-light);">無QR</span>`;
-            
         }
 
         function renderPhoneManager() {
@@ -2958,11 +2916,9 @@
             if (!bIdInput) return alert('請選擇或輸入團員ID！');
             if (!phone) return alert('請輸入電話號碼！');
 
-            // 對齊現有訂單中嘅團員 ID 大小寫
             const existing = goodsList.find(g => (g.buyer || '').trim().toLowerCase() === bIdInput.toLowerCase());
             const targetId = existing ? (existing.buyer || '').trim() : bIdInput;
 
-            // 檢查電話號碼有冇重複綁定其他團員
             const cleanNew = normalizePhone(phone);
             for (const [otherId, otherPhone] of Object.entries(buyerPhones)) {
                 if (otherId !== targetId && normalizePhone(otherPhone) === cleanNew) {
@@ -3173,22 +3129,18 @@
             const maxScroll = el.scrollWidth - el.clientWidth;
             el.classList.remove('in-middle', 'at-end', 'no-scroll');
 
-            // 內容未超出螢幕（唔需要左右滑）-> 完全取消漸變
             if (maxScroll <= 2) {
                 el.classList.add('no-scroll');
                 return;
             }
 
             if (el.scrollLeft >= maxScroll - 4) {
-                // 拉到最右盡頭 -> 取消右邊漸變，保留左邊提示可以拉返轉頭
                 el.classList.add('at-end');
             } else if (el.scrollLeft > 4) {
-                // 滑動到中間位置 -> 左右兩邊微漸變
                 el.classList.add('in-middle');
             }
         }
 
-        // 監聽手指左右滑動
         const filterEl = document.getElementById('buyer-filters');
         if (filterEl) {
             filterEl.addEventListener('scroll', updateFilterMask, { passive: true });
@@ -3244,13 +3196,10 @@
             alert('✅ 收款方式已更新並同步至雲端！');
         }
 
-        
-
         function openPaymentModal() {
             const body = document.getElementById('payment-modal-body');
             let html = '';
 
-            // PayMe QR 與 AlipayHK QR 並排卡片
             if (paymentInfo.paymeQr || paymentInfo.alipayQr) {
                 const qrCards = [];
                 if (paymentInfo.paymeQr) {
@@ -3325,7 +3274,6 @@
             }
 
             body.innerHTML = html;
-            
             document.body.classList.add('modal-open');
             document.getElementById('payment-modal').classList.add('active');
         }
@@ -3344,11 +3292,399 @@
         }
 
         function closePaymentModal() {
-            
             document.getElementById('payment-modal').classList.remove('active');
             document.body.classList.remove('modal-open');
         }
-        
+
+        // ===== 批量出單：粉紅雙排格仔收款單 PNG 生成器 =====
+        let lastGeneratedInvoiceDataUrl = '';
+
+        function openBatchInvoiceModal() {
+            if (userRole !== 'admin') return;
+            const select = document.getElementById('inv-buyer-select');
+            const buyers = [...new Set(goodsList.map(g => (g.buyer || '').trim()).filter(Boolean))].sort();
+            if (buyers.length === 0) {
+                select.innerHTML = `<option value="">暫無團員訂單記錄</option>`;
+            } else {
+                select.innerHTML = buyers.map(b => `<option value="${b.replace(/"/g, '&quot;')}">${b}</option>`).join('');
+                if (currentBuyerFilter !== 'all' && buyers.includes(currentBuyerFilter)) {
+                    select.value = currentBuyerFilter;
+                }
+            }
+            document.getElementById('inv-preview-area').style.display = 'none';
+            renderInvoiceOrderChecklist();
+            document.body.classList.add('modal-open');
+            document.getElementById('batch-invoice-modal').classList.add('active');
+        }
+
+        function onInvoiceBuyerChange() {
+            document.getElementById('inv-preview-area').style.display = 'none';
+            renderInvoiceOrderChecklist();
+        }
+
+        function getInvoiceItemNumbers(item) {
+            const paid = Number(item.paid || 0);
+            const bal = Number(item.balance || 0);
+            const total = item.total !== undefined ? Number(item.total) : (paid + bal);
+            let due = 0;
+            if (!item.fullpaid) {
+                due = bal > 0 ? bal : Math.max(0, +(total - paid).toFixed(2));
+            }
+            return { total, paid, due };
+        }
+
+        function getBuyerFilteredOrders() {
+            const buyer = document.getElementById('inv-buyer-select').value;
+            const mode = document.getElementById('inv-filter-mode').value;
+            return goodsList.filter(g => {
+                if ((g.buyer || '').trim() !== buyer) return false;
+                if (g.status === '完成') return false;
+                const { due } = getInvoiceItemNumbers(g);
+                return mode === 'all' ? true : (!g.fullpaid && due > 0);
+            });
+        }
+
+        function renderInvoiceOrderChecklist() {
+            const listEl = document.getElementById('inv-order-checklist');
+            const orders = getBuyerFilteredOrders();
+            if (orders.length === 0) {
+                listEl.innerHTML = `<div style="padding:14px; text-align:center; color:var(--text-light); font-size:11px;">呢位團員暫時冇符合條件嘅訂單 ✨</div>`;
+                return;
+            }
+            listEl.innerHTML = orders.map((item, idx) => {
+                const { total, paid, due } = getInvoiceItemNumbers(item);
+                const title = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
+                return `
+                    <label class="invoice-chk-row">
+                        <input type="checkbox" class="inv-order-chk" value="${idx}" checked>
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-weight:bold; color:var(--text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
+                            <div style="font-size:10.5px; color:var(--text-light);">
+                                總額 $${total.toFixed(1)} · 已付 $${paid.toFixed(1)} · <span style="color:var(--primary-color); font-weight:bold;">應付 $${due.toFixed(1)}</span>
+                            </div>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function toggleAllInvoiceChecks(checked) {
+            document.querySelectorAll('.inv-order-chk').forEach(chk => chk.checked = checked);
+        }
+
+        function loadImgForCanvas(src) {
+            return new Promise(resolve => {
+                if (!src) return resolve(null);
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = src;
+            });
+        }
+
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function wrapCanvasText(ctx, text, maxWidth, maxLines = 2) {
+            const chars = String(text || '').split('');
+            const lines = [];
+            let current = '';
+            for (let ch of chars) {
+                const test = current + ch;
+                if (ctx.measureText(test).width > maxWidth && current) {
+                    lines.push(current);
+                    current = ch;
+                    if (lines.length >= maxLines) break;
+                } else {
+                    current = test;
+                }
+            }
+            if (current && lines.length < maxLines) lines.push(current);
+            return lines;
+        }
+
+        async function generatePinkGridInvoicePNG() {
+            const buyer = document.getElementById('inv-buyer-select').value;
+            const allOrders = getBuyerFilteredOrders();
+            const selectedIndices = Array.from(document.querySelectorAll('.inv-order-chk:checked')).map(c => parseInt(c.value, 10));
+            const items = selectedIndices.map(i => allOrders[i]).filter(Boolean);
+
+            if (!buyer || items.length === 0) return alert('請至少勾選 1 項商品來出單！');
+
+            const customNote = document.getElementById('inv-custom-note').value.trim();
+            const includePayInfo = document.getElementById('inv-include-payinfo').checked;
+
+            const itemImgs = await Promise.all(items.map(it => loadImgForCanvas(it.pic)));
+            const paymeQrImg = includePayInfo ? await loadImgForCanvas(paymentInfo.paymeQr) : null;
+            const alipayQrImg = includePayInfo ? await loadImgForCanvas(paymentInfo.alipayQr) : null;
+
+            const W = 750;
+            const pad = 32;
+            const gap = 16;
+            const cols = 2;
+            const rows = Math.ceil(items.length / cols);
+            const cardW = (W - pad * 2 - gap) / 2;
+            const cardH = 260;
+
+            const headerH = 148;
+            const summaryH = 112;
+            const hasPayContent = includePayInfo && (paymentInfo.paymeLink || paymentInfo.fpsPhone || paymentInfo.alipayPhone || paymeQrImg || alipayQrImg);
+            const payBoxH = hasPayContent ? ((paymeQrImg || alipayQrImg) ? 235 : 138) : 0;
+            const noteH = customNote ? 54 : 0;
+            const footerH = 48;
+            const H = headerH + (rows * cardH + Math.max(0, rows - 1) * gap) + 22 + summaryH + payBoxH + noteH + footerH;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            // 1. 粉紅格仔背景
+            ctx.fillStyle = '#fff5f8';
+            ctx.fillRect(0, 0, W, H);
+            const gridSize = 28;
+            for (let y = 0; y < H; y += gridSize) {
+                for (let x = 0; x < W; x += gridSize) {
+                    const isRowEven = (y / gridSize) % 2 === 0;
+                    const isColEven = (x / gridSize) % 2 === 0;
+                    if (isRowEven && isColEven) {
+                        ctx.fillStyle = 'rgba(216, 92, 128, 0.14)';
+                        ctx.fillRect(x, y, gridSize, gridSize);
+                    } else if (isRowEven || isColEven) {
+                        ctx.fillStyle = 'rgba(255, 204, 213, 0.22)';
+                        ctx.fillRect(x, y, gridSize, gridSize);
+                    }
+                }
+            }
+
+            // 外框白底圓角主卡
+            drawRoundedRect(ctx, 18, 18, W - 36, H - 36, 26);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#f5c6d4';
+            ctx.stroke();
+
+            // 2. 頂部標題與團員資訊
+            const shopTitle = headerTitle || '米米拼團查詢';
+            ctx.fillStyle = '#d85c80';
+            ctx.font = 'bold 27px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
+            ctx.fillText(`🎀 ${shopTitle} · 收款單`, pad + 6, 66);
+
+            const todayStr = new Date().toLocaleDateString('zh-HK');
+            ctx.fillStyle = '#8c7e81';
+            ctx.font = '16px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
+            ctx.fillText(`團員：${buyer}   ｜   日期：${todayStr}   ｜   共 ${items.length} 件`, pad + 8, 102);
+
+            ctx.beginPath();
+            ctx.setLineDash([6, 6]);
+            ctx.moveTo(pad + 4, 122);
+            ctx.lineTo(W - pad - 4, 122);
+            ctx.strokeStyle = '#f0b8c9';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 3. 雙排格仔商品卡片
+            let sumTotal = 0, sumPaid = 0, sumDue = 0;
+
+            items.forEach((item, idx) => {
+                const r = Math.floor(idx / cols);
+                const c = idx % cols;
+                const cx = pad + c * (cardW + gap);
+                const cy = headerH + r * (cardH + gap);
+
+                const { total, paid, due } = getInvoiceItemNumbers(item);
+                sumTotal += total;
+                sumPaid += paid;
+                sumDue += due;
+
+                drawRoundedRect(ctx, cx, cy, cardW, cardH, 16);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.strokeStyle = '#f0e2e5';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                const imgBoxSize = 114;
+                const imgX = cx + 14;
+                const imgY = cy + 14;
+                drawRoundedRect(ctx, imgX, imgY, imgBoxSize, imgBoxSize, 12);
+                ctx.fillStyle = '#faf6f7';
+                ctx.fill();
+
+                const pImg = itemImgs[idx];
+                if (pImg) {
+                    ctx.save();
+                    drawRoundedRect(ctx, imgX, imgY, imgBoxSize, imgBoxSize, 12);
+                    ctx.clip();
+                    const minSide = Math.min(pImg.width, pImg.height);
+                    const sx = (pImg.width - minSide) / 2;
+                    const sy = (pImg.height - minSide) / 2;
+                    ctx.drawImage(pImg, sx, sy, minSide, minSide, imgX, imgY, imgBoxSize, imgBoxSize);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = '#b9a6ab';
+                    ctx.font = '14px -apple-system, "PingFang HK", sans-serif';
+                    ctx.fillText('🛍️ 拼團商品', imgX + 18, imgY + 62);
+                }
+
+                const infoX = imgX + imgBoxSize + 12;
+                ctx.fillStyle = '#8c7e81';
+                ctx.font = '14px -apple-system, "PingFang HK", sans-serif';
+                ctx.fillText(`總額：$${total.toFixed(1)}`, infoX, imgY + 26);
+                ctx.fillText(`已付：$${paid.toFixed(1)}`, infoX, imgY + 52);
+
+                drawRoundedRect(ctx, infoX, imgY + 68, cardW - imgBoxSize - 38, 36, 10);
+                ctx.fillStyle = due > 0 ? '#fbebee' : '#eaf6ec';
+                ctx.fill();
+                ctx.fillStyle = due > 0 ? '#d85c80' : '#3d8b40';
+                ctx.font = 'bold 15px -apple-system, "PingFang HK", sans-serif';
+                ctx.fillText(due > 0 ? `應付 $${due.toFixed(1)}` : '✅ 已付清', infoX + 10, imgY + 91);
+
+                const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
+                ctx.fillStyle = '#4a3e41';
+                ctx.font = 'bold 15.5px -apple-system, "PingFang HK", sans-serif';
+                const lines = wrapCanvasText(ctx, fullTitle, cardW - 28, 2);
+                lines.forEach((line, lIdx) => {
+                    ctx.fillText(line, cx + 14, cy + 156 + lIdx * 22);
+                });
+
+                const subMeta = [item.status, item.arrived ? `預計${item.arrived}` : ''].filter(Boolean).join(' · ');
+                if (subMeta) {
+                    ctx.fillStyle = '#8c7e81';
+                    ctx.font = '13px -apple-system, "PingFang HK", sans-serif';
+                    ctx.fillText(`📦 ${subMeta}`, cx + 14, cy + 212);
+                }
+            });
+
+            let curY = headerH + rows * cardH + Math.max(0, rows - 1) * gap + 18;
+
+            // 4. 合計總結欄
+            drawRoundedRect(ctx, pad, curY, W - pad * 2, 92, 16);
+            ctx.fillStyle = '#fbebee';
+            ctx.fill();
+            ctx.strokeStyle = '#f5c6d4';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#4a3e41';
+            ctx.font = 'bold 16.5px -apple-system, "PingFang HK", sans-serif';
+            ctx.fillText(`訂單總額：$${sumTotal.toFixed(1)}    ｜    已付金額：$${sumPaid.toFixed(1)}`, pad + 20, curY + 34);
+
+            ctx.fillStyle = '#d85c80';
+            ctx.font = 'bold 22px -apple-system, "PingFang HK", sans-serif';
+            ctx.fillText(`💖 本次應付合計：HK$ ${sumDue.toFixed(1)}`, pad + 20, curY + 72);
+            curY += 108;
+
+            // 5. 接駁「付款資料」區塊
+            if (payBoxH > 0) {
+                drawRoundedRect(ctx, pad, curY, W - pad * 2, payBoxH - 12, 16);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.strokeStyle = '#f0e2e5';
+                ctx.stroke();
+
+                ctx.fillStyle = '#d85c80';
+                ctx.font = 'bold 16px -apple-system, "PingFang HK", sans-serif';
+                ctx.fillText('💳 收款方式（過數後請截圖通知）', pad + 18, curY + 30);
+
+                let textY = curY + 58;
+                ctx.fillStyle = '#4a3e41';
+                ctx.font = '15px -apple-system, "PingFang HK", sans-serif';
+                if (paymentInfo.fpsPhone) {
+                    ctx.fillText(`• FPS 轉數快：${paymentInfo.fpsPhone}`, pad + 18, textY);
+                    textY += 26;
+                }
+                if (paymentInfo.alipayPhone) {
+                    ctx.fillText(`• AlipayHK：${paymentInfo.alipayPhone}`, pad + 18, textY);
+                    textY += 26;
+                }
+                if (paymentInfo.paymeLink) {
+                    const shortLink = paymentInfo.paymeLink.length > 35 ? paymentInfo.paymeLink.slice(0, 35) + '...' : paymentInfo.paymeLink;
+                    ctx.fillText(`• PayMe：${shortLink}`, pad + 18, textY);
+                    textY += 26;
+                }
+                if (paymentInfo.note) {
+                    ctx.fillStyle = '#8c7e81';
+                    ctx.font = '13px -apple-system, "PingFang HK", sans-serif';
+                    const noteLine = wrapCanvasText(ctx, `📝 ${paymentInfo.note}`, (paymeQrImg || alipayQrImg) ? 390 : 640, 1)[0] || '';
+                    ctx.fillText(noteLine, pad + 18, textY);
+                }
+
+                let qrX = W - pad - 125;
+                if (alipayQrImg) {
+                    ctx.drawImage(alipayQrImg, qrX, curY + 42, 105, 105);
+                    ctx.fillStyle = '#00a0e9';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.fillText('AlipayHK QR', qrX + 18, curY + 162);
+                    qrX -= 120;
+                }
+                if (paymeQrImg) {
+                    ctx.drawImage(paymeQrImg, qrX, curY + 42, 105, 105);
+                    ctx.fillStyle = '#db0011';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.fillText('PayMe QR', qrX + 24, curY + 162);
+                }
+                curY += payBoxH;
+            }
+
+            // 6. 自訂備註
+            if (customNote) {
+                ctx.fillStyle = '#d85c80';
+                ctx.font = 'bold 15px -apple-system, "PingFang HK", sans-serif';
+                ctx.fillText(`📢 備註：${customNote}`, pad + 8, curY + 24);
+                curY += noteH;
+            }
+
+            ctx.fillStyle = '#b39da3';
+            ctx.font = '12px -apple-system, "PingFang HK", sans-serif';
+            ctx.fillText(`${shopTitle} ✨`, pad + 8, H - 28);
+
+            lastGeneratedInvoiceDataUrl = canvas.toDataURL('image/png');
+            document.getElementById('inv-output-img').src = lastGeneratedInvoiceDataUrl;
+            document.getElementById('inv-preview-area').style.display = 'block';
+        }
+
+        function downloadInvoicePNG() {
+            if (!lastGeneratedInvoiceDataUrl) return;
+            const buyer = document.getElementById('inv-buyer-select').value || 'member';
+            const a = document.createElement('a');
+            a.href = lastGeneratedInvoiceDataUrl;
+            a.download = `收款單_${buyer}_${getTodayLocalStr()}.png`;
+            a.click();
+        }
+
+        function copyInvoiceTextSummary() {
+            const buyer = document.getElementById('inv-buyer-select').value;
+            const allOrders = getBuyerFilteredOrders();
+            const selectedIndices = Array.from(document.querySelectorAll('.inv-order-chk:checked')).map(c => parseInt(c.value, 10));
+            const items = selectedIndices.map(i => allOrders[i]).filter(Boolean);
+            if (items.length === 0) return;
+
+            let sumDue = 0;
+            const lines = items.map((it, i) => {
+                const { total, paid, due } = getInvoiceItemNumbers(it);
+                sumDue += due;
+                const title = (it.series && it.series.trim() !== '') ? `[${it.series.trim()}] ${it.item}` : it.item;
+                return `${i + 1}. ${title}｜總$${total.toFixed(1)} 已付$${paid.toFixed(1)} 應付$${due.toFixed(1)}`;
+            });
+
+            let msg = `🎀 ${buyer} 拼團結算明細：\n` + lines.join('\n') + `\n\n💖 本次應付合計：HK$${sumDue.toFixed(1)}`;
+            if (paymentInfo.fpsPhone) msg += `\n• FPS：${paymentInfo.fpsPhone}`;
+            if (paymentInfo.alipayPhone) msg += `\n• AlipayHK：${paymentInfo.alipayPhone}`;
+            if (paymentInfo.paymeLink) msg += `\n• PayMe：${paymentInfo.paymeLink}`;
+
+            navigator.clipboard.writeText(msg).then(() => alert('✅ 已複製文字版結算單！'));
+        }
     </script>
     
     <!-- 團員新增貨物提示視窗 -->
