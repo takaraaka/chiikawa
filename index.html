@@ -1543,14 +1543,19 @@
               resolvedBuyer = raw;
           }
 
+          // 檢查有冇訂單記錄，或者已經喺「團員電話」綁定咗帳戶
           const matchedItem = goodsList.find(g => (g.buyer || '').trim().toLowerCase() === resolvedBuyer.toLowerCase());
-          if (!matchedItem && !isAuto) {
+          const matchedPhoneKey = Object.keys(buyerPhones).find(k => k.trim().toLowerCase() === resolvedBuyer.toLowerCase());
+
+          if (!matchedItem && !matchedPhoneKey && !isAuto) {
               alert(`未找到「${raw}」的團員ID或電話記錄，\n請重新確認後再試！`);
               return;
           }
 
-          // 保留你原本設定嘅大小寫團員 ID 名稱
-          const canonicalBuyerName = matchedItem ? (matchedItem.buyer || '').trim() : resolvedBuyer;
+          // 優先保留訂單或電話綁定入面嘅原本大小寫名稱
+          const canonicalBuyerName = matchedItem
+              ? (matchedItem.buyer || '').trim()
+              : (matchedPhoneKey ? matchedPhoneKey.trim() : resolvedBuyer);
 
           userRole = 'buyer';
           loggedInBuyer = canonicalBuyerName;
@@ -1747,6 +1752,10 @@
                     if (matchStatus) {
                         buyerCounts[bName] = (buyerCounts[bName] || 0) + 1;
                     }
+                });
+                // 將已綁定電話但未有訂單嘅團員都加入下拉選單
+                Object.keys(buyerPhones).forEach(bName => {
+                    if (bName && bName.trim()) allBuyersSet.add(bName.trim());
                 });
 
                 const datalist = document.getElementById('buyer-datalist');
