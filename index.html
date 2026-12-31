@@ -176,6 +176,7 @@
             justify-content: center;
             align-items: center;
             padding: calc(56px + env(safe-area-inset-top)) 20px 20px;
+            touch-action: none;
         }
 
         .login-box {
@@ -1721,6 +1722,7 @@
 
         function showLoginScreen() {
             window.scrollTo(0, 0);
+            document.body.classList.add('modal-open');
             document.getElementById('login-overlay').style.display = 'flex';
         }
 
@@ -1736,6 +1738,7 @@
                 loggedInBuyer = '';
                 localStorage.setItem('gb_AuthCode', ADMIN_PASSCODE);
                 document.getElementById('login-overlay').style.display = 'none';
+                document.body.classList.remove('modal-open');
                 setupRoleUI();
             } else {
                 loginAsBuyer(code, isAuto);
@@ -1784,6 +1787,7 @@
           loggedInBuyer = canonicalBuyerName;
           localStorage.setItem('gb_AuthCode', canonicalBuyerName);
           document.getElementById('login-overlay').style.display = 'none';
+          document.body.classList.remove('modal-open');
           setupRoleUI();
       }
 
