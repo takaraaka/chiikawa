@@ -2278,13 +2278,11 @@
                 if (payMetaParts.length > 0) payMetaText = ` ｜ ${payMetaParts.join(' ')}`;
             }
 
-            // 底行明細：
-            // 1) 已 tick Full Paid 或有尾款：顯示「已付 $X」+（如有尾款）「 · 尾款 $Y」
-            // 2) 未 tick Full Paid 且尾款為 0（全款未付）：顯示「待付 $總額」
             let detailLineText = '';
-            if (item.fullpaid || balVal > 0) {
-                const balText = balVal > 0 ? ` · 尾款 $${balVal}` : '';
-                detailLineText = `已付 $${paidVal.toFixed(1)}${balText}`;
+            if (item.fullpaid) {
+                detailLineText = `已付 $${totalCostHKD.toFixed(1)}`;
+            } else if (balVal > 0) {
+                detailLineText = `已付 $${paidVal.toFixed(1)} · 尾款 $${balVal}`;
             } else {
                 detailLineText = `待付 $${totalCostHKD.toFixed(1)}`;
             }
