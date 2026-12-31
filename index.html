@@ -3422,12 +3422,19 @@
         function getBuyerFilteredOrders() {
             const buyer = document.getElementById('inv-buyer-select').value;
             const mode = document.getElementById('inv-filter-mode').value;
-            return goodsList.filter(g => {
-                if ((g.buyer || '').trim() !== buyer) return false;
-                if (g.status === '完成') return false;
-                const { due } = getInvoiceItemNumbers(g);
-                return mode === 'all' ? true : (!g.fullpaid && due > 0);
-            });
+            return goodsList
+                .filter(g => {
+                    if ((g.buyer || '').trim() !== buyer) return false;
+                    if (g.status === '完成') return false;
+                    const { due } = getInvoiceItemNumbers(g);
+                    return mode === 'all' ? true : (!g.fullpaid && due > 0);
+                })
+                .sort((a, b) => {
+                    if (!a.date && !b.date) return 0;
+                    if (!a.date) return 1; // 無日期排最後
+                    if (!b.date) return -1;
+                    return new Date(a.date).getTime() - new Date(b.date).getTime(); // 下單日期最早排最前
+                });
         }
 
         function renderInvoiceOrderChecklist() {
