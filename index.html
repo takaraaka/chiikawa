@@ -261,10 +261,10 @@
                 flex-shrink: 0;
             }
             /* 系統設定 6 個分頁按鈕（請對應你實際嘅 class 名） */
-            .settings-tabs {
-                gap: 4px;
+            #settings-menu-tabs {
+                gap: 4px !important;
             }
-            .settings-tab {
+            #settings-menu-tabs .settings-btn {
                 font-size: 9.4px;
                 padding: 2px 4px;
                 white-space: nowrap;
@@ -1183,6 +1183,19 @@
             cursor: pointer;
         }
         
+        .mini-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(216, 92, 128, 0.2);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
     </style>
 </head>
 <body>
@@ -1399,6 +1412,12 @@
 
         <!-- 訂單卡片列表 -->
         <div class="goods-list" id="goods-container"></div>
+        
+        <!-- 列表底部自動載入偵測區 -->
+        <div id="scroll-sentinel" style="display: none; text-align: center; padding: 20px 0 36px; color: var(--primary-color); font-size: 13px;">
+            <div class="mini-spinner"></div>
+            <div style="margin-top: 6px;">載入更多訂單中...</div>
+        </div>
     </div>
 
     <!-- 底部操作列（僅管理員可見） -->
@@ -1559,6 +1578,9 @@
     </div>
 
     <script>
+
+        
+        
         // 防爆 LocalStorage
         (function() {
             const originalSetItem = localStorage.setItem.bind(localStorage);
@@ -1967,6 +1989,11 @@
             balanceEl.classList.toggle('zero-val', balRounded === 0);
         }
 
+        const PAGE_SIZE = 6;
+        let visibleCount = 0;
+        let currentFilteredList = [];
+        let isLoadingMore = false;
+
         function render() {
             const baseList = getVisibleGoodsBase();
             const activeGoods = baseList.filter(item => item.status !== '完成');
@@ -2018,7 +2045,6 @@
                 const seriesDatalist = document.getElementById('series-datalist');
                 if (seriesDatalist) seriesDatalist.innerHTML = [...seriesSet].map(s => `<option value="${s}">`).join('');
 
-                
                 if (shareSelect) shareSelect.innerHTML = [...allBuyersSet].map(b => `<option value="${b}">${b}</option>`).join('');
 
                 let buyerHTML = `
@@ -2108,160 +2134,212 @@
                 }
             });
 
+            // 儲存篩選結果並重置分批載入計數
+            currentFilteredList = filteredList;
+            visibleCount = 0;
+            isLoadingMore = false;
+
             const container = document.getElementById('goods-container');
+            const sentinel = document.getElementById('scroll-sentinel');
             container.innerHTML = '';
 
-            if (filteredList.length === 0) {
+            if (currentFilteredList.length === 0) {
+                if (sentinel) sentinel.style.display = 'none';
                 container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-light); grid-column: 1 / -1;">暫無相關訂單記錄 ✨</div>`;
+                updateFilterMask();
                 return;
             }
 
-            filteredList.forEach(item => {
-                const actualIndex = goodsList.indexOf(item);
-                const card = document.createElement('div');
-                card.className = item.status === '完成' ? 'goods-card card-completed' : 'goods-card';
-
-                let statusClass = 'status-pending';
-                if (item.status === '已發貨') statusClass = 'status-shipped';
-                if (item.status === '現貨') statusClass = 'status-arrived';
-                if (item.status === '完成') statusClass = 'status-completed';
-
-
-                const platSetting = platformSettings.find(p => p.id === item.platform);
-                const platName = (platSetting && platSetting.name) ? platSetting.name : (item.platform || '其他');
-                const platIconHTML = (platSetting && platSetting.pic)
-                    ? `<img src="${platSetting.pic}" class="platform-tag-icon">`
-                    : '🛒 ';
-
-                // 1. 到貨日期由 "2027年1月" 轉成 "1月"（如只填年份則維持原樣）
-                let arrivedBadgeHTML = '';
-                if (item.arrived && item.arrived.trim() !== '') {
-                    const mMatch = item.arrived.match(/(\d+)月/);
-                    const arrivedLabel = mMatch ? `${mMatch[1]}月` : item.arrived.trim();
-                    arrivedBadgeHTML = `<span class="arrived-pill-badge">📦 ${arrivedLabel}</span>`;
-                }
-
-                // 2. 左上角第一個膠囊：團長版顯示「購買平台」；團員版顯示「X月」
-                let headerLeftHTML = userRole === 'admin'
-                    ? `<span class="platform-header-badge">${platIconHTML}${platName}</span>`
-                    : arrivedBadgeHTML;
-
-                // 3. 緊接顯示「純圓形角色分類 Icon」（保留自訂底色，無圖時顯示首字；新增表單維持原樣）
-                const itemIps = Array.isArray(item.ip) ? item.ip : [];
-                itemIps.forEach(val => {
-                    const ipSetting = ipSettings.find(ip => ip.id === val);
-                    if (ipSetting) {
-                        const txtColor = ipSetting.textColor || getContrastYIQ(ipSetting.color);
-                        const circleInner = ipSetting.pic
-                            ? `<img src="${ipSetting.pic}" alt="${ipSetting.name}">`
-                            : (ipSetting.name ? ipSetting.name.charAt(0) : '');
-                        headerLeftHTML += `<span class="ip-circle-badge" title="${ipSetting.name}" style="background-color: ${ipSetting.color}; color: ${txtColor};">${circleInner}</span>`;
-                    }
-                });
-
-                const isRealImage = item.pic && (item.pic.startsWith('http') || item.pic.startsWith('data:image'));
-
-                const statusButtonHTML = userRole === 'admin'
-                    ? `<span class="status-select-btn ${statusClass}" style="cursor:pointer;" onclick="toggleStatus(${actualIndex}, event)">${item.status} 🔄</span>`
-                    : `<span class="status-select-btn ${statusClass}">${item.status}</span>`;
-
-                // 4. 右上角：團長版保留「X月 + 狀態」，團員版只留「狀態」
-                const headerRightHTML = userRole === 'admin'
-                    ? `${arrivedBadgeHTML}${statusButtonHTML}`
-                    : `${statusButtonHTML}`;
-
-                const adminActionsHTML = userRole === 'admin' ? `
-                    <div class="card-actions">
-                        <button type="button" class="action-btn" onclick="duplicateGoods(${actualIndex})" style="color:#6c757d;">複製</button>
-                        <button type="button" class="action-btn edit" onclick="editGoods(${actualIndex})">修改</button>
-                        <button type="button" class="action-btn delete" onclick="deleteGoods(${actualIndex})">刪除</button>
-                    </div>` : '';
-
-                
-
-                const paidVal = Number(item.paid || 0);
-                const balVal = Number(item.balance || 0);
-                const totalCostHKD = item.total !== undefined ? Number(item.total) : (paidVal + balVal);
-                const isPartialDeposit = !item.fullpaid && balVal > 0; // 已付訂金，尚欠尾款
-
-                // 右側狀態徽章：已付款（綠）/ 待補款（橙）/ 待付款（紅）
-                let payBadge = '';
-                if (item.fullpaid) {
-                    payBadge = `<span style="color:#3d8b40; background:#eaf6ec; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">已付款</span>`;
-                } else if (isPartialDeposit) {
-                    payBadge = `<span style="color:#d97706; background:#fef3c7; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待補款</span>`;
-                } else {
-                    payBadge = `<span style="color:#d9534f; background:#fdecea; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待付款</span>`;
-                }
-
-                let payMetaText = '';
-                if (userRole === 'admin') {
-                    const shortDate = item.payDate ? item.payDate.slice(5) : '';
-                    const payMetaParts = [shortDate, item.payPlatform].filter(Boolean);
-                    if (payMetaParts.length > 0) payMetaText = ` ｜ ${payMetaParts.join(' ')}`;
-                }
-
-                // 底行明細：
-                // 1) 已 tick Full Paid 或有尾款：顯示「已付 $X」+（如有尾款）「 · 尾款 $Y」
-                // 2) 未 tick Full Paid 且尾款為 0（全款未付）：顯示「待付 $總額」
-                let detailLineText = '';
-                if (item.fullpaid || balVal > 0) {
-                    const balText = balVal > 0 ? ` · 尾款 $${balVal}` : '';
-                    detailLineText = `已付 $${paidVal.toFixed(1)}${balText}`;
-                } else {
-                    detailLineText = `待付 $${totalCostHKD.toFixed(1)}`;
-                }
-
-                const paymentSectionHTML = `
-                    <div style="background: #f9f6f7; border: 1px solid #f0e6e8; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 11px; line-height: 1.5;">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <span style="color: var(--text-color); font-weight: bold;">總額 $${totalCostHKD.toFixed(1)}</span>
-                            ${payBadge}
-                        </div>
-                        <div style="color: var(--text-light); font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            ${detailLineText}${payMetaText}
-                        </div>
-                    </div>
-                `;
-
-                // 因為購買平台已移上左上角，產品名下面兩邊都只需清爽顯示「下單日期」
-                const subMetaHTML = `
-                    <div style="font-size: 11px; color: var(--text-light); margin-top: 3px;">
-                        ${item.date || '無日期'} 下單
-                    </div>
-                `;
-
-                const displayTitle = (item.series && item.series.trim() !== '')
-                    ? `[${item.series.trim()}] ${item.item}`
-                    : item.item;
-
-                card.innerHTML = `
-                    <div class="goods-header">
-                        <div class="ip-badges-wrapper">${headerLeftHTML}</div>
-                        <div class="header-right-badges">
-                            ${headerRightHTML}
-                        </div>
-                    </div>
-                    <div class="goods-body">
-                        <div class="goods-pic" onclick="${isRealImage ? `openLightbox('${item.pic}', event)` : ''}">
-                            ${isRealImage ? `<img src="${item.pic}">` : `<span>📸 暫無相片</span>`}
-                        </div>
-                        <div class="goods-details">
-                            <div>
-                                <div class="goods-title">${displayTitle}</div>
-                                ${subMetaHTML}
-                            </div>
-                            ${paymentSectionHTML}
-                        </div>
-                    </div>
-                    ${item.remarks ? `<div class="remarks-section">📝 ${item.remarks}</div>` : ''}
-                    ${adminActionsHTML}
-                `;
-                
-                container.appendChild(card);
-            });
+            // 載入首 6 張
+            appendNextBatch();
             updateFilterMask();
         }
+
+        function appendNextBatch() {
+            const container = document.getElementById('goods-container');
+            const sentinel = document.getElementById('scroll-sentinel');
+            const nextSlice = currentFilteredList.slice(visibleCount, visibleCount + PAGE_SIZE);
+
+            if (nextSlice.length === 0) {
+                if (sentinel) sentinel.style.display = 'none';
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+            nextSlice.forEach(item => {
+                fragment.appendChild(createGoodsCardElement(item));
+            });
+            container.appendChild(fragment);
+
+            visibleCount += nextSlice.length;
+
+            if (sentinel) {
+                sentinel.style.display = (visibleCount < currentFilteredList.length) ? 'block' : 'none';
+            }
+        }
+
+        function createGoodsCardElement(item) {
+            const actualIndex = goodsList.indexOf(item);
+            const card = document.createElement('div');
+            card.className = item.status === '完成' ? 'goods-card card-completed' : 'goods-card';
+
+            let statusClass = 'status-pending';
+            if (item.status === '已發貨') statusClass = 'status-shipped';
+            if (item.status === '現貨') statusClass = 'status-arrived';
+            if (item.status === '完成') statusClass = 'status-completed';
+
+            const platSetting = platformSettings.find(p => p.id === item.platform);
+            const platName = (platSetting && platSetting.name) ? platSetting.name : (item.platform || '其他');
+            const platIconHTML = (platSetting && platSetting.pic)
+                ? `<img src="${platSetting.pic}" class="platform-tag-icon">`
+                : '🛒 ';
+
+            // 1. 到貨日期由 "2027年1月" 轉成 "1月"（如只填年份則維持原樣）
+            let arrivedBadgeHTML = '';
+            if (item.arrived && item.arrived.trim() !== '') {
+                const mMatch = item.arrived.match(/(\d+)月/);
+                const arrivedLabel = mMatch ? `${mMatch[1]}月` : item.arrived.trim();
+                arrivedBadgeHTML = `<span class="arrived-pill-badge">📦 ${arrivedLabel}</span>`;
+            }
+
+            // 2. 左上角第一個膠囊：團長版顯示「購買平台」；團員版顯示「X月」
+            let headerLeftHTML = userRole === 'admin'
+                ? `<span class="platform-header-badge">${platIconHTML}${platName}</span>`
+                : arrivedBadgeHTML;
+
+            // 3. 緊接顯示「純圓形角色分類 Icon」（保留自訂底色，無圖時顯示首字；新增表單維持原樣）
+            const itemIps = Array.isArray(item.ip) ? item.ip : [];
+            itemIps.forEach(val => {
+                const ipSetting = ipSettings.find(ip => ip.id === val);
+                if (ipSetting) {
+                    const txtColor = ipSetting.textColor || getContrastYIQ(ipSetting.color);
+                    const circleInner = ipSetting.pic
+                        ? `<img src="${ipSetting.pic}" alt="${ipSetting.name}">`
+                        : (ipSetting.name ? ipSetting.name.charAt(0) : '');
+                    headerLeftHTML += `<span class="ip-circle-badge" title="${ipSetting.name}" style="background-color: ${ipSetting.color}; color: ${txtColor};">${circleInner}</span>`;
+                }
+            });
+
+            const isRealImage = item.pic && (item.pic.startsWith('http') || item.pic.startsWith('data:image'));
+
+            const statusButtonHTML = userRole === 'admin'
+                ? `<span class="status-select-btn ${statusClass}" style="cursor:pointer;" onclick="toggleStatus(${actualIndex}, event)">${item.status} 🔄</span>`
+                : `<span class="status-select-btn ${statusClass}">${item.status}</span>`;
+
+            // 4. 右上角：團長版保留「X月 + 狀態」，團員版只留「狀態」
+            const headerRightHTML = userRole === 'admin'
+                ? `${arrivedBadgeHTML}${statusButtonHTML}`
+                : `${statusButtonHTML}`;
+
+            const adminActionsHTML = userRole === 'admin' ? `
+                <div class="card-actions">
+                    <button type="button" class="action-btn" onclick="duplicateGoods(${actualIndex})" style="color:#6c757d;">複製</button>
+                    <button type="button" class="action-btn edit" onclick="editGoods(${actualIndex})">修改</button>
+                    <button type="button" class="action-btn delete" onclick="deleteGoods(${actualIndex})">刪除</button>
+                </div>` : '';
+
+            const paidVal = Number(item.paid || 0);
+            const balVal = Number(item.balance || 0);
+            const totalCostHKD = item.total !== undefined ? Number(item.total) : (paidVal + balVal);
+            const isPartialDeposit = !item.fullpaid && balVal > 0; // 已付訂金，尚欠尾款
+
+            // 右側狀態徽章：已付款（綠）/ 待補款（橙）/ 待付款（紅）
+            let payBadge = '';
+            if (item.fullpaid) {
+                payBadge = `<span style="color:#3d8b40; background:#eaf6ec; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">已付款</span>`;
+            } else if (isPartialDeposit) {
+                payBadge = `<span style="color:#d97706; background:#fef3c7; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待補款</span>`;
+            } else {
+                payBadge = `<span style="color:#d9534f; background:#fdecea; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待付款</span>`;
+            }
+
+            let payMetaText = '';
+            if (userRole === 'admin') {
+                const shortDate = item.payDate ? item.payDate.slice(5) : '';
+                const payMetaParts = [shortDate, item.payPlatform].filter(Boolean);
+                if (payMetaParts.length > 0) payMetaText = ` ｜ ${payMetaParts.join(' ')}`;
+            }
+
+            // 底行明細：
+            // 1) 已 tick Full Paid 或有尾款：顯示「已付 $X」+（如有尾款）「 · 尾款 $Y」
+            // 2) 未 tick Full Paid 且尾款為 0（全款未付）：顯示「待付 $總額」
+            let detailLineText = '';
+            if (item.fullpaid || balVal > 0) {
+                const balText = balVal > 0 ? ` · 尾款 $${balVal}` : '';
+                detailLineText = `已付 $${paidVal.toFixed(1)}${balText}`;
+            } else {
+                detailLineText = `待付 $${totalCostHKD.toFixed(1)}`;
+            }
+
+            const paymentSectionHTML = `
+                <div style="background: #f9f6f7; border: 1px solid #f0e6e8; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 11px; line-height: 1.5;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: var(--text-color); font-weight: bold;">總額 $${totalCostHKD.toFixed(1)}</span>
+                        ${payBadge}
+                    </div>
+                    <div style="color: var(--text-light); font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        ${detailLineText}${payMetaText}
+                    </div>
+                </div>
+            `;
+
+            // 因為購買平台已移上左上角，產品名下面兩邊都只需清爽顯示「下單日期」
+            const subMetaHTML = `
+                <div style="font-size: 11px; color: var(--text-light); margin-top: 3px;">
+                    ${item.date || '無日期'} 下單
+                </div>
+            `;
+
+            const displayTitle = (item.series && item.series.trim() !== '')
+                ? `[${item.series.trim()}] ${item.item}`
+                : item.item;
+
+            card.innerHTML = `
+                <div class="goods-header">
+                    <div class="ip-badges-wrapper">${headerLeftHTML}</div>
+                    <div class="header-right-badges">
+                        ${headerRightHTML}
+                    </div>
+                </div>
+                <div class="goods-body">
+                    <div class="goods-pic" onclick="${isRealImage ? `openLightbox('${item.pic}', event)` : ''}">
+                        ${isRealImage ? `<img src="${item.pic}">` : `<span>📸 暫無相片</span>`}
+                    </div>
+                    <div class="goods-details">
+                        <div>
+                            <div class="goods-title">${displayTitle}</div>
+                            ${subMetaHTML}
+                        </div>
+                        ${paymentSectionHTML}
+                    </div>
+                </div>
+                ${item.remarks ? `<div class="remarks-section">📝 ${item.remarks}</div>` : ''}
+                ${adminActionsHTML}
+            `;
+
+            return card;
+        }
+
+        // 偵測碌到底部自動載入多 6 個
+        (function initInfiniteScroll() {
+            const sentinel = document.getElementById('scroll-sentinel');
+            if (!sentinel) return;
+            const scrollObserver = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting && !isLoadingMore && visibleCount < currentFilteredList.length) {
+                    isLoadingMore = true;
+                    setTimeout(() => {
+                        appendNextBatch();
+                        isLoadingMore = false;
+                    }, 250);
+                }
+            }, {
+                rootMargin: '120px'
+            });
+            scrollObserver.observe(sentinel);
+        })();
+
+        
+        
         function getOrderFingerprint(o) {
             // 因為訂單物件無固定 id，用「買家+日期+系列+產品+總額」產生唯一識別指紋
             return [
