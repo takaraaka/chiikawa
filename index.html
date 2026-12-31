@@ -627,6 +627,21 @@
             background-color: #e9e9e9 !important;
             border-color: #dcdcdc;
         }
+        /* fade in card */
+        @keyframes cardFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .goods-card.card-enter {
+            animation: cardFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
 
         .goods-header {
             display: flex;
@@ -1989,7 +2004,7 @@
             balanceEl.classList.toggle('zero-val', balRounded === 0);
         }
 
-        const PAGE_SIZE = 6;
+        const PAGE_SIZE = 4;
         let visibleCount = 0;
         let currentFilteredList = [];
         let isLoadingMore = false;
