@@ -1115,7 +1115,7 @@
 
     <header>
         <button type="button" class="header-btn-left" onclick="forceHardRefresh()" title="強制刷新網頁並重新讀取最新資料">🔄 刷新</button>
-        <span id="main-header">🛍️米米拼團查詢</span>
+        <span id="main-header">米米拼團查詢👩🏻‍💻</span>
         <div class="header-right-group">
             <button type="button" class="logout-btn" onclick="openPaymentModal()">付款</button>
             <button type="button" class="logout-btn" onclick="logoutUser()">切換</button>
@@ -1146,12 +1146,12 @@
         </div>
 
         <!-- 系統設定列（僅管理員可見） -->
-        <div class="rate-setting admin-only" id="rate-setting-wrapper">
+        <div class="rate-setting admin-only admin-only-hidden" id="rate-setting-wrapper">
             <span class="system-settings-toggle" onclick="toggleSystemSettings()">⚙️ 系統設定</span>
         </div>
 
         <!-- 系統設定面板（僅管理員可見） -->
-        <div class="system-settings-panel admin-only" id="system-settings-panel">
+        <div class="system-settings-panel admin-only admin-only-hidden" id="system-settings-panel">
             <div id="settings-menu-tabs" style="display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; overflow-x: auto;">
                 <button class="settings-btn" id="tab-btn-title" onclick="switchSettingsSubPage('title')" style="background: var(--primary-light); color: var(--primary-color);">✍🏻 標題</button>
                 <button class="settings-btn" id="tab-btn-ip" onclick="switchSettingsSubPage('ip')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🎨 角色分類</button>
@@ -1312,7 +1312,7 @@
     </div>
 
     <!-- 底部操作列（僅管理員可見） -->
-    <div class="bottom-bar admin-only" id="admin-bottom-bar">
+    <div class="bottom-bar admin-only admin-only-hidden" id="admin-bottom-bar">
         <span onclick="exportData()">💾 備份</span>
         <button type="button" class="add-btn" onclick="openModal('add')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
