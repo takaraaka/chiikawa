@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#d85c80">
-    <meta name="apple-mobile-web-app-status-bar-style" content="#d85c80">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,7 +64,7 @@
         header {
             background-color: var(--primary-color);
             color: white;
-            padding: 12px 16px;
+            padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
             text-align: center;
             font-size: 15px;
             font-weight: bold;
@@ -88,17 +89,18 @@
         }
 
         .header-btn-left {
-            position: absolute;
-            left: 14px;
-            background: rgba(255, 255, 255, 0.22);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            padding: 4px 10px;
-            border-radius: 14px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+         position: absolute;
+         left: 14px;
+         bottom: 10px;
+         background: rgba(255, 255, 255, 0.22);
+         color: white;
+         border: 1px solid rgba(255, 255, 255, 0.45);
+         padding: 4px 10px;
+         border-radius: 14px;
+         font-size: 11px;
+         font-weight: bold;
+         cursor: pointer;
+     }
 
         .logout-btn {
             position: absolute;
@@ -114,12 +116,13 @@
         }
 
         .header-right-group {
-            position: absolute;
-            right: 12px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+             position: absolute;
+             right: 12px;
+             bottom: 10px;
+             display: flex;
+             align-items: center;
+             gap: 6px;
+         }
         .header-right-group .logout-btn {
             position: static; /* 取消原本 absolute，交由群組並排 */
         }
