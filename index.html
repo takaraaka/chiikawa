@@ -1222,19 +1222,36 @@
                     <label>付款備註（可選）</label>
                     <input type="text" id="set-pay-note" class="form-control" placeholder="例如: 過數後請截圖並連同團員ID傳送俾我 ✨">
                 </div>
-                <div class="form-group" style="margin-bottom: 10px;">
-                    <label>PayMe QR Code 圖片</label>
-                    <div class="upload-container">
-                        <div class="upload-preview" id="payme-qr-preview">
-                            <span style="font-size:10px; color:var(--text-light);">無QR</span>
+                <div class="form-row" style="margin-bottom: 10px;">
+                    <div class="form-group">
+                        <label>PayMe QR Code</label>
+                        <div class="upload-container" style="padding: 8px; gap: 6px;">
+                            <div class="upload-preview" id="payme-qr-preview" style="width: 44px; height: 44px; flex-shrink: 0;">
+                                <span style="font-size:10px; color:var(--text-light);">無QR</span>
+                            </div>
+                            <div class="upload-btn-wrapper">
+                                <button type="button" class="upload-btn-styled" style="padding: 6px 4px; font-size: 11px;">上傳</button>
+                                <input type="file" accept="image/*" onchange="handleQrUpload(event, 'payme')">
+                            </div>
+                            <button type="button" class="action-btn delete" style="font-size:11px; font-weight:bold; padding: 2px 4px;" onclick="clearQr('payme')">✕</button>
                         </div>
-                        <div class="upload-btn-wrapper">
-                            <button type="button" class="upload-btn-styled">上傳 QR Code</button>
-                            <input type="file" accept="image/*" onchange="handlePaymeQrUpload(event)">
-                        </div>
-                        <button type="button" class="action-btn delete" style="font-size:11px;font-weight:bold;" onclick="clearPaymeQr()">清除</button>
+                        <input type="hidden" id="set-payme-qr">
                     </div>
-                    <input type="hidden" id="set-payme-qr">
+
+                    <div class="form-group">
+                        <label>AlipayHK QR Code</label>
+                        <div class="upload-container" style="padding: 8px; gap: 6px;">
+                            <div class="upload-preview" id="alipay-qr-preview" style="width: 44px; height: 44px; flex-shrink: 0;">
+                                <span style="font-size:10px; color:var(--text-light);">無QR</span>
+                            </div>
+                            <div class="upload-btn-wrapper">
+                                <button type="button" class="upload-btn-styled" style="padding: 6px 4px; font-size: 11px;">上傳</button>
+                                <input type="file" accept="image/*" onchange="handleQrUpload(event, 'alipay')">
+                            </div>
+                            <button type="button" class="action-btn delete" style="font-size:11px; font-weight:bold; padding: 2px 4px;" onclick="clearQr('alipay')">✕</button>
+                        </div>
+                        <input type="hidden" id="set-alipay-qr">
+                    </div>
                 </div>
                 <button type="button" class="settings-btn" style="width:100%; padding:8px;" onclick="savePaymentSettings()">💾 儲存收款方式並同步雲端</button>
             </div>
@@ -1476,6 +1493,7 @@
         let paymentInfo = JSON.parse(localStorage.getItem('gb_PaymentInfo')) || {
             paymeLink: '',
             paymeQr: '',
+            alipayQr: '',
             fpsPhone: '',
             alipayPhone: '',
             note: '付款後請截圖WhatsApp通知 💬'
@@ -2408,6 +2426,11 @@
             document.getElementById('payme-qr-preview').innerHTML = paymentInfo.paymeQr
                 ? `<img src="${paymentInfo.paymeQr}">`
                 : `<span style="font-size:10px; color:var(--text-light);">無QR</span>`;
+
+            document.getElementById('set-alipay-qr').value = paymentInfo.alipayQr || '';
+            document.getElementById('alipay-qr-preview').innerHTML = paymentInfo.alipayQr
+                ? `<img src="${paymentInfo.alipayQr}">`
+                : `<span style="font-size:10px; color:var(--text-light);">無QR</span>`;
             
         }
 
@@ -2699,19 +2722,19 @@
             }
         }
 
-        function handlePaymeQrUpload(e) {
+        function handleQrUpload(e, type) {
             const file = e.target.files[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = ev => compressImage(ev.target.result, 450, 0.85).then(c => {
-                document.getElementById('set-payme-qr').value = c;
-                document.getElementById('payme-qr-preview').innerHTML = `<img src="${c}">`;
+                document.getElementById(`set-${type}-qr`).value = c;
+                document.getElementById(`${type}-qr-preview`).innerHTML = `<img src="${c}">`;
             });
             reader.readAsDataURL(file);
         }
 
-        function clearPaymeQr() {
-            document.getElementById('set-payme-qr').value = '';
-            document.getElementById('payme-qr-preview').innerHTML = `<span style="font-size:10px; color:var(--text-light);">無QR</span>`;
+        function clearQr(type) {
+            document.getElementById(`set-${type}-qr`).value = '';
+            document.getElementById(`${type}-qr-preview`).innerHTML = `<span style="font-size:10px; color:var(--text-light);">無QR</span>`;
         }
 
         function savePaymentSettings() {
@@ -2720,36 +2743,44 @@
                 fpsPhone: document.getElementById('set-fps-phone').value.trim(),
                 alipayPhone: document.getElementById('set-alipay-phone').value.trim(),
                 note: document.getElementById('set-pay-note').value.trim(),
-                paymeQr: document.getElementById('set-payme-qr').value
+                paymeQr: document.getElementById('set-payme-qr').value,
+                alipayQr: document.getElementById('set-alipay-qr').value
             };
             localStorage.setItem('gb_PaymentInfo', JSON.stringify(paymentInfo));
             pushToCloud();
             alert('✅ 收款方式已更新並同步至雲端！');
         }
 
-        function copyPayText(text, label, btnEl) {
-            if (!text) return;
-            navigator.clipboard.writeText(text).then(() => {
-                if (btnEl) {
-                    const orig = btnEl.innerText;
-                    btnEl.innerText = '✅ 已複製';
-                    setTimeout(() => { btnEl.innerText = orig; }, 1500);
-                }
-            }).catch(() => {
-                prompt(`請手動複製 ${label}：`, text);
-            });
-        }
-
         function openPaymentModal() {
             const body = document.getElementById('payment-modal-body');
             let html = '';
 
-            if (paymentInfo.paymeQr) {
+            // PayMe QR 與 AlipayHK QR 並排卡片
+            if (paymentInfo.paymeQr || paymentInfo.alipayQr) {
+                const qrCards = [];
+                if (paymentInfo.paymeQr) {
+                    qrCards.push(`
+                        <div style="text-align:center; background:#fdfafb; border:1px solid var(--border-color); border-radius:12px; padding:10px 8px;">
+                            <div style="font-size:12px; font-weight:bold; color:#db0011; margin-bottom:6px;">PayMe QR</div>
+                            <img src="${paymentInfo.paymeQr}" onclick="openLightbox('${paymentInfo.paymeQr}', event)" style="width:100%; max-width:145px; aspect-ratio:1/1; object-fit:contain; border-radius:8px; cursor:pointer; background:#fff; padding:4px; border:1px solid #eee;">
+                        </div>
+                    `);
+                }
+                if (paymentInfo.alipayQr) {
+                    qrCards.push(`
+                        <div style="text-align:center; background:#fdfafb; border:1px solid var(--border-color); border-radius:12px; padding:10px 8px;">
+                            <div style="font-size:12px; font-weight:bold; color:#00a0e9; margin-bottom:6px;">AlipayHK QR</div>
+                            <img src="${paymentInfo.alipayQr}" onclick="openLightbox('${paymentInfo.alipayQr}', event)" style="width:100%; max-width:145px; aspect-ratio:1/1; object-fit:contain; border-radius:8px; cursor:pointer; background:#fff; padding:4px; border:1px solid #eee;">
+                        </div>
+                    `);
+                }
+                const gridCols = qrCards.length > 1 ? 'repeat(2, minmax(0, 1fr))' : '1fr';
                 html += `
-                    <div style="text-align:center; background:#fdfafb; border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:10px;">
-                        <div style="font-size:12px; font-weight:bold; color:#db0011; margin-bottom:6px;">PayMe QR Code</div>
-                        <img src="${paymentInfo.paymeQr}" onclick="openLightbox('${paymentInfo.paymeQr}', event)" style="width:170px; height:170px; object-fit:contain; border-radius:8px; cursor:pointer; background:#fff; padding:4px; border:1px solid #eee;">
-                        <div style="font-size:10px; color:var(--text-light); margin-top:4px;">點擊可放大掃描或長按儲存圖片</div>
+                    <div style="margin-bottom:10px;">
+                        <div style="display:grid; grid-template-columns:${gridCols}; gap:8px;">
+                            ${qrCards.join('')}
+                        </div>
+                        <div style="font-size:10px; color:var(--text-light); text-align:center; margin-top:5px;">點擊可放大掃描或長按儲存圖片</div>
                     </div>`;
             }
 
@@ -2801,6 +2832,18 @@
             body.innerHTML = html;
             document.body.classList.add('modal-open');
             document.getElementById('payment-modal').classList.add('active');
+        }
+        function copyPayText(text, label, btnEl) {
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                if (btnEl) {
+                    const orig = btnEl.innerText;
+                    btnEl.innerText = '✅ 已複製';
+                    setTimeout(() => { btnEl.innerText = orig; }, 1500);
+                }
+            }).catch(() => {
+                prompt(`請手動複製 ${label}：`, text);
+            });
         }
 
         function closePaymentModal() {
