@@ -1272,13 +1272,16 @@
 
                 <div class="financial-row-form">
                     <div class="form-group">
-                        <label>已付 (HKD)</label>
-                        <input type="number" step="0.01" id="form-paid" class="form-control" placeholder="金額 ($)">
+                        <label>總額 (HKD)</label>
+                        <input type="number" step="0.01" id="form-total" class="form-control" placeholder="總價 ($)" oninput="autoCalcPayment('total')">
                     </div>
-
+                    <div class="form-group">
+                        <label>已付 (HKD)</label>
+                        <input type="number" step="0.01" id="form-paid" class="form-control" placeholder="已付 ($)" oninput="autoCalcPayment('paid')">
+                    </div>
                     <div class="form-group">
                         <label>尾款 (HKD)</label>
-                        <input type="number" step="0.1" id="form-balance" class="form-control" placeholder="金額 ($)">
+                        <input type="number" step="0.1" id="form-balance" class="form-control" placeholder="尾款 ($)" oninput="autoCalcPayment('balance')">
                     </div>
                 </div>
 
@@ -1640,7 +1643,14 @@
                     pendingCount++;
                 }
                 if (!item.fullpaid && item.status !== '完成') {
-                    balTotalHKD += Number(item.paid || 0) + Number(item.balance || 0);
+                    const paid = Number(item.paid || 0);
+                    const bal = Number(item.balance || 0);
+                    const total = item.total !== undefined ? Number(item.total) : (paid + bal);
+                    if (bal > 0) {
+                        balTotalHKD += bal;
+                    } else {
+                        balTotalHKD += total;
+                    }
                 }
             });
 
@@ -1779,7 +1789,7 @@
                 const buyerMatch = (userRole !== 'admin' || currentBuyerFilter === 'all') ? true : ((item.buyer || '未指定').trim() === currentBuyerFilter);
                 const platformMatch = (userRole === 'admin' || currentPlatformFilter === 'all') ? true : ((item.platform || '其他') === currentPlatformFilter);
                 const balanceMatch = isBalanceFilterActive
-                    ? (!item.fullpaid && (Number(item.paid || 0) + Number(item.balance || 0)) > 0 && item.status !== '完成')
+                    ? (!item.fullpaid && ((item.total !== undefined ? Number(item.total) : (Number(item.paid || 0) + Number(item.balance || 0))) > 0) && item.status !== '完成')
                     : true;
                 return statusMatch && buyerMatch && platformMatch && balanceMatch;
             });
@@ -1813,9 +1823,6 @@
                 if (item.status === '現貨') statusClass = 'status-arrived';
                 if (item.status === '完成') statusClass = 'status-completed';
 
-                const paidVal = Number(item.paid || 0);
-                const balVal = Number(item.balance || 0);
-                const totalCostHKD = paidVal + balVal;
 
                 const platSetting = platformSettings.find(p => p.id === item.platform);
                 const platName = (platSetting && platSetting.name) ? platSetting.name : (item.platform || '其他');
@@ -1867,10 +1874,22 @@
                         <button type="button" class="action-btn delete" onclick="deleteGoods(${actualIndex})">刪除</button>
                     </div>` : '';
 
-                // 統一收款明細區塊
-                const payBadge = item.fullpaid
-                    ? `<span style="color:#3d8b40; background:#eaf6ec; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">已付款</span>`
-                    : `<span style="color:#d9534f; background:#fdecea; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待付款</span>`;
+                
+
+                const paidVal = Number(item.paid || 0);
+                const balVal = Number(item.balance || 0);
+                const totalCostHKD = item.total !== undefined ? Number(item.total) : (paidVal + balVal);
+                const isPartialDeposit = !item.fullpaid && balVal > 0; // 已付訂金，尚欠尾款
+
+                // 右側狀態徽章：已付款（綠）/ 待補款（橙）/ 待付款（紅）
+                let payBadge = '';
+                if (item.fullpaid) {
+                    payBadge = `<span style="color:#3d8b40; background:#eaf6ec; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">已付款</span>`;
+                } else if (isPartialDeposit) {
+                    payBadge = `<span style="color:#d97706; background:#fef3c7; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待補款</span>`;
+                } else {
+                    payBadge = `<span style="color:#d9534f; background:#fdecea; padding:1px 6px; border-radius:4px; font-weight:bold; font-size:10px;">待付款</span>`;
+                }
 
                 let payMetaText = '';
                 if (userRole === 'admin') {
@@ -1879,8 +1898,16 @@
                     if (payMetaParts.length > 0) payMetaText = ` ｜ ${payMetaParts.join(' ')}`;
                 }
 
-               const paidLabel = item.fullpaid ? '已付' : '待付';
-                const balText = balVal > 0 ? ` · 尾款 $${balVal}` : '';
+                // 底行明細：
+                // 1) 已 tick Full Paid 或有尾款：顯示「已付 $X」+（如有尾款）「 · 尾款 $Y」
+                // 2) 未 tick Full Paid 且尾款為 0（全款未付）：顯示「待付 $總額」
+                let detailLineText = '';
+                if (item.fullpaid || balVal > 0) {
+                    const balText = balVal > 0 ? ` · 尾款 $${balVal}` : '';
+                    detailLineText = `已付 $${paidVal.toFixed(1)}${balText}`;
+                } else {
+                    detailLineText = `待付 $${totalCostHKD.toFixed(1)}`;
+                }
 
                 const paymentSectionHTML = `
                     <div style="background: #f9f6f7; border: 1px solid #f0e6e8; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 11px; line-height: 1.5;">
@@ -1889,7 +1916,7 @@
                             ${payBadge}
                         </div>
                         <div style="color: var(--text-light); font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            ${paidLabel} $${paidVal.toFixed(1)}${balText}${payMetaText}
+                            ${detailLineText}${payMetaText}
                         </div>
                     </div>
                 `;
@@ -2002,8 +2029,14 @@
                 }
                 document.getElementById('form-arrived-year').value = yVal;
                 document.getElementById('form-arrived-month').value = mVal;
+
+                const initPaid = Number(item.paid || 0);
+                const initBal = Number(item.balance || 0);
+                const initTotal = item.total !== undefined ? Number(item.total) : (initPaid + initBal);
+                document.getElementById('form-total').value = initTotal || '';
                 document.getElementById('form-paid').value = item.paid;
                 document.getElementById('form-balance').value = item.balance;
+
                 document.getElementById('form-platform').value = platformSettings.some(p => p.id === item.platform) ? item.platform : '其他';
                 document.getElementById('form-fullpaid').checked = item.fullpaid;
                 document.getElementById('payDate').value = item.payDate || '';
@@ -2025,6 +2058,7 @@
                 document.getElementById('form-date').value = getTodayLocalStr();
                 document.getElementById('form-arrived-year').value = new Date().getFullYear();
                 if (platformSettings.length > 0) document.getElementById('form-platform').value = platformSettings[0].id;
+                document.getElementById('form-total').value = '';
                 document.getElementById('payDate').value = '';
                 document.getElementById('payPlatform').value = '';
             }
@@ -2046,6 +2080,11 @@
             const m = document.getElementById('form-arrived-month').value.trim();
             const combined = (y || m) ? `${y ? y + '年' : ''}${m ? m + '月' : ''}` : '';
 
+            const paidAmt = parseFloat(document.getElementById('form-paid').value) || 0;
+            const balAmt = parseFloat(document.getElementById('form-balance').value) || 0;
+            const totalRaw = parseFloat(document.getElementById('form-total').value);
+            const totalAmt = !isNaN(totalRaw) ? totalRaw : (paidAmt + balAmt);
+
             const itemData = {
                 buyer: document.getElementById('form-buyer').value.trim(),
                 series: document.getElementById('form-series').value.trim(),
@@ -2054,14 +2093,15 @@
                 status: document.getElementById('form-status').value,
                 date: document.getElementById('form-date').value,
                 arrived: combined,
-                paid: parseFloat(document.getElementById('form-paid').value) || 0,
+                total: totalAmt,
+                paid: paidAmt,
                 currency: 'HKD',
-                balance: parseFloat(document.getElementById('form-balance').value) || 0,
+                balance: balAmt,
                 balanceCurrency: 'HKD',
                 platform: document.getElementById('form-platform').value,
                 fullpaid: document.getElementById('form-fullpaid').checked,
-                payDate: document.getElementById('payDate').value,             // 👈 加呢行
-                payPlatform: document.getElementById('payPlatform').value,     // 👈 加呢行
+                payDate: document.getElementById('payDate').value,
+                payPlatform: document.getElementById('payPlatform').value,
                 pic: document.getElementById('form-pic').value,
                 remarks: document.getElementById('form-remarks').value.trim()
             };
@@ -2401,6 +2441,27 @@
         const filterEl = document.getElementById('buyer-filters');
         if (filterEl) {
             filterEl.addEventListener('scroll', updateFilterMask, { passive: true });
+        }
+        
+        function autoCalcPayment(source) {
+            const totalInput = document.getElementById('form-total');
+            const paidInput = document.getElementById('form-paid');
+            const balInput = document.getElementById('form-balance');
+            const fullPaidChk = document.getElementById('form-fullpaid');
+
+            const total = parseFloat(totalInput.value);
+            const paid = parseFloat(paidInput.value) || 0;
+
+            if (!isNaN(total) && total > 0 && (source === 'total' || source === 'paid')) {
+                const remain = Math.max(0, +(total - paid).toFixed(2));
+                balInput.value = remain > 0 ? remain : 0;
+                fullPaidChk.checked = (paid >= total);
+            } else if (source === 'balance') {
+                const bal = parseFloat(balInput.value) || 0;
+                if (!isNaN(total) && total > 0) {
+                    fullPaidChk.checked = (bal === 0 && paid >= total);
+                }
+            }
         }
         
     </script>
