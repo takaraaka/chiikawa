@@ -99,6 +99,42 @@
             cursor: pointer;
         }
 
+        .header-right-group {
+            position: absolute;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-right-group .logout-btn {
+            position: static; /* 取消原本 absolute，交由群組並排 */
+        }
+        .pay-info-card {
+            background: #fdfafb;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .pay-copy-btn {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            border: 1px solid #f5c6d4;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .pay-copy-btn:active { transform: scale(0.95); }
+
         .header-btn-left:active, .logout-btn:active {
             transform: scale(0.95);
             background: rgba(255, 255, 255, 0.35);
@@ -1063,7 +1099,10 @@
     <header>
         <button type="button" class="header-btn-left" onclick="forceHardRefresh()" title="強制刷新網頁並重新讀取最新資料">🔄 刷新</button>
         <span id="main-header">🛍️米米拼團查詢</span>
-        <button type="button" class="logout-btn" onclick="logoutUser()">切換帳號</button>
+        <div class="header-right-group">
+            <button type="button" class="logout-btn" onclick="openPaymentModal()">💳 付款</button>
+            <button type="button" class="logout-btn" onclick="logoutUser()">切換帳號</button>
+        </div>
     </header>
 
     <div class="container">
@@ -1102,6 +1141,7 @@
                 <button class="settings-btn" id="tab-btn-platform" onclick="switchSettingsSubPage('platform')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🛒 購買平台</button>
                 <button class="settings-btn" id="tab-btn-phone" onclick="switchSettingsSubPage('phone')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">📱 團員電話</button>
                 <button class="settings-btn" id="tab-btn-system" onclick="switchSettingsSubPage('system')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🔗 分享連結</button>
+                <button class="settings-btn" id="tab-btn-payinfo" onclick="switchSettingsSubPage('payinfo')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">💳 付款資料</button>
             </div>
 
             <div id="subpage-title" class="settings-subpage">
@@ -1160,6 +1200,43 @@
                     <input type="tel" id="phone-number-input" placeholder="電話號碼 (如: 91234567)" style="flex: 1; padding: 4px 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 12px;">
                     <button class="settings-btn" type="button" onclick="saveBuyerPhone()">💾 儲存</button>
                 </div>
+            </div>
+
+            <div id="subpage-payinfo" class="settings-subpage" style="display: none;">
+                <div class="settings-section-title">💳 收款方式設定（團員頁公開顯示）</div>
+                <div class="form-group" style="margin-bottom: 8px;">
+                    <label>PayMe 連結 (PayMe Link)</label>
+                    <input type="text" id="set-payme-link" class="form-control" placeholder="https://payme.hsbc/...">
+                </div>
+                <div class="form-row" style="margin-bottom: 8px;">
+                    <div class="form-group">
+                        <label>FPS 轉數快電話 / ID</label>
+                        <input type="text" id="set-fps-phone" class="form-control" placeholder="例如: 91234567">
+                    </div>
+                    <div class="form-group">
+                        <label>AlipayHK 電話</label>
+                        <input type="text" id="set-alipay-phone" class="form-control" placeholder="例如: 91234567">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 8px;">
+                    <label>付款備註（可選）</label>
+                    <input type="text" id="set-pay-note" class="form-control" placeholder="例如: 過數後請截圖並連同團員ID傳送俾我 ✨">
+                </div>
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <label>PayMe QR Code 圖片</label>
+                    <div class="upload-container">
+                        <div class="upload-preview" id="payme-qr-preview">
+                            <span style="font-size:10px; color:var(--text-light);">無QR</span>
+                        </div>
+                        <div class="upload-btn-wrapper">
+                            <button type="button" class="upload-btn-styled">上傳 QR Code</button>
+                            <input type="file" accept="image/*" onchange="handlePaymeQrUpload(event)">
+                        </div>
+                        <button type="button" class="action-btn delete" style="font-size:11px;font-weight:bold;" onclick="clearPaymeQr()">清除</button>
+                    </div>
+                    <input type="hidden" id="set-payme-qr">
+                </div>
+                <button type="button" class="settings-btn" style="width:100%; padding:8px;" onclick="savePaymentSettings()">💾 儲存收款方式並同步雲端</button>
             </div>
 
             <div id="subpage-system" class="settings-subpage" style="display: none;">
@@ -1346,6 +1423,17 @@
         </div>
     </div>
 
+    <!-- 團員付款方式彈窗 -->
+    <div class="modal" id="payment-modal" onclick="if(event.target===this) closePaymentModal()">
+        <div class="modal-content" style="max-width: 380px;">
+            <div class="modal-title">
+                <span>💳 付款方式</span>
+                <button type="button" class="close-modal" onclick="closePaymentModal()">&times;</button>
+            </div>
+            <div id="payment-modal-body"></div>
+        </div>
+    </div>
+
     <script>
         // 防爆 LocalStorage
         (function() {
@@ -1385,6 +1473,13 @@
         let platformSettings = JSON.parse(localStorage.getItem('gb_PlatformSettings')) || defaultPlatformSettings;
         let headerTitle = localStorage.getItem('gb_HeaderTitle') || "🛍️ 拼團管理系統";
         let buyerPhones = JSON.parse(localStorage.getItem('gb_BuyerPhones')) || {};
+        let paymentInfo = JSON.parse(localStorage.getItem('gb_PaymentInfo')) || {
+            paymeLink: '',
+            paymeQr: '',
+            fpsPhone: '',
+            alipayPhone: '',
+            note: '付款後請截圖WhatsApp通知 💬'
+        };
         let currentSortMode = localStorage.getItem('gb_SortMode') || 'order_desc';
 
         let selectedFormIPs = [];
@@ -1468,7 +1563,7 @@
             }
 
             try {
-                const payload = { goodsList, ipSettings, platformSettings, headerTitle, buyerPhones };
+                const payload = { goodsList, ipSettings, platformSettings, headerTitle, buyerPhones, paymentInfo };
                 const { error } = await supabaseClient.from('user_data').upsert({
                     secret_key: CLOUD_DB_KEY,
                     data_json: payload,
@@ -1481,6 +1576,7 @@
                 localStorage.setItem('gb_IpSettings', JSON.stringify(ipSettings));
                 localStorage.setItem('gb_PlatformSettings', JSON.stringify(platformSettings));
                 localStorage.setItem('gb_HeaderTitle', headerTitle);
+                localStorage.setItem('gb_PaymentInfo', JSON.stringify(paymentInfo));
 
                 alert('✅ 雲端數據已成功同步！（資料庫活躍狀態已更新）');
             } catch (e) {
@@ -1629,6 +1725,10 @@
                     if (Array.isArray(p.goodsList)) goodsList = p.goodsList;
                     if (p.ipSettings) ipSettings = p.ipSettings;
                     if (p.platformSettings) platformSettings = p.platformSettings;
+                    if (p.paymentInfo && typeof p.paymentInfo === 'object') {
+                        paymentInfo = { ...paymentInfo, ...p.paymentInfo };
+                        localStorage.setItem('gb_PaymentInfo', JSON.stringify(paymentInfo));
+                    }
 
                     let fixedDupId = false;
                     platformSettings.forEach(p => {
@@ -1659,7 +1759,7 @@
 
         async function pushToCloud() {
             if (isDownloading || userRole !== 'admin') return;
-            const payload = { goodsList, ipSettings, platformSettings, headerTitle, buyerPhones };
+            const payload = { goodsList, ipSettings, platformSettings, headerTitle, buyerPhones, paymentInfo };
             try {
                 await supabaseClient.from('user_data').upsert({
                     secret_key: CLOUD_DB_KEY,
@@ -2212,7 +2312,7 @@
         function switchSettingsSubPage(pageId) {
             document.querySelectorAll('.settings-subpage').forEach(el => el.style.display = 'none');
             document.getElementById('subpage-' + pageId).style.display = 'block';
-            ['title', 'ip', 'platform', 'phone', 'system'].forEach(id => {
+            ['title', 'ip', 'platform', 'phone', 'payinfo', 'system'].forEach(id => {
                 const btn = document.getElementById('tab-btn-' + id);
                 btn.style.background = id === pageId ? 'var(--primary-light)' : 'transparent';
                 btn.style.color = id === pageId ? 'var(--primary-color)' : 'var(--text-light)';
@@ -2299,6 +2399,16 @@
                 </div>`).join('');
 
             renderPhoneManager();
+
+            document.getElementById('set-payme-link').value = paymentInfo.paymeLink || '';
+            document.getElementById('set-fps-phone').value = paymentInfo.fpsPhone || '';
+            document.getElementById('set-alipay-phone').value = paymentInfo.alipayPhone || '';
+            document.getElementById('set-pay-note').value = paymentInfo.note || '';
+            document.getElementById('set-payme-qr').value = paymentInfo.paymeQr || '';
+            document.getElementById('payme-qr-preview').innerHTML = paymentInfo.paymeQr
+                ? `<img src="${paymentInfo.paymeQr}">`
+                : `<span style="font-size:10px; color:var(--text-light);">無QR</span>`;
+            
         }
 
         function renderPhoneManager() {
@@ -2497,7 +2607,7 @@
 
         // 備份與導入
         function exportData() {
-            const blob = new Blob([JSON.stringify({ goodsList, ipSettings, platformSettings, headerTitle, buyerPhones }, null, 2)], { type: "application/json" });
+            const blob = new Blob([JSON.stringify({ goodsList, ipSettings, platformSettings, headerTitle, buyerPhones, paymentInfo }, null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url; a.download = `groupbuy_backup_${new Date().toISOString().split('T')[0]}.json`;
@@ -2519,6 +2629,11 @@
                                 buyerPhones = parsed.buyerPhones;
                                 localStorage.setItem('gb_BuyerPhones', JSON.stringify(buyerPhones));
                             }
+                            if (parsed.paymentInfo) {
+                                paymentInfo = { ...paymentInfo, ...parsed.paymentInfo };
+                                localStorage.setItem('gb_PaymentInfo', JSON.stringify(paymentInfo));
+                            }
+
                             saveData();
                             renderSettingsManager();
                             alert('✅ 拼團備份已成功導入並同步至雲端！');
@@ -2582,6 +2697,115 @@
                     fullPaidChk.checked = (bal === 0 && paid >= total);
                 }
             }
+        }
+
+        function handlePaymeQrUpload(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => compressImage(ev.target.result, 450, 0.85).then(c => {
+                document.getElementById('set-payme-qr').value = c;
+                document.getElementById('payme-qr-preview').innerHTML = `<img src="${c}">`;
+            });
+            reader.readAsDataURL(file);
+        }
+
+        function clearPaymeQr() {
+            document.getElementById('set-payme-qr').value = '';
+            document.getElementById('payme-qr-preview').innerHTML = `<span style="font-size:10px; color:var(--text-light);">無QR</span>`;
+        }
+
+        function savePaymentSettings() {
+            paymentInfo = {
+                paymeLink: document.getElementById('set-payme-link').value.trim(),
+                fpsPhone: document.getElementById('set-fps-phone').value.trim(),
+                alipayPhone: document.getElementById('set-alipay-phone').value.trim(),
+                note: document.getElementById('set-pay-note').value.trim(),
+                paymeQr: document.getElementById('set-payme-qr').value
+            };
+            localStorage.setItem('gb_PaymentInfo', JSON.stringify(paymentInfo));
+            pushToCloud();
+            alert('✅ 收款方式已更新並同步至雲端！');
+        }
+
+        function copyPayText(text, label, btnEl) {
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                if (btnEl) {
+                    const orig = btnEl.innerText;
+                    btnEl.innerText = '✅ 已複製';
+                    setTimeout(() => { btnEl.innerText = orig; }, 1500);
+                }
+            }).catch(() => {
+                prompt(`請手動複製 ${label}：`, text);
+            });
+        }
+
+        function openPaymentModal() {
+            const body = document.getElementById('payment-modal-body');
+            let html = '';
+
+            if (paymentInfo.paymeQr) {
+                html += `
+                    <div style="text-align:center; background:#fdfafb; border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:10px;">
+                        <div style="font-size:12px; font-weight:bold; color:#db0011; margin-bottom:6px;">PayMe QR Code</div>
+                        <img src="${paymentInfo.paymeQr}" onclick="openLightbox('${paymentInfo.paymeQr}', event)" style="width:170px; height:170px; object-fit:contain; border-radius:8px; cursor:pointer; background:#fff; padding:4px; border:1px solid #eee;">
+                        <div style="font-size:10px; color:var(--text-light); margin-top:4px;">點擊可放大掃描或長按儲存圖片</div>
+                    </div>`;
+            }
+
+            if (paymentInfo.paymeLink) {
+                const safeLink = paymentInfo.paymeLink.replace(/'/g, "\\'");
+                html += `
+                    <div class="pay-info-card">
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-size:11px; color:var(--text-light);">PayMe 連結</div>
+                            <div style="font-size:12px; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${paymentInfo.paymeLink}</div>
+                        </div>
+                        <div style="display:flex; gap:5px; flex-shrink:0;">
+                            <a href="${paymentInfo.paymeLink}" target="_blank" rel="noopener" class="pay-copy-btn" style="background:var(--primary-color); color:#fff; border:none;">開啟</a>
+                            <button type="button" class="pay-copy-btn" onclick="copyPayText('${safeLink}', 'PayMe 連結', this)">複製</button>
+                        </div>
+                    </div>`;
+            }
+
+            if (paymentInfo.fpsPhone) {
+                const safeFps = paymentInfo.fpsPhone.replace(/'/g, "\\'");
+                html += `
+                    <div class="pay-info-card">
+                        <div>
+                            <div style="font-size:11px; color:var(--text-light);">FPS 轉數快電話 / ID</div>
+                            <div style="font-size:14px; font-weight:bold; letter-spacing:0.5px;">${paymentInfo.fpsPhone}</div>
+                        </div>
+                        <button type="button" class="pay-copy-btn" onclick="copyPayText('${safeFps}', 'FPS 電話', this)">📋 一鍵複製</button>
+                    </div>`;
+            }
+
+            if (paymentInfo.alipayPhone) {
+                const safeAli = paymentInfo.alipayPhone.replace(/'/g, "\\'");
+                html += `
+                    <div class="pay-info-card">
+                        <div>
+                            <div style="font-size:11px; color:var(--text-light);">AlipayHK 電話</div>
+                            <div style="font-size:14px; font-weight:bold; letter-spacing:0.5px;">${paymentInfo.alipayPhone}</div>
+                        </div>
+                        <button type="button" class="pay-copy-btn" onclick="copyPayText('${safeAli}', 'AlipayHK 電話', this)">📋 一鍵複製</button>
+                    </div>`;
+            }
+
+            if (!html) {
+                html = `<div style="text-align:center; padding:24px 10px; color:var(--text-light); font-size:12px;">團長暫未設定收款資料 ✨</div>`;
+            } else if (paymentInfo.note) {
+                html += `<div class="remarks-section" style="margin-top:8px;">📝 ${paymentInfo.note}</div>`;
+            }
+
+            body.innerHTML = html;
+            document.body.classList.add('modal-open');
+            document.getElementById('payment-modal').classList.add('active');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.remove('active');
+            document.body.classList.remove('modal-open');
         }
         
     </script>
