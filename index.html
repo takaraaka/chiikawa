@@ -3759,18 +3759,18 @@
                 ctx.font = 'bold 16px -apple-system, "PingFang HK", sans-serif';
                 ctx.fillText('💳 收款方式（過數後請截圖通知）', pad + 18, curY + 32);
 
-                let textY = curY + 64;
+                let textY = curY + 62;
                 ctx.fillStyle = '#4a3e41';
-                ctx.font = '15px -apple-system, "PingFang HK", sans-serif';
+                ctx.font = '15px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
                 if (paymentInfo.fpsPhone) {
                     ctx.fillText(`• FPS 轉數快：${paymentInfo.fpsPhone}`, pad + 18, textY);
-                    textY += 28;
+                    textY += 26;
                 }
                 if (paymentInfo.alipayPhone) {
                     ctx.fillText(`• AlipayHK：${paymentInfo.alipayPhone}`, pad + 18, textY);
-                    textY += 28;
+                    textY += 26;
                 }
-                                if (paymentInfo.paymeLink) {
+                if (paymentInfo.paymeLink) {
                     const qrCount = (paymeQrImg ? 1 : 0) + (alipayQrImg ? 1 : 0);
                     const rightOccupied = qrCount > 0 ? (16 + qrCount * 124 + (qrCount - 1) * 10 + 14) : 18;
                     const maxTextW = W - pad * 2 - 18 - rightOccupied;
@@ -3783,6 +3783,15 @@
                         linkText += '...';
                     }
                     ctx.fillText(linkText, pad + 18, textY);
+                    textY += 22;
+                }
+
+                // PayMe / AlipayHK 掃描細字提示（分 2 行）
+                if (paymeQrImg || alipayQrImg) {
+                    ctx.fillStyle = '#8c7e81';
+                    ctx.font = '11.5px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
+                    ctx.fillText('長按 PayMe QR 可直接跳轉至 App 付款 !', pad + 18, textY);
+                    ctx.fillText('(AlipayHK QR 則需保存圖片在 App 中匯入)', pad + 18, textY + 16);
                 }
 
                 const qrSize = 124;
