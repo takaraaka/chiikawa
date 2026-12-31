@@ -2761,7 +2761,7 @@
                 if (paymentInfo.paymeQr) {
                     qrCards.push(`
                         <div style="text-align:center; background:#fdfafb; border:1px solid var(--border-color); border-radius:12px; padding:10px 8px;">
-                            <div style="font-size:12px; font-weight:bold; color:#db0011; margin-bottom:6px;">PayMe QR</div>
+                            <div style="font-size:9px; font-weight:bold; color:#db0011; margin-bottom:8px;">PayMe QR</div>
                             <img src="${paymentInfo.paymeQr}" onclick="openLightbox('${paymentInfo.paymeQr}', event)" style="width:100%; max-width:145px; aspect-ratio:1/1; object-fit:contain; border-radius:8px; cursor:pointer; background:#fff; padding:4px; border:1px solid #eee;">
                         </div>
                     `);
@@ -2769,7 +2769,7 @@
                 if (paymentInfo.alipayQr) {
                     qrCards.push(`
                         <div style="text-align:center; background:#fdfafb; border:1px solid var(--border-color); border-radius:12px; padding:10px 8px;">
-                            <div style="font-size:12px; font-weight:bold; color:#00a0e9; margin-bottom:6px;">AlipayHK QR</div>
+                            <div style="font-size:9px; font-weight:bold; color:#00a0e9; margin-bottom:8px;">AlipayHK QR</div>
                             <img src="${paymentInfo.alipayQr}" onclick="openLightbox('${paymentInfo.alipayQr}', event)" style="width:100%; max-width:145px; aspect-ratio:1/1; object-fit:contain; border-radius:8px; cursor:pointer; background:#fff; padding:4px; border:1px solid #eee;">
                         </div>
                     `);
@@ -2780,7 +2780,7 @@
                         <div style="display:grid; grid-template-columns:${gridCols}; gap:8px;">
                             ${qrCards.join('')}
                         </div>
-                        <div style="font-size:10px; color:var(--text-light); text-align:center; margin-top:5px;">點擊可放大掃描或長按儲存圖片</div>
+                        <div style="font-size:10px; color:var(--text-light); text-align:center; margin-top:9px;">點擊可放大掃描或長按儲存圖片</div>
                     </div>`;
             }
 
@@ -2789,7 +2789,7 @@
                 html += `
                     <div class="pay-info-card">
                         <div style="min-width:0; flex:1;">
-                            <div style="font-size:11px; color:var(--text-light);">PayMe 連結</div>
+                            <div style="font-size:11px; color:var(--text-light); margin-bottom: 2px;">PayMe Link</div>
                             <div style="font-size:12px; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${paymentInfo.paymeLink}</div>
                         </div>
                         <div style="display:flex; gap:5px; flex-shrink:0;">
@@ -2804,7 +2804,7 @@
                 html += `
                     <div class="pay-info-card">
                         <div>
-                            <div style="font-size:11px; color:var(--text-light);">FPS 轉數快電話 / ID</div>
+                            <div style="font-size:11px; color:var(--text-light); margin-bottom: 2px;">FPS 轉數快電話 / ID</div>
                             <div style="font-size:14px; font-weight:bold; letter-spacing:0.5px;">${paymentInfo.fpsPhone}</div>
                         </div>
                         <button type="button" class="pay-copy-btn" onclick="copyPayText('${safeFps}', 'FPS 電話', this)">📋 一鍵複製</button>
@@ -2816,7 +2816,7 @@
                 html += `
                     <div class="pay-info-card">
                         <div>
-                            <div style="font-size:11px; color:var(--text-light);">AlipayHK 電話</div>
+                            <div style="font-size:11px; color:var(--text-light); margin-bottom: 2px;">AlipayHK 電話</div>
                             <div style="font-size:14px; font-weight:bold; letter-spacing:0.5px;">${paymentInfo.alipayPhone}</div>
                         </div>
                         <button type="button" class="pay-copy-btn" onclick="copyPayText('${safeAli}', 'AlipayHK 電話', this)">📋 一鍵複製</button>
