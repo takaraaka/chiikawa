@@ -3447,7 +3447,7 @@
             const cols = 4; // 4格一行，緊湊貼邊不留多餘空白
             const rows = Math.ceil(items.length / cols);
             const cardW = (W - pad * 2 - gap * (cols - 1)) / cols; // 169.5px
-            const cardH = 230; // 配合狀態下移 7px，保持底部 10px 邊距
+            const cardH = 239; // 配合商品名上邊距與分隔線，底部維持 10px 留白
 
             const headerH = 112;
             const summaryH = 64;
@@ -3511,15 +3511,15 @@
             ctx.font = 'bold 14.5px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
             ctx.fillText(`共 ${items.length} 件`, headerSideX + datePartW, 80);
 
-            // 右上角獨立團員膠囊標籤（對稱右邊距）
+            // 右上角獨立團員膠囊標籤（動態貼合文字闊度）
             const memberLabel = `👤 ${buyer}`;
             ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
-            const badgeW = Math.max(116, ctx.measureText(memberLabel).width + 26);
-            const badgeH = 34;
+            const badgeW = ctx.measureText(memberLabel).width + 28; // 左右各 14px 內距
+            const badgeH = 32;
             const badgeX = W - headerSideX - badgeW;
-            const badgeY = 38;
+            const badgeY = 39;
 
-            drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 17);
+            drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 16);
             ctx.fillStyle = '#fbebee';
             ctx.fill();
             ctx.strokeStyle = '#f5c6d4';
@@ -3528,7 +3528,7 @@
 
             ctx.fillStyle = '#d85c80';
             ctx.textAlign = 'center';
-            ctx.fillText(memberLabel, badgeX + badgeW / 2, badgeY + 22);
+            ctx.fillText(memberLabel, badgeX + badgeW / 2, badgeY + 21);
             ctx.textAlign = 'left';
 
             // 虛線分隔線
@@ -3563,20 +3563,28 @@
 
                 ctx.textAlign = 'center';
 
-                // (1) 商品名
+                // (1) 商品名（增加上方 margin）
                 const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
                 ctx.fillStyle = '#4a3e41';
-                ctx.font = 'bold 13.5px -apple-system, "PingFang HK", sans-serif';
-                let titleLine = wrapCanvasText(ctx, fullTitle, cardW - 12, 1)[0] || fullTitle;
+                ctx.font = 'bold 12.5px -apple-system, "PingFang HK", sans-serif';
+                let titleLine = wrapCanvasText(ctx, fullTitle, cardW - 14, 1)[0] || fullTitle;
                 if (titleLine.length < fullTitle.length) {
                     titleLine = titleLine.slice(0, -1) + '…';
                 }
-                ctx.fillText(titleLine, centerX, cy + 20);
+                ctx.fillText(titleLine, centerX, cy + 25);
+
+                // 商品名下方分隔線（與卡片外框同色 #f0e2e5、同粗幼 1.2px）
+                ctx.beginPath();
+                ctx.moveTo(cx, cy + 34);
+                ctx.lineTo(cx + cardW, cy + 34);
+                ctx.strokeStyle = '#f0e2e5';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
 
                 // (2) 商品圖
                 const imgBoxSize = 92;
                 const imgX = centerX - imgBoxSize / 2;
-                const imgY = cy + 28;
+                const imgY = cy + 41;
                 drawRoundedRect(ctx, imgX, imgY, imgBoxSize, imgBoxSize, 9);
                 ctx.fillStyle = '#faf6f7';
                 ctx.fill();
@@ -3597,25 +3605,25 @@
                     ctx.fillText('🛍️ 拼團商品', centerX, imgY + 50);
                 }
 
-                // (3) 貨物狀態（與商品圖拉開距離）
+                // (3) 貨物狀態
                 const statusText = item.status || '待發貨';
                 ctx.fillStyle = '#7a6a6d';
                 ctx.font = 'bold 11px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`📦 ${statusText}`, centerX, cy + 144);
+                ctx.fillText(`📦 ${statusText}`, centerX, cy + 153);
 
                 // (4) 總額（細字）
                 ctx.fillStyle = '#8c7e81';
                 ctx.font = '11px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`總額: $${total.toFixed(1)}`, centerX, cy + 162);
+                ctx.fillText(`總額: $${total.toFixed(1)}`, centerX, cy + 171);
 
                 // (5) 已付（細字）
-                ctx.fillText(`已付: $${paid.toFixed(1)}`, centerX, cy + 178);
+                ctx.fillText(`已付: $${paid.toFixed(1)}`, centerX, cy + 187);
 
                 // (6) 金額膠囊（無「應付」二字）
                 const pillW = cardW - 18;
                 const pillH = 32;
                 const pillX = cx + 9;
-                const pillY = cy + 188;
+                const pillY = cy + 197;
                 drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 8);
                 ctx.fillStyle = due > 0 ? '#fbebee' : '#eaf6ec';
                 ctx.fill();
