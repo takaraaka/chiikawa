@@ -1054,8 +1054,8 @@
     <div id="login-overlay" style="display: none;">
         <div class="login-box">
             <h2>🛍️米米拼團查詢&nbsp;</h2>
-            <p>請輸入<strong>你的ID</strong>查詢訂單進度；<br>團長請輸入管理密碼登入。</p>
-            <input type="text" id="login-code-input" class="login-input" placeholder="請輸入ID..." onkeydown="if(event.key==='Enter') handleLogin()">
+            <p>請輸入<strong>你的ID 或 電話號碼</strong>查詢訂單進度；<br>團長請輸入管理密碼登入。</p>
+            <input type="text" id="login-code-input" class="login-input" placeholder="請輸入ID 或 電話號碼..." onkeydown="if(event.key==='Enter') handleLogin()">
             <button type="button" class="login-btn" onclick="handleLogin()">進入系統 ✨</button>
         </div>
     </div>
@@ -1100,6 +1100,7 @@
                 <button class="settings-btn" id="tab-btn-title" onclick="switchSettingsSubPage('title')" style="background: var(--primary-light); color: var(--primary-color);">✍🏻 標題</button>
                 <button class="settings-btn" id="tab-btn-ip" onclick="switchSettingsSubPage('ip')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🎨 角色分類</button>
                 <button class="settings-btn" id="tab-btn-platform" onclick="switchSettingsSubPage('platform')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🛒 購買平台</button>
+                <button class="settings-btn" id="tab-btn-phone" onclick="switchSettingsSubPage('phone')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">📱 團員電話</button>
                 <button class="settings-btn" id="tab-btn-system" onclick="switchSettingsSubPage('system')" style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">🔗 分享連結</button>
             </div>
 
@@ -1147,6 +1148,17 @@
                     <input type="file" id="new-platform-file" accept="image/*" style="display:none;" onchange="handlePlatformIconUpload(event)">
                     <input type="hidden" id="new-platform-pic">
                     <button class="settings-btn" id="platform-submit-btn" onclick="addNewPlatform()">＋新增</button>
+                </div>
+            </div>
+
+            <div id="subpage-phone" class="settings-subpage" style="display: none;">
+                <div class="settings-section-title">📱 團員電話綁定（支援用電話號碼登入）</div>
+                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px;">綁定後，團員在登入畫面輸入電話號碼或 ID 均可進入，頁面仍顯示其團員 ID。</p>
+                <div class="settings-list" id="phone-manager-list"></div>
+                <div class="settings-add-form">
+                    <input type="text" id="phone-buyer-input" list="buyer-datalist" placeholder="選擇或輸入團員ID">
+                    <input type="tel" id="phone-number-input" placeholder="電話號碼 (如: 91234567)" style="flex: 1; padding: 4px 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 12px;">
+                    <button class="settings-btn" type="button" onclick="saveBuyerPhone()">💾 儲存</button>
                 </div>
             </div>
 
@@ -1372,6 +1384,7 @@
         let ipSettings = JSON.parse(localStorage.getItem('gb_IpSettings')) || defaultIpSettings;
         let platformSettings = JSON.parse(localStorage.getItem('gb_PlatformSettings')) || defaultPlatformSettings;
         let headerTitle = localStorage.getItem('gb_HeaderTitle') || "🛍️ 拼團管理系統";
+        let buyerPhones = JSON.parse(localStorage.getItem('gb_BuyerPhones')) || {};
         let currentSortMode = localStorage.getItem('gb_SortMode') || 'order_desc';
 
         let selectedFormIPs = [];
@@ -1455,7 +1468,7 @@
             }
 
             try {
-                const payload = { goodsList, ipSettings, platformSettings, headerTitle };
+                const payload = { goodsList, ipSettings, platformSettings, headerTitle, buyerPhones };
                 const { error } = await supabaseClient.from('user_data').upsert({
                     secret_key: CLOUD_DB_KEY,
                     data_json: payload,
@@ -1506,18 +1519,45 @@
             }
         }
 
-        function loginAsBuyer(buyerName, isAuto = false) {
-            const matched = goodsList.some(g => (g.buyer || '').trim().toLowerCase() === buyerName.toLowerCase());
-            if (!matched && !isAuto) {
-                alert(`未找到團員「${buyerName}」的記錄，\n請重新確認ID名稱！`);
-                return;
-            }
-            userRole = 'buyer';
-            loggedInBuyer = buyerName;
-            localStorage.setItem('gb_AuthCode', buyerName);
-            document.getElementById('login-overlay').style.display = 'none';
-            setupRoleUI();
-        }
+        function normalizePhone(str) {
+          return String(str || '').replace(/[\s\-()+]/g, '');
+      }
+
+      function loginAsBuyer(inputCode, isAuto = false) {
+          const raw = inputCode.trim();
+          const cleanInputPhone = normalizePhone(raw);
+
+          // 1. 先檢查係咪已綁定嘅電話號碼，係就轉返做對應嘅團員 ID
+          let resolvedBuyer = null;
+          if (cleanInputPhone !== '') {
+              for (const [bId, phone] of Object.entries(buyerPhones)) {
+                  if (phone && normalizePhone(phone) === cleanInputPhone) {
+                      resolvedBuyer = bId;
+                      break;
+                  }
+              }
+          }
+
+          // 2. 如果唔係電話號碼，就直接當作團員 ID 比對
+          if (!resolvedBuyer) {
+              resolvedBuyer = raw;
+          }
+
+          const matchedItem = goodsList.find(g => (g.buyer || '').trim().toLowerCase() === resolvedBuyer.toLowerCase());
+          if (!matchedItem && !isAuto) {
+              alert(`未找到「${raw}」的團員ID或電話記錄，\n請重新確認後再試！`);
+              return;
+          }
+
+          // 保留你原本設定嘅大小寫團員 ID 名稱
+          const canonicalBuyerName = matchedItem ? (matchedItem.buyer || '').trim() : resolvedBuyer;
+
+          userRole = 'buyer';
+          loggedInBuyer = canonicalBuyerName;
+          localStorage.setItem('gb_AuthCode', canonicalBuyerName);
+          document.getElementById('login-overlay').style.display = 'none';
+          setupRoleUI();
+      }
 
         function logoutUser() {
             localStorage.removeItem('gb_AuthCode');
@@ -1597,6 +1637,10 @@
                     if (fixedDupId) localStorage.setItem('gb_PlatformSettings', JSON.stringify(platformSettings));
                     
                     if (p.headerTitle) headerTitle = p.headerTitle;
+                    if (p.buyerPhones && typeof p.buyerPhones === 'object') {
+                        buyerPhones = p.buyerPhones;
+                        localStorage.setItem('gb_BuyerPhones', JSON.stringify(buyerPhones));
+                    }
 
                     localStorage.setItem('gb_Data', JSON.stringify(goodsList));
                 } else {
@@ -1610,7 +1654,7 @@
 
         async function pushToCloud() {
             if (isDownloading || userRole !== 'admin') return;
-            const payload = { goodsList, ipSettings, platformSettings, headerTitle };
+            const payload = { goodsList, ipSettings, platformSettings, headerTitle, buyerPhones };
             try {
                 await supabaseClient.from('user_data').upsert({
                     secret_key: CLOUD_DB_KEY,
@@ -2159,7 +2203,7 @@
         function switchSettingsSubPage(pageId) {
             document.querySelectorAll('.settings-subpage').forEach(el => el.style.display = 'none');
             document.getElementById('subpage-' + pageId).style.display = 'block';
-            ['title', 'ip', 'platform', 'system'].forEach(id => {
+            ['title', 'ip', 'platform', 'phone', 'system'].forEach(id => {
                 const btn = document.getElementById('tab-btn-' + id);
                 btn.style.background = id === pageId ? 'var(--primary-light)' : 'transparent';
                 btn.style.color = id === pageId ? 'var(--primary-color)' : 'var(--text-light)';
@@ -2244,6 +2288,67 @@
                         ${idx !== firstDefaultPlatIdx ? `<button class="action-btn delete" onclick="deletePlatformByIndex(${idx})">刪除</button>` : ''}
                     </div>
                 </div>`).join('');
+
+            renderPhoneManager();
+        }
+
+        function renderPhoneManager() {
+            const listEl = document.getElementById('phone-manager-list');
+            if (!listEl) return;
+            const entries = Object.entries(buyerPhones).filter(([_, phone]) => phone && phone.trim() !== '');
+            if (entries.length === 0) {
+                listEl.innerHTML = `<div style="font-size:11px; color:var(--text-light); padding:4px 0;">暫未綁定任何團員電話</div>`;
+                return;
+            }
+            listEl.innerHTML = entries.map(([bId, phone]) => `
+                <div class="settings-item">
+                    <span style="font-size:12px;"><strong>${bId}</strong> <span style="color:var(--text-light);">· 📱 ${phone}</span></span>
+                    <div>
+                        <button type="button" class="action-btn edit" onclick="startEditBuyerPhone('${bId.replace(/'/g, "\\'")}')">修改</button>
+                        <button type="button" class="action-btn delete" onclick="deleteBuyerPhone('${bId.replace(/'/g, "\\'")}')">刪除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function startEditBuyerPhone(bId) {
+            document.getElementById('phone-buyer-input').value = bId;
+            document.getElementById('phone-number-input').value = buyerPhones[bId] || '';
+            document.getElementById('phone-number-input').focus();
+        }
+
+        function saveBuyerPhone() {
+            const bIdInput = document.getElementById('phone-buyer-input').value.trim();
+            const phone = document.getElementById('phone-number-input').value.trim();
+            if (!bIdInput) return alert('請選擇或輸入團員ID！');
+            if (!phone) return alert('請輸入電話號碼！');
+
+            // 對齊現有訂單中嘅團員 ID 大小寫
+            const existing = goodsList.find(g => (g.buyer || '').trim().toLowerCase() === bIdInput.toLowerCase());
+            const targetId = existing ? (existing.buyer || '').trim() : bIdInput;
+
+            // 檢查電話號碼有冇重複綁定其他團員
+            const cleanNew = normalizePhone(phone);
+            for (const [otherId, otherPhone] of Object.entries(buyerPhones)) {
+                if (otherId !== targetId && normalizePhone(otherPhone) === cleanNew) {
+                    return alert(`電話號碼「${phone}」已綁定團員「${otherId}」，請先刪除或修改該記錄！`);
+                }
+            }
+
+            buyerPhones[targetId] = phone;
+            localStorage.setItem('gb_BuyerPhones', JSON.stringify(buyerPhones));
+            document.getElementById('phone-buyer-input').value = '';
+            document.getElementById('phone-number-input').value = '';
+            renderPhoneManager();
+            pushToCloud();
+        }
+
+        function deleteBuyerPhone(bId) {
+            if (!confirm(`確定刪除「${bId}」嘅電話綁定嗎？`)) return;
+            delete buyerPhones[bId];
+            localStorage.setItem('gb_BuyerPhones', JSON.stringify(buyerPhones));
+            renderPhoneManager();
+            pushToCloud();
         }
 
         function handleIpIconUpload(e) {
@@ -2383,7 +2488,7 @@
 
         // 備份與導入
         function exportData() {
-            const blob = new Blob([JSON.stringify({ goodsList, ipSettings, platformSettings, headerTitle }, null, 2)], { type: "application/json" });
+            const blob = new Blob([JSON.stringify({ goodsList, ipSettings, platformSettings, headerTitle, buyerPhones }, null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url; a.download = `groupbuy_backup_${new Date().toISOString().split('T')[0]}.json`;
@@ -2401,7 +2506,12 @@
                             goodsList = parsed.goodsList;
                             if (parsed.ipSettings) ipSettings = parsed.ipSettings;
                             if (parsed.platformSettings) platformSettings = parsed.platformSettings;
+                            if (parsed.buyerPhones) {
+                                buyerPhones = parsed.buyerPhones;
+                                localStorage.setItem('gb_BuyerPhones', JSON.stringify(buyerPhones));
+                            }
                             saveData();
+                            renderSettingsManager();
                             alert('✅ 拼團備份已成功導入並同步至雲端！');
                         }
                     } catch (err) { alert('導入失敗：' + err.message); }
