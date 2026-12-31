@@ -3154,16 +3154,16 @@
 
             const total = parseFloat(totalInput.value);
             const paid = parseFloat(paidInput.value) || 0;
+            const balVal = balInput.value.trim();
 
-            if (!isNaN(total) && total > 0 && (source === 'total' || source === 'paid')) {
-                const remain = Math.max(0, +(total - paid).toFixed(2));
-                balInput.value = remain > 0 ? remain : 0;
-                fullPaidChk.checked = (paid >= total);
-            } else if (source === 'balance') {
-                const bal = parseFloat(balInput.value) || 0;
-                const newTotal = +(paid + bal).toFixed(2);
-                totalInput.value = newTotal > 0 ? newTotal : '';
-                fullPaidChk.checked = (bal === 0 && newTotal > 0 && paid >= newTotal);
+            if (!isNaN(total) && total > 0) {
+                if (paid >= total) {
+                    fullPaidChk.checked = true;
+                } else if (balVal !== '' && parseFloat(balVal) === 0 && paid > 0) {
+                    fullPaidChk.checked = true;
+                } else {
+                    fullPaidChk.checked = false;
+                }
             }
         }
 
