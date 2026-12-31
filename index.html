@@ -1759,9 +1759,10 @@
                     const cnt = platCounts[pId];
                     const platSetting = platformSettings.find(p => p.id === pId);
                     const platName = (platSetting && platSetting.name) ? platSetting.name : pId;
+                    const fallbackIcon = (pId === '其他' || platName === '其他') ? '🧸' : platName.charAt(0);
                     const iconInner = (platSetting && platSetting.pic)
                         ? `<img src="${platSetting.pic}" style="width:100%;height:100%;object-fit:cover;display:block;">`
-                        : platName.charAt(0);
+                        : fallbackIcon;
                     platHTML += `
                         <button class="filter-btn ${currentPlatformFilter === pId ? 'active' : ''}" onclick="filterPlatform('${pId.replace(/'/g, "\\'")}')">
                             <div class="buyer-circle-wrapper">${iconInner}</div>
