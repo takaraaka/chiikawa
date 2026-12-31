@@ -3763,12 +3763,19 @@
                     ctx.fillText(`• AlipayHK：${paymentInfo.alipayPhone}`, pad + 18, textY);
                     textY += 28;
                 }
-                if (paymentInfo.paymeLink) {
-                    const maxLinkLen = (paymeQrImg || alipayQrImg) ? 22 : 40;
-                    const shortLink = paymentInfo.paymeLink.length > maxLinkLen
-                        ? paymentInfo.paymeLink.slice(0, maxLinkLen) + '...'
-                        : paymentInfo.paymeLink;
-                    ctx.fillText(`• PayMe：${shortLink}`, pad + 18, textY);
+                                if (paymentInfo.paymeLink) {
+                    const qrCount = (paymeQrImg ? 1 : 0) + (alipayQrImg ? 1 : 0);
+                    const rightOccupied = qrCount > 0 ? (16 + qrCount * 124 + (qrCount - 1) * 10 + 14) : 18;
+                    const maxTextW = W - pad * 2 - 18 - rightOccupied;
+
+                    let linkText = `• PayMe：${paymentInfo.paymeLink}`;
+                    if (ctx.measureText(linkText).width > maxTextW) {
+                        while (linkText.length > 12 && ctx.measureText(linkText + '...').width > maxTextW) {
+                            linkText = linkText.slice(0, -1);
+                        }
+                        linkText += '...';
+                    }
+                    ctx.fillText(linkText, pad + 18, textY);
                 }
 
                 const qrSize = 124;
