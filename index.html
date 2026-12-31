@@ -1398,7 +1398,7 @@
         </button>
         <button type="button" class="nav-bar-item" onclick="openMemberPayModal()">
             <span class="nav-bar-icon">💳</span>
-            <span class="nav-bar-label">團員收款</span>
+            <span class="nav-bar-label">團員/收款</span>
         </button>
         <button type="button" class="nav-bar-item center-add" onclick="openModal('add')">
             <span class="nav-bar-icon">
@@ -1411,7 +1411,7 @@
         </button>
         <button type="button" class="nav-bar-item" onclick="openCategoryMgrModal()">
             <span class="nav-bar-icon">🏷️</span>
-            <span class="nav-bar-label">分類設定</span>
+            <span class="nav-bar-label">分類/外觀</span>
         </button>
         <button type="button" class="nav-bar-item" onclick="openBackupSysModal()">
             <span class="nav-bar-icon">💾</span>
@@ -1603,13 +1603,13 @@
     <div class="modal" id="member-pay-modal" onclick="if(event.target===this) closeSubModal('member-pay-modal')">
         <div class="modal-content">
             <div class="modal-title">
-                <span>💳 團員與收款設定</span>
+                <span>💳 團員/收款設定</span>
                 <button type="button" class="close-modal" onclick="closeSubModal('member-pay-modal')">&times;</button>
             </div>
 
             <div class="modal-tabs-bar">
-                <button type="button" class="modal-tab-btn active" id="mp-tab-payinfo" onclick="switchMemberPayTab('payinfo')">💳 付款資料</button>
-                <button type="button" class="modal-tab-btn" id="mp-tab-phone" onclick="switchMemberPayTab('phone')">📱 團員電話綁定</button>
+                <button type="button" class="modal-tab-btn active" id="mp-tab-payinfo" onclick="switchMemberPayTab('payinfo')">💳 收款資料</button>
+                <button type="button" class="modal-tab-btn" id="mp-tab-phone" onclick="switchMemberPayTab('phone')">📱 電話綁定</button>
             </div>
 
             <!-- 子頁 1：付款資料 -->
@@ -1666,8 +1666,16 @@
                 <button type="button" class="submit-btn" style="padding:10px; font-size:13px;" onclick="savePaymentSettings()">💾 儲存收款方式並同步雲端</button>
             </div>
 
-            <!-- 子頁 2：團員電話綁定 -->
+            <!-- 子頁 2：團員電話綁定與統一改 ID -->
             <div id="mp-page-phone" style="display: none;">
+                <div class="settings-section-title">✏️ 統一修改團員 ID（同步更新所有現有訂單）</div>
+                <div class="settings-add-form" style="margin-bottom: 14px;">
+                    <input type="text" id="rename-old-buyer" list="buyer-datalist" placeholder="現有團員ID">
+                    <input type="text" id="rename-new-buyer" placeholder="新團員ID">
+                    <button class="settings-btn" type="button" onclick="renameMemberIdFromInput()">統一改名</button>
+                </div>
+
+                <div class="settings-section-title">📱 團員電話綁定</div>
                 <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px; line-height: 1.4;">綁定後，團員在登入畫面輸入電話號碼或 ID 均可進入，頁面仍顯示其團員 ID。</p>
                 <div class="settings-list" id="phone-manager-list"></div>
                 <div class="settings-add-form">
@@ -2893,15 +2901,93 @@
                 listEl.innerHTML = `<div style="font-size:11px; color:var(--text-light); padding:4px 0;">暫未綁定任何團員電話</div>`;
                 return;
             }
-            listEl.innerHTML = entries.map(([bId, phone]) => `
-                <div class="settings-item">
-                    <span style="font-size:12px;"><strong>${bId}</strong> <span style="color:var(--text-light);">· 📱 ${phone}</span></span>
-                    <div>
-                        <button type="button" class="action-btn edit" onclick="startEditBuyerPhone('${bId.replace(/'/g, "\\'")}')">修改</button>
-                        <button type="button" class="action-btn delete" onclick="deleteBuyerPhone('${bId.replace(/'/g, "\\'")}')">刪除</button>
+            listEl.innerHTML = entries.map(([bId, phone]) => {
+                const safeId = bId.replace(/'/g, "\\'");
+                return `
+                    <div class="settings-item">
+                        <span style="font-size:12px;"><strong>${bId}</strong> <span style="color:var(--text-light);">· 📱 ${phone}</span></span>
+                        <div>
+                            <button type="button" class="action-btn" style="color:#d85c80; font-weight:bold;" onclick="promptRenameMemberId('${safeId}')">改ID</button>
+                            <button type="button" class="action-btn edit" onclick="startEditBuyerPhone('${safeId}')">改電話</button>
+                            <button type="button" class="action-btn delete" onclick="deleteBuyerPhone('${safeId}')">刪除</button>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
+        }
+
+        function renameMemberIdFromInput() {
+            const oldInput = document.getElementById('rename-old-buyer').value.trim();
+            const newInput = document.getElementById('rename-new-buyer').value.trim();
+            if (!oldInput) return alert('請選擇或輸入要修改的現有團員 ID！');
+            if (!newInput) return alert('請輸入新的團員 ID！');
+
+            // 自動匹配大小寫一致的現有團員 ID
+            const matchedOrder = goodsList.find(g => (g.buyer || '').trim().toLowerCase() === oldInput.toLowerCase());
+            const matchedPhoneKey = Object.keys(buyerPhones).find(k => k.trim().toLowerCase() === oldInput.toLowerCase());
+            const canonicalOld = matchedOrder ? (matchedOrder.buyer || '').trim() : (matchedPhoneKey ? matchedPhoneKey.trim() : oldInput);
+
+            if (executeRenameMemberId(canonicalOld, newInput)) {
+                document.getElementById('rename-old-buyer').value = '';
+                document.getElementById('rename-new-buyer').value = '';
+            }
+        }
+
+        function promptRenameMemberId(oldId) {
+            const input = prompt(`請輸入「${oldId}」的新團員 ID：\n（所有現有訂單及綁定電話將會統一更新）`, oldId);
+            if (input === null) return;
+            executeRenameMemberId(oldId, input.trim());
+        }
+
+        function executeRenameMemberId(oldId, newId) {
+            if (!newId) {
+                alert('新團員 ID 不能為空！');
+                return false;
+            }
+            if (oldId === newId) return false;
+
+            const existsInOrders = goodsList.some(g => (g.buyer || '').trim() === oldId);
+            const existsInPhones = Object.prototype.hasOwnProperty.call(buyerPhones, oldId);
+            if (!existsInOrders && !existsInPhones) {
+                alert(`系統中找不到團員「${oldId}」的記錄，請檢查有否打錯字！`);
+                return false;
+            }
+
+            const targetExistsInOrders = goodsList.some(g => (g.buyer || '').trim() === newId);
+            const targetExistsInPhones = Object.prototype.hasOwnProperty.call(buyerPhones, newId);
+            if (targetExistsInOrders || targetExistsInPhones) {
+                const ok = confirm(`注意：「${newId}」已經存在於系統中！\n是否確定將「${oldId}」的所有訂單合併至「${newId}」？`);
+                if (!ok) return false;
+            }
+
+            // 1. 統一更新 goodsList 入面所有同 ID 訂單
+            let updatedCount = 0;
+            goodsList.forEach(item => {
+                if ((item.buyer || '').trim() === oldId) {
+                    item.buyer = newId;
+                    updatedCount++;
+                }
+            });
+
+            // 2. 轉移電話綁定
+            if (Object.prototype.hasOwnProperty.call(buyerPhones, oldId)) {
+                if (!buyerPhones[newId]) {
+                    buyerPhones[newId] = buyerPhones[oldId];
+                }
+                delete buyerPhones[oldId];
+                localStorage.setItem('gb_BuyerPhones', JSON.stringify(buyerPhones));
+            }
+
+            // 3. 如當前篩選緊舊 ID，同步切去新 ID
+            if (currentBuyerFilter === oldId) {
+                currentBuyerFilter = newId;
+            }
+
+            // 4. 儲存至本地及雲端，並刷新列表
+            saveData();
+            renderPhoneManager();
+            alert(`✅ 已成功將「${oldId}」統一更改為「${newId}」（共更新 ${updatedCount} 筆訂單）！`);
+            return true;
         }
 
         function startEditBuyerPhone(bId) {
@@ -3440,19 +3526,20 @@
             const paymeQrImg = includePayInfo ? await loadImgForCanvas(paymentInfo.paymeQr) : null;
             const alipayQrImg = includePayInfo ? await loadImgForCanvas(paymentInfo.alipayQr) : null;
 
-            const dpr = 2; // 2倍超清 Retina 畫質，解決文字與細圖模糊問題
-            const W = 750;
+            const dpr = 2; // 2倍超清 Retina 畫質
+            const W = 650; // 成張收款單縮窄，更精緻貼身
             const pad = 24;
             const gap = 8;
-            const cols = 4; // 4格一行，緊湊貼邊不留多餘空白
+            const cols = 4;
             const rows = Math.ceil(items.length / cols);
-            const cardW = (W - pad * 2 - gap * (cols - 1)) / cols; // 169.5px
-            const cardH = 239; // 配合商品名上邊距與分隔線，底部維持 10px 留白
+            const cardW = (W - pad * 2 - gap * (cols - 1)) / cols; // 144.5px
+            const cardH = 239;
 
             const headerH = 112;
             const summaryH = 64;
             const hasPayContent = includePayInfo && (paymentInfo.paymeLink || paymentInfo.fpsPhone || paymentInfo.alipayPhone || paymeQrImg || alipayQrImg);
-            const payBoxH = hasPayContent ? ((paymeQrImg || alipayQrImg) ? 236 : 138) : 0;
+            // 5. 收款方式與等比例 QR Code（適配 650px 窄版闊度）
+            const payBoxH = hasPayContent ? ((paymeQrImg || alipayQrImg) ? 214 : 138) : 0;
             const noteH = customNote ? 46 : 0;
             const bottomPad = 24;
             const H = headerH + (rows * cardH + Math.max(0, rows - 1) * gap) + 14 + summaryH + 12 + payBoxH + noteH + bottomPad;
@@ -3637,7 +3724,7 @@
 
             let curY = headerH + rows * cardH + Math.max(0, rows - 1) * gap + 14;
 
-            // 4. 單行總結欄
+            // 4. 單行總結欄（置中顯示「本次應付合共」）
             drawRoundedRect(ctx, pad, curY, W - pad * 2, summaryH, 14);
             ctx.fillStyle = '#fbebee';
             ctx.fill();
@@ -3647,7 +3734,9 @@
 
             ctx.fillStyle = '#d85c80';
             ctx.font = 'bold 21px -apple-system, "PingFang HK", sans-serif';
-            ctx.fillText(`💖 本次應付合共：HK$ ${sumDue.toFixed(1)}`, pad + 18, curY + 40);
+            ctx.textAlign = 'center';
+            ctx.fillText(`💖 本次應付合共：HK$ ${sumDue.toFixed(1)}`, W / 2, curY + 40);
+            ctx.textAlign = 'left';
             curY += summaryH + 12;
 
             // 5. 收款方式與等比例放大版 QR Code
@@ -3675,17 +3764,17 @@
                     textY += 28;
                 }
                 if (paymentInfo.paymeLink) {
-                    const maxLinkLen = (paymeQrImg || alipayQrImg) ? 28 : 44;
+                    const maxLinkLen = (paymeQrImg || alipayQrImg) ? 22 : 40;
                     const shortLink = paymentInfo.paymeLink.length > maxLinkLen
                         ? paymentInfo.paymeLink.slice(0, maxLinkLen) + '...'
                         : paymentInfo.paymeLink;
                     ctx.fillText(`• PayMe：${shortLink}`, pad + 18, textY);
                 }
 
-                const qrSize = 145;
-                const qrGap = 14;
+                const qrSize = 124;
+                const qrGap = 10;
                 const qrY = curY + 34;
-                let qrX = W - pad - 18 - qrSize;
+                let qrX = W - pad - 16 - qrSize;
 
                 ctx.textAlign = 'center';
                 if (alipayQrImg) {
