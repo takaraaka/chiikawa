@@ -3724,7 +3724,7 @@
 
             let curY = headerH + rows * cardH + Math.max(0, rows - 1) * gap + 14;
 
-            // 4. 單行總結欄（置中顯示「本次應付合共」）
+            // 4. 單行總結欄（置中顯示「本次付款合共」）
             drawRoundedRect(ctx, pad, curY, W - pad * 2, summaryH, 14);
             ctx.fillStyle = '#fbebee';
             ctx.fill();
@@ -3735,7 +3735,7 @@
             ctx.fillStyle = '#d85c80';
             ctx.font = 'bold 21px -apple-system, "PingFang HK", sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(`💖 本次應付合共：HK$ ${sumDue.toFixed(1)}`, W / 2, curY + 40);
+            ctx.fillText(`💖 本次付款合共：HKD$ ${sumDue.toFixed(1)}`, W / 2, curY + 40);
             ctx.textAlign = 'left';
             curY += summaryH + 12;
 
@@ -3837,7 +3837,7 @@
                 return `${i + 1}. ${title}｜總$${total.toFixed(1)} 已付$${paid.toFixed(1)} 應付$${due.toFixed(1)}`;
             });
 
-            let msg = `🎀 ${buyer} 拼團收款單：\n` + lines.join('\n') + `\n\n💖 本次應付合計：HK$${sumDue.toFixed(1)}`;
+            let msg = `🎀 ${buyer} 拼團收款單：\n` + lines.join('\n') + `\n\n💖 本次付款合計：HKD$${sumDue.toFixed(1)}`;
             if (paymentInfo.fpsPhone) msg += `\n• FPS：${paymentInfo.fpsPhone}`;
             if (paymentInfo.alipayPhone) msg += `\n• AlipayHK：${paymentInfo.alipayPhone}`;
             if (paymentInfo.paymeLink) msg += `\n• PayMe：${paymentInfo.paymeLink}`;
