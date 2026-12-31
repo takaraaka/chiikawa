@@ -1556,7 +1556,7 @@
     <div class="modal" id="batch-invoice-modal" onclick="if(event.target===this) closeSubModal('batch-invoice-modal')">
         <div class="modal-content">
             <div class="modal-title">
-                <span>🧾 批量出單（粉紅格仔收款單）</span>
+                <span>🧾 批量出單</span>
                 <button type="button" class="close-modal" onclick="closeSubModal('batch-invoice-modal')">&times;</button>
             </div>
 
@@ -1586,13 +1586,13 @@
                 <label for="inv-include-payinfo" style="margin-bottom:0; font-size:12px; cursor:pointer;">自動附上「付款資料」（PayMe / FPS / AlipayHK）</label>
             </div>
 
-            <button type="button" class="submit-btn" onclick="generatePinkGridInvoicePNG()">🎀 生成粉紅雙排格仔收款單 PNG</button>
+            <button type="button" class="submit-btn" onclick="generatePinkGridInvoicePNG()">💌 生成收款單 PNG</button>
 
             <div id="inv-preview-area" class="invoice-preview-box" style="display:none;">
                 <div style="font-size:11px; font-weight:bold; color:var(--primary-color); margin-bottom:8px;">✨ 長按圖片可直接儲存 / 傳送至 IG 或 WhatsApp</div>
                 <img id="inv-output-img" alt="粉紅格仔收款單預覽">
                 <div style="margin-top:10px; display:flex; gap:8px; justify-content:center;">
-                    <button type="button" class="settings-btn" onclick="downloadInvoicePNG()">⬇️ 下載 PNG 圖片</button>
+                    <button type="button" class="settings-btn" onclick="downloadInvoicePNG()">📥 下載 PNG 圖片</button>
                     <button type="button" class="pay-copy-btn" onclick="copyInvoiceTextSummary()">📋 複製文字明細</button>
                 </div>
             </div>
@@ -1683,7 +1683,7 @@
     <div class="modal" id="category-mgr-modal" onclick="if(event.target===this) closeSubModal('category-mgr-modal')">
         <div class="modal-content">
             <div class="modal-title">
-                <span>🏷️ 分類與店舖標題設定</span>
+                <span>🏷️ 分類/標題設定</span>
                 <button type="button" class="close-modal" onclick="closeSubModal('category-mgr-modal')">&times;</button>
             </div>
 
@@ -1747,7 +1747,7 @@
     <div class="modal" id="backup-sys-modal" onclick="if(event.target===this) closeSubModal('backup-sys-modal')">
         <div class="modal-content" style="max-width: 380px;">
             <div class="modal-title">
-                <span>💾 備份導入與資料維護</span>
+                <span>💾 備份導入/資料維護</span>
                 <button type="button" class="close-modal" onclick="closeSubModal('backup-sys-modal')">&times;</button>
             </div>
 
@@ -3447,7 +3447,7 @@
             const cols = 4; // 4格一行，緊湊貼邊不留多餘空白
             const rows = Math.ceil(items.length / cols);
             const cardW = (W - pad * 2 - gap * (cols - 1)) / cols; // 169.5px
-            const cardH = 242;
+            const cardH = 223; // 緊湊高度，膠囊底距離卡片底邊剛好留 10px 邊距
 
             const headerH = 112;
             const summaryH = 64;
@@ -3491,31 +3491,32 @@
             ctx.strokeStyle = '#f5c6d4';
             ctx.stroke();
 
-            // 2. 頂部標題（縮小字體）＋ 左下日期與件數 ＋ 右上團員小標籤
+            // 2. 頂部標題 ＋ 左下日期與件數 ＋ 右上團員小標籤（增加左右安全邊距）
+            const headerSideX = pad + 12;
             const cleanBrand = (headerTitle || '米米拼團').replace(/查詢/g, '').trim();
             ctx.fillStyle = '#d85c80';
             ctx.font = 'bold 21px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText(`${cleanBrand} 收款單`, pad + 4, 52);
+            ctx.fillText(`${cleanBrand}收款單`, headerSideX, 52);
 
             // 左側標題下方：出單日期 + 共 X 件
             const todayStr = new Date().toLocaleDateString('zh-HK');
             const datePart = `出單日期：${todayStr}   ｜   `;
             ctx.fillStyle = '#8c7e81';
             ctx.font = '13px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
-            ctx.fillText(datePart, pad + 4, 80);
+            ctx.fillText(datePart, headerSideX, 80);
 
             const datePartW = ctx.measureText(datePart).width;
             ctx.fillStyle = '#4a3e41';
             ctx.font = 'bold 14.5px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
-            ctx.fillText(`共 ${items.length} 件`, pad + 4 + datePartW, 80);
+            ctx.fillText(`共 ${items.length} 件`, headerSideX + datePartW, 80);
 
-            // 右上角獨立團員膠囊標籤
-            const memberLabel = `👤 團員：${buyer}`;
+            // 右上角獨立團員膠囊標籤（對稱右邊距）
+            const memberLabel = `👤 ${buyer}`;
             ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
             const badgeW = Math.max(116, ctx.measureText(memberLabel).width + 26);
             const badgeH = 34;
-            const badgeX = W - pad - 4 - badgeW;
+            const badgeX = W - headerSideX - badgeW;
             const badgeY = 38;
 
             drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 17);
