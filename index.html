@@ -1590,7 +1590,7 @@
 
             <div id="inv-preview-area" class="invoice-preview-box" style="display:none;">
                 <div style="font-size:11px; font-weight:bold; color:var(--primary-color); margin-bottom:8px;">✨ 長按圖片可直接儲存 / 傳送至 IG 或 WhatsApp</div>
-                <img id="inv-output-img" alt="粉紅格仔收款單預覽">
+                <img id="inv-output-img" alt="收款單預覽">
                 <div style="margin-top:10px; display:flex; gap:8px; justify-content:center;">
                     <button type="button" class="settings-btn" onclick="downloadInvoicePNG()">📥 下載 PNG 圖片</button>
                     <button type="button" class="pay-copy-btn" onclick="copyInvoiceTextSummary()">📋 複製文字明細</button>
@@ -3447,7 +3447,7 @@
             const cols = 4; // 4格一行，緊湊貼邊不留多餘空白
             const rows = Math.ceil(items.length / cols);
             const cardW = (W - pad * 2 - gap * (cols - 1)) / cols; // 169.5px
-            const cardH = 223; // 緊湊高度，膠囊底距離卡片底邊剛好留 10px 邊距
+            const cardH = 230; // 配合狀態下移 7px，保持底部 10px 邊距
 
             const headerH = 112;
             const summaryH = 64;
@@ -3501,7 +3501,7 @@
 
             // 左側標題下方：出單日期 + 共 X 件
             const todayStr = new Date().toLocaleDateString('zh-HK');
-            const datePart = `出單日期：${todayStr}   ｜   `;
+            const datePart = `日期：${todayStr} ｜ `;
             ctx.fillStyle = '#8c7e81';
             ctx.font = '13px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
             ctx.fillText(datePart, headerSideX, 80);
@@ -3566,7 +3566,7 @@
                 // (1) 商品名
                 const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
                 ctx.fillStyle = '#4a3e41';
-                ctx.font = 'bold 12.5px -apple-system, "PingFang HK", sans-serif';
+                ctx.font = 'bold 13.5px -apple-system, "PingFang HK", sans-serif';
                 let titleLine = wrapCanvasText(ctx, fullTitle, cardW - 12, 1)[0] || fullTitle;
                 if (titleLine.length < fullTitle.length) {
                     titleLine = titleLine.slice(0, -1) + '…';
@@ -3597,25 +3597,25 @@
                     ctx.fillText('🛍️ 拼團商品', centerX, imgY + 50);
                 }
 
-                // (3) 貨物狀態
+                // (3) 貨物狀態（與商品圖拉開距離）
                 const statusText = item.status || '待發貨';
                 ctx.fillStyle = '#7a6a6d';
                 ctx.font = 'bold 11px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`📦 ${statusText}`, centerX, cy + 137);
+                ctx.fillText(`📦 ${statusText}`, centerX, cy + 144);
 
                 // (4) 總額（細字）
                 ctx.fillStyle = '#8c7e81';
                 ctx.font = '11px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`總額: $${total.toFixed(1)}`, centerX, cy + 155);
+                ctx.fillText(`總額: $${total.toFixed(1)}`, centerX, cy + 162);
 
                 // (5) 已付（細字）
-                ctx.fillText(`已付: $${paid.toFixed(1)}`, centerX, cy + 171);
+                ctx.fillText(`已付: $${paid.toFixed(1)}`, centerX, cy + 178);
 
                 // (6) 金額膠囊（無「應付」二字）
                 const pillW = cardW - 18;
                 const pillH = 32;
                 const pillX = cx + 9;
-                const pillY = cy + 181;
+                const pillY = cy + 188;
                 drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 8);
                 ctx.fillStyle = due > 0 ? '#fbebee' : '#eaf6ec';
                 ctx.fill();
