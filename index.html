@@ -36,7 +36,8 @@
         }
 
         html, body {
-            background-color: var(--bg-color);
+            background-color: var(--primary-color);
+            overscroll-behavior-y: none;
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
@@ -60,13 +61,15 @@
         header {
             background-color: var(--primary-color);
             color: white;
-            padding: 12px 16px;
+            padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
             text-align: center;
             font-size: 15px;
             font-weight: bold;
-            position: sticky;
+            position: fixed;
             top: 0;
-            z-index: 100;
+            left: 0;
+            right: 0;
+            z-index: 1000;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             display: flex;
             justify-content: center;
@@ -141,7 +144,7 @@
         }
 
         .container {
-            padding: 12px;
+            padding: calc(56px + env(safe-area-inset-top)) 12px 12px;
             max-width: 600px;
             margin: 0 auto;
         }
