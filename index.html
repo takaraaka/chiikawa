@@ -3012,9 +3012,9 @@
                 fullPaidChk.checked = (paid >= total);
             } else if (source === 'balance') {
                 const bal = parseFloat(balInput.value) || 0;
-                if (!isNaN(total) && total > 0) {
-                    fullPaidChk.checked = (bal === 0 && paid >= total);
-                }
+                const newTotal = +(paid + bal).toFixed(2);
+                totalInput.value = newTotal > 0 ? newTotal : '';
+                fullPaidChk.checked = (bal === 0 && newTotal > 0 && paid >= newTotal);
             }
         }
 
