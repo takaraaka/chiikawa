@@ -2429,17 +2429,17 @@
 
             let detailLineText = '';
             if (item.fullpaid) {
-                detailLineText = `已付 $${totalCostHKD.toFixed(1)}`;
+                detailLineText = `已付 $${formatPrice(totalCostHKD)}`;
             } else if (balVal > 0) {
-                detailLineText = `已付 $${paidVal.toFixed(1)} · 尾款 $${balVal}`;
+                detailLineText = `已付 $${formatPrice(paidVal)} · 尾款 $${formatPrice(balVal)}`;
             } else {
-                detailLineText = `待付 $${totalCostHKD.toFixed(1)}`;
+                detailLineText = `待付 $${formatPrice(totalCostHKD)}`;
             }
 
             const paymentSectionHTML = `
                 <div style="background: #f9f6f7; border: 1px solid #f0e6e8; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 11px; line-height: 1.5;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="color: var(--text-color); font-weight: bold;">總額 $${totalCostHKD.toFixed(1)}</span>
+                        <span style="color: var(--text-color); font-weight: bold;">總額 $${formatPrice(totalCostHKD)}</span>
                         ${payBadge}
                     </div>
                     <div style="color: var(--text-light); font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
@@ -2553,7 +2553,7 @@
                     const price = o.total !== undefined ? Number(o.total) : (Number(o.paid || 0) + Number(o.balance || 0));
                     return `<div class="new-item-row">
                         <span>• ${title}</span>
-                        <span class="new-item-price">$${price.toFixed(1)}</span>
+                        <span class="new-item-price">$${formatPrice(price)}</span>
                     </div>`;
                 }).join('');
 
@@ -3412,6 +3412,10 @@
             renderInvoiceOrderChecklist();
         }
 
+        function formatPrice(val) {
+            return Number(val || 0).toFixed(1).replace(/\.0$/, '');
+        }
+
         function getInvoiceItemNumbers(item) {
             const paid = Number(item.paid || 0);
             const bal = Number(item.balance || 0);
@@ -3457,7 +3461,7 @@
                         <div style="flex:1; min-width:0;">
                             <div style="font-weight:bold; color:var(--text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
                             <div style="font-size:10.5px; color:var(--text-light);">
-                                總額 $${total.toFixed(1)} · 已付 $${paid.toFixed(1)} · <span style="color:var(--primary-color); font-weight:bold;">應付 $${due.toFixed(1)}</span>
+                                總額 $${formatPrice(total)} · 已付 $${formatPrice(paid)} · <span style="color:var(--primary-color); font-weight:bold;">應付 $${formatPrice(due)}</span>
                             </div>
                         </div>
                     </label>
@@ -3712,10 +3716,10 @@
                 // (4) 總額（細字）
                 ctx.fillStyle = '#8c7e81';
                 ctx.font = '11px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`總額: $${total.toFixed(1)}`, centerX, cy + 171);
+                ctx.fillText(`總額: $${formatPrice(total)}`, centerX, cy + 171);
 
                 // (5) 已付（細字）
-                ctx.fillText(`已付: $${paid.toFixed(1)}`, centerX, cy + 187);
+                ctx.fillText(`已付: $${formatPrice(paid)}`, centerX, cy + 187);
 
                 // (6) 金額膠囊（無「應付」二字）
                 const pillW = cardW - 18;
@@ -3728,7 +3732,7 @@
 
                 ctx.fillStyle = due > 0 ? '#d85c80' : '#3d8b40';
                 ctx.font = 'bold 14.5px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(due > 0 ? `$${due.toFixed(1)}` : '✅ 已付清', centerX, pillY + 21);
+                ctx.fillText(due > 0 ? `$${formatPrice(due)}` : '✅ 已付清', centerX, pillY + 21);
 
                 ctx.textAlign = 'left';
             });
@@ -3746,7 +3750,7 @@
             ctx.fillStyle = '#d85c80';
             ctx.font = 'bold 21px -apple-system, "PingFang HK", sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(`💖 本次付款合共：HKD$ ${sumDue.toFixed(1)}`, W / 2, curY + 40);
+            ctx.fillText(`💖 本次付款合共：HKD$ ${formatPrice(sumDue)}`, W / 2, curY + 40);
             ctx.textAlign = 'left';
             curY += summaryH + 12;
 
@@ -3861,10 +3865,10 @@
                 const { total, paid, due } = getInvoiceItemNumbers(it);
                 sumDue += due;
                 const title = (it.series && it.series.trim() !== '') ? `[${it.series.trim()}] ${it.item}` : it.item;
-                return `${i + 1}. ${title}｜總$${total.toFixed(1)} 已付$${paid.toFixed(1)} 應付$${due.toFixed(1)}`;
+                return `${i + 1}. ${title}｜總$${formatPrice(total)} 已付$${formatPrice(paid)} 應付$${formatPrice(due)}`;
             });
 
-            let msg = `🎀 ${buyer} 拼團收款單：\n` + lines.join('\n') + `\n\n💖 本次付款合計：HKD$${sumDue.toFixed(1)}`;
+            let msg = `🎀 ${buyer} 拼團收款單：\n` + lines.join('\n') + `\n\n💖 本次付款合計：HKD$${formatPrice(sumDue)}`;
             if (paymentInfo.fpsPhone) msg += `\n• FPS：${paymentInfo.fpsPhone}`;
             if (paymentInfo.alipayPhone) msg += `\n• AlipayHK：${paymentInfo.alipayPhone}`;
             if (paymentInfo.paymeLink) msg += `\n• PayMe：${paymentInfo.paymeLink}`;
