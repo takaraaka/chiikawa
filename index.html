@@ -285,7 +285,7 @@
             border: 1px solid var(--border-color);
         }
 
-        /* 訂單搜尋欄（膠囊圓角樣式） */
+        /* 訂單搜尋欄（跟隨儀表板圓角與邊框樣式） */
         .search-bar-wrapper {
             margin-bottom: 12px;
         }
@@ -293,21 +293,26 @@
             display: flex;
             align-items: center;
             background: #ffffff;
-            border: 1.5px solid var(--primary-color);
-            border-radius: 999px;
-            padding: 7px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 12px;
             gap: 8px;
-            box-shadow: 0 2px 6px rgba(216, 92, 128, 0.06);
-            transition: box-shadow 0.2s ease, background-color 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .search-input-box:focus-within {
-            box-shadow: 0 3px 10px rgba(216, 92, 128, 0.16);
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(216, 92, 128, 0.12);
         }
         .search-icon {
-            width: 16px;
-            height: 16px;
-            color: var(--primary-color);
+            width: 15px;
+            height: 15px;
+            color: var(--text-light);
             flex-shrink: 0;
+            transition: color 0.2s ease;
+        }
+        .search-input-box:focus-within .search-icon {
+            color: var(--primary-color);
         }
         .search-input {
             flex: 1;
@@ -1319,18 +1324,6 @@
             </div>
         </div>
 
-        <!-- 訂單搜尋欄 -->
-        <div class="search-bar-wrapper">
-            <div class="search-input-box">
-                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="7.5"></circle>
-                    <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
-                </svg>
-                <input type="text" id="order-search-input" class="search-input" placeholder="搜尋訂單 / 產品名稱..." oninput="handleOrderSearch(this.value)">
-                <button type="button" id="order-search-clear" class="search-clear-btn" onclick="clearOrderSearch()" title="清除搜尋">✕</button>
-            </div>
-        </div>
-
         <!-- 系統設定列（僅管理員可見） -->
         <div class="rate-setting admin-only admin-only-hidden" id="rate-setting-wrapper">
             <span class="system-settings-toggle" onclick="toggleSystemSettings()">⚙️ 系統設定</span>
@@ -1471,6 +1464,18 @@
                     <button class="settings-btn" type="button" onclick="manualCloudSync()">☁️ 同步雲端數據</button>
                     <button class="action-btn delete" type="button" onclick="forceClearLocalStorage()" style="font-size: 11px; font-weight: bold;">🧹 清理本地快取</button>
                 </div>
+            </div>
+        </div>
+
+         <!-- 訂單搜尋欄 -->
+        <div class="search-bar-wrapper">
+            <div class="search-input-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7.5"></circle>
+                    <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+                </svg>
+                <input type="text" id="order-search-input" class="search-input" placeholder="搜尋訂單 / 產品名稱..." oninput="handleOrderSearch(this.value)">
+                <button type="button" id="order-search-clear" class="search-clear-btn" onclick="clearOrderSearch()" title="清除搜尋">✕</button>
             </div>
         </div>
 
