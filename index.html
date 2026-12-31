@@ -1549,6 +1549,18 @@
                 loader.style.opacity = '0';
                 setTimeout(() => { loader.style.display = 'none'; }, 300);
             }
+            
+        });
+
+        // 當團員從背景切返入主畫面 App 或重新整理分頁時，自動靜默更新最新訂單
+        document.addEventListener("visibilitychange", async function() {
+            if (document.visibilityState === "visible" && userRole && !isDownloading) {
+                isDownloading = true;
+                await loadCloudData();
+                isDownloading = false;
+                renderHeaderTitle();
+                render();
+            }
         });
 
         // 🔄 頂部即時雲端強制刷新
