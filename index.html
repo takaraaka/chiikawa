@@ -3563,7 +3563,7 @@
 
                 ctx.textAlign = 'center';
 
-                // (1) 商品名（增加上方 margin）
+                // (1) 商品名（向上微調 3px，減少頂部多餘空白）
                 const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
                 ctx.fillStyle = '#4a3e41';
                 ctx.font = 'bold 12.5px -apple-system, "PingFang HK", sans-serif';
@@ -3571,12 +3571,12 @@
                 if (titleLine.length < fullTitle.length) {
                     titleLine = titleLine.slice(0, -1) + '…';
                 }
-                ctx.fillText(titleLine, centerX, cy + 25);
+                ctx.fillText(titleLine, centerX, cy + 22);
 
-                // 商品名下方分隔線（與卡片外框同色 #f0e2e5、同粗幼 1.2px）
+                // 商品名下方分隔線（向下微調 2px，拉開字底與線之間的距離）
                 ctx.beginPath();
-                ctx.moveTo(cx, cy + 34);
-                ctx.lineTo(cx + cardW, cy + 34);
+                ctx.moveTo(cx, cy + 36);
+                ctx.lineTo(cx + cardW, cy + 36);
                 ctx.strokeStyle = '#f0e2e5';
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
