@@ -2165,7 +2165,7 @@
                 return;
             }
 
-            // 載入首 6 張
+            // 載入首 4 張
             appendNextBatch();
             updateFilterMask();
         }
@@ -2181,8 +2181,11 @@
             }
 
             const fragment = document.createDocumentFragment();
-            nextSlice.forEach(item => {
-                fragment.appendChild(createGoodsCardElement(item));
+            nextSlice.forEach((item, idx) => {
+                const cardEl = createGoodsCardElement(item);
+                cardEl.classList.add('card-enter');
+                cardEl.style.animationDelay = `${idx * 0.06}s`; // 4張依次錯開 60ms 順滑彈出
+                fragment.appendChild(cardEl);
             });
             container.appendChild(fragment);
 
