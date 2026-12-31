@@ -1095,6 +1095,81 @@
             gap: 4px;
             line-height: 1;
         }
+
+        /* 新增貨物提示彈窗 */
+        #new-items-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(3px);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .new-items-box {
+            background: #fff;
+            width: 100%;
+            max-width: 340px;
+            border-radius: 20px;
+            padding: 22px 20px 18px;
+            box-shadow: 0 12px 32px rgba(216, 92, 128, 0.25);
+            text-align: center;
+            animation: popIn 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+        @keyframes popIn {
+            from { transform: scale(0.88); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .new-items-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+        }
+        .new-items-subtitle {
+            font-size: 12.5px;
+            color: #777;
+            margin-bottom: 14px;
+        }
+        .new-items-list {
+            background: #fdf6f8;
+            border: 1px solid #f7dce4;
+            border-radius: 12px;
+            padding: 10px 12px;
+            max-height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            margin-bottom: 16px;
+        }
+        .new-item-row {
+            font-size: 13px;
+            color: #333;
+            padding: 5px 0;
+            border-bottom: 1px dashed #eed5dd;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .new-item-row:last-child { border-bottom: none; }
+        .new-item-price {
+            color: var(--primary-color);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .new-items-btn {
+            width: 100%;
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 24px;
+            padding: 11px 0;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
     </style>
 </head>
 <body>
@@ -1562,6 +1637,7 @@
                 isDownloading = false;
                 renderHeaderTitle();
                 render();
+                checkBuyerNewItems();
             }
         });
 
@@ -1758,6 +1834,7 @@
             currentPlatformFilter = 'all';
             isBalanceFilterActive = false;
             render();
+            checkBuyerNewItems();
         }
 
         // 雲端資料讀取
@@ -2162,6 +2239,73 @@
             });
             updateFilterMask();
         }
+        function getOrderFingerprint(o) {
+            // 因為訂單物件無固定 id，用「買家+日期+系列+產品+總額」產生唯一識別指紋
+            return [
+                (o.buyer || '').trim().toLowerCase(),
+                (o.date || '').trim(),
+                (o.series || '').trim(),
+                (o.item || '').trim(),
+                Number(o.total !== undefined ? o.total : (Number(o.paid || 0) + Number(o.balance || 0)))
+            ].join('|');
+        }
+
+        function checkBuyerNewItems() {
+            if (userRole !== 'buyer' || !loggedInBuyer) return;
+
+            const buyerOrders = getVisibleGoodsBase();
+            if (buyerOrders.length === 0) return;
+
+            const storageKey = 'gb_seen_fps_' + loggedInBuyer.trim().toLowerCase();
+            const currentFps = buyerOrders.map(getOrderFingerprint);
+            const rawSaved = localStorage.getItem(storageKey);
+
+            // 第一次使用此裝置登入：先靜默記低現有訂單指紋，避免一次過彈出舊貨
+            if (!rawSaved) {
+                localStorage.setItem(storageKey, JSON.stringify(currentFps));
+                return;
+            }
+
+            // 用計數 Map 比對，就算團員買咗 2 件完全一樣嘅貨都準確偵測到新增第 2 件
+            const seenCounts = {};
+            JSON.parse(rawSaved).forEach(fp => {
+                seenCounts[fp] = (seenCounts[fp] || 0) + 1;
+            });
+
+            const newOrders = [];
+            buyerOrders.forEach(o => {
+                const fp = getOrderFingerprint(o);
+                if (seenCounts[fp] && seenCounts[fp] > 0) {
+                    seenCounts[fp]--;
+                } else {
+                    newOrders.push(o);
+                }
+            });
+
+            if (newOrders.length > 0) {
+                localStorage.setItem(storageKey, JSON.stringify(currentFps));
+
+                document.getElementById('new-items-title').textContent = `🎉 新增咗 ${newOrders.length} 件貨物！`;
+                const listEl = document.getElementById('new-items-list');
+                listEl.innerHTML = newOrders.map(o => {
+                    const title = (o.series && o.series.trim() !== '')
+                        ? `[${o.series.trim()}] ${o.item}`
+                        : (o.item || '未命名商品');
+                    const price = o.total !== undefined ? Number(o.total) : (Number(o.paid || 0) + Number(o.balance || 0));
+                    return `<div class="new-item-row">
+                        <span>• ${title}</span>
+                        <span class="new-item-price">$${price.toFixed(1)}</span>
+                    </div>`;
+                }).join('');
+
+                document.getElementById('new-items-modal').style.display = 'flex';
+            }
+        }
+
+        function closeNewItemsModal() {
+            document.getElementById('new-items-modal').style.display = 'none';
+        }
+        
 
         function filterStatus(status) { currentStatusFilter = status; render(); }
         function filterBuyer(buyer) { currentBuyerFilter = buyer; render(); }
@@ -2883,5 +3027,15 @@
         }
         
     </script>
+    
+    <!-- 團員新增貨物提示視窗 -->
+    <div id="new-items-modal" onclick="if(event.target===this) closeNewItemsModal()">
+        <div class="new-items-box">
+            <div class="new-items-title" id="new-items-title">🎉 有新貨物更新！</div>
+            <div class="new-items-subtitle" id="new-items-subtitle">團長幫你新增咗以下訂單記錄：</div>
+            <div class="new-items-list" id="new-items-list"></div>
+            <button class="new-items-btn" onclick="closeNewItemsModal()">知道啦 ✨</button>
+        </div>
+    </div>
 </body>
 </html>
