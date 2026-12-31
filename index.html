@@ -171,11 +171,11 @@
             inset: 0;
             background: rgba(250, 246, 247, 0.96);
             backdrop-filter: blur(8px);
-            z-index: 95000;
+            z-index: 95;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: calc(56px + env(safe-area-inset-top)) 20px 20px;
         }
 
         .login-box {
@@ -1719,6 +1719,7 @@
         }
 
         function showLoginScreen() {
+            window.scrollTo(0, 0);
             document.getElementById('login-overlay').style.display = 'flex';
         }
 
@@ -2412,9 +2413,11 @@
 
             document.body.classList.add('modal-open');
             modal.classList.add('active');
+            setSafariThemeColor('#82374d');
         }
 
         function closeModal() {
+            setSafariThemeColor('#d85c80');
             document.getElementById('goods-modal').classList.remove('active');
             document.body.classList.remove('modal-open');
         }
@@ -2926,6 +2929,12 @@
             alert('✅ 收款方式已更新並同步至雲端！');
         }
 
+        function setSafariThemeColor(hex) {
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', hex);
+            document.documentElement.style.backgroundColor = hex;
+        }
+
         function openPaymentModal() {
             const body = document.getElementById('payment-modal-body');
             let html = '';
@@ -3005,9 +3014,11 @@
             }
 
             body.innerHTML = html;
+            setSafariThemeColor('#82374d'); // 同步壓暗 Safari 頂部網址列顏色
             document.body.classList.add('modal-open');
             document.getElementById('payment-modal').classList.add('active');
         }
+        
         function copyPayText(text, label, btnEl) {
             if (!text) return;
             navigator.clipboard.writeText(text).then(() => {
@@ -3022,6 +3033,7 @@
         }
 
         function closePaymentModal() {
+            setSafariThemeColor('#d85c80'); // 恢復原本主題粉紅色
             document.getElementById('payment-modal').classList.remove('active');
             document.body.classList.remove('modal-open');
         }
