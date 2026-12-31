@@ -285,6 +285,62 @@
             border: 1px solid var(--border-color);
         }
 
+        /* 訂單搜尋欄（膠囊圓角樣式） */
+        .search-bar-wrapper {
+            margin-bottom: 12px;
+        }
+        .search-input-box {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1.5px solid var(--primary-color);
+            border-radius: 999px;
+            padding: 7px 14px;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(216, 92, 128, 0.06);
+            transition: box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .search-input-box:focus-within {
+            box-shadow: 0 3px 10px rgba(216, 92, 128, 0.16);
+        }
+        .search-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+        .search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 13px;
+            color: var(--text-color);
+            min-width: 0;
+        }
+        .search-input::placeholder {
+            color: #9b8e91;
+        }
+        .search-clear-btn {
+            display: none;
+            background: var(--primary-light);
+            color: var(--primary-color);
+            border: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+        .search-clear-btn.visible {
+            display: inline-flex;
+        }
+
         .stat-item {
             background: #fafafa;
             padding: 8px 4px;
@@ -1263,6 +1319,18 @@
             </div>
         </div>
 
+        <!-- 訂單搜尋欄 -->
+        <div class="search-bar-wrapper">
+            <div class="search-input-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7.5"></circle>
+                    <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+                </svg>
+                <input type="text" id="order-search-input" class="search-input" placeholder="搜尋訂單 / 產品名稱..." oninput="handleOrderSearch(this.value)">
+                <button type="button" id="order-search-clear" class="search-clear-btn" onclick="clearOrderSearch()" title="清除搜尋">✕</button>
+            </div>
+        </div>
+
         <!-- 系統設定列（僅管理員可見） -->
         <div class="rate-setting admin-only admin-only-hidden" id="rate-setting-wrapper">
             <span class="system-settings-toggle" onclick="toggleSystemSettings()">⚙️ 系統設定</span>
@@ -1649,6 +1717,7 @@
         let currentBuyerFilter = 'all';
         let currentPlatformFilter = 'all';
         let isBalanceFilterActive = false;
+        let currentSearchKeyword = '';
 
         document.addEventListener("DOMContentLoaded", async function() {
             const loader = document.getElementById('loading-overlay');
@@ -1887,6 +1956,13 @@
             currentBuyerFilter = 'all';
             currentPlatformFilter = 'all';
             isBalanceFilterActive = false;
+
+            currentSearchKeyword = '';
+            const searchInputEl = document.getElementById('order-search-input');
+            const searchClearEl = document.getElementById('order-search-clear');
+            if (searchInputEl) searchInputEl.value = '';
+            if (searchClearEl) searchClearEl.classList.remove('visible');
+            
             render();
 
             // 收起 iOS 鍵盤並確保畫面捲動回最頂部
@@ -2135,7 +2211,13 @@
                 const balanceMatch = isBalanceFilterActive
                     ? (!item.fullpaid && ((item.total !== undefined ? Number(item.total) : (Number(item.paid || 0) + Number(item.balance || 0))) > 0) && item.status !== '完成')
                     : true;
-                return statusMatch && buyerMatch && platformMatch && balanceMatch;
+
+                const kw = currentSearchKeyword.trim().toLowerCase();
+                const fullName = `${item.series || ''} ${item.item || ''}`.toLowerCase();
+                const searchMatch = !kw || fullName.includes(kw);
+
+                return statusMatch && buyerMatch && platformMatch && balanceMatch && searchMatch;
+            });urn statusMatch && buyerMatch && platformMatch && balanceMatch;
             });
 
             filteredList.sort((a, b) => {
@@ -2429,6 +2511,27 @@
         function filterPlatform(plat) { currentPlatformFilter = plat; render(); }
         function toggleBalanceFilter() { isBalanceFilterActive = !isBalanceFilterActive; render(); }
         function changeSortMode(val) { currentSortMode = val; localStorage.setItem('gb_SortMode', val); render(); }
+
+        function handleOrderSearch(val) {
+            currentSearchKeyword = val;
+            const clearBtn = document.getElementById('order-search-clear');
+            if (clearBtn) {
+                clearBtn.classList.toggle('visible', val.trim().length > 0);
+            }
+            render();
+        }
+
+        function clearOrderSearch() {
+            currentSearchKeyword = '';
+            const inputEl = document.getElementById('order-search-input');
+            const clearBtn = document.getElementById('order-search-clear');
+            if (inputEl) {
+                inputEl.value = '';
+                inputEl.focus();
+            }
+            if (clearBtn) clearBtn.classList.remove('visible');
+            render();
+        }
 
         function toggleStatus(index, event) {
             if (userRole !== 'admin') return;
