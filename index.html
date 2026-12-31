@@ -3715,7 +3715,7 @@
                 return `${i + 1}. ${title}｜總$${total.toFixed(1)} 已付$${paid.toFixed(1)} 應付$${due.toFixed(1)}`;
             });
 
-            let msg = `🎀 ${buyer} 拼團結算明細：\n` + lines.join('\n') + `\n\n💖 本次應付合計：HK$${sumDue.toFixed(1)}`;
+            let msg = `🎀 ${buyer} 拼團收款單：\n` + lines.join('\n') + `\n\n💖 本次應付合計：HK$${sumDue.toFixed(1)}`;
             if (paymentInfo.fpsPhone) msg += `\n• FPS：${paymentInfo.fpsPhone}`;
             if (paymentInfo.alipayPhone) msg += `\n• AlipayHK：${paymentInfo.alipayPhone}`;
             if (paymentInfo.paymeLink) msg += `\n• PayMe：${paymentInfo.paymeLink}`;
