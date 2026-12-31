@@ -2085,7 +2085,7 @@
             balanceEl.classList.toggle('zero-val', balRounded === 0);
         }
 
-        const PAGE_SIZE = 4;
+        const PAGE_SIZE = window.innerWidth >= 820 ? 8 : 4;
         let visibleCount = 0;
         let currentFilteredList = [];
         let isLoadingMore = false;
@@ -2260,25 +2260,36 @@
             const container = document.getElementById('goods-container');
             const sentinel = document.getElementById('scroll-sentinel');
             const nextSlice = currentFilteredList.slice(visibleCount, visibleCount + PAGE_SIZE);
-
+        
             if (nextSlice.length === 0) {
                 if (sentinel) sentinel.style.display = 'none';
                 return;
             }
-
+        
             const fragment = document.createDocumentFragment();
             nextSlice.forEach((item, idx) => {
                 const cardEl = createGoodsCardElement(item);
                 cardEl.classList.add('card-enter');
-                cardEl.style.animationDelay = `${idx * 0.06}s`; // 4張依次錯開 60ms 順滑彈出
+                cardEl.style.animationDelay = `${idx * 0.06}s`;
                 fragment.appendChild(cardEl);
             });
             container.appendChild(fragment);
-
+        
             visibleCount += nextSlice.length;
-
+        
             if (sentinel) {
-                sentinel.style.display = (visibleCount < currentFilteredList.length) ? 'block' : 'none';
+                const hasMore = visibleCount < currentFilteredList.length;
+                sentinel.style.display = hasMore ? 'block' : 'none';
+        
+                // 如果載入後 sentinel 依然留喺可視畫面內（畫面未填滿），自動繼續補下一批
+                if (hasMore) {
+                    requestAnimationFrame(() => {
+                        const rect = sentinel.getBoundingClientRect();
+                        if (rect.top <= window.innerHeight + 120) {
+                            appendNextBatch();
+                        }
+                    });
+                }
             }
         }
 
