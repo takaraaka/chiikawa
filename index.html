@@ -2271,14 +2271,20 @@
             const editId = document.getElementById('edit-platform-id').value;
             const name = document.getElementById('new-platform-name').value.trim();
             const pic = document.getElementById('new-platform-pic').value;
-            if (!name && !pic) return;
+            if (!name && !pic) return alert('請輸入名稱或上傳圖片！');
+
+            const isDuplicate = platformSettings.some(
+                p => p.name.toLowerCase() === name.toLowerCase() && p.id !== editId
+            );
+            if (isDuplicate) return alert(`購買平台「${name}」已經存在，請直接按「修改」編輯！`);
+
             if (editId) {
                 const p = platformSettings.find(x => x.id === editId);
                 if (p) { p.name = name; if (pic) p.pic = pic; }
                 document.getElementById('edit-platform-id').value = '';
                 document.getElementById('platform-submit-btn').innerText = '＋新增';
             } else {
-                platformSettings.push({ id: name || ('PLAT_' + Date.now()), name, pic });
+                platformSettings.push({ id: 'PLAT_' + Date.now(), name, pic });
             }
             localStorage.setItem('gb_PlatformSettings', JSON.stringify(platformSettings));
             document.getElementById('new-platform-name').value = '';
