@@ -1355,11 +1355,28 @@
             </div>
 
             <div id="subpage-title" class="settings-subpage">
-                <div class="settings-section-title">✍️ 自訂系統標題</div>
+                <div class="settings-section-title">✍🏻 自訂系統標題</div>
                 <div class="settings-add-form">
                     <input type="text" id="custom-header-title" placeholder="輸入新的網頁標題">
                     <button class="settings-btn" onclick="updateHeaderTitle()">儲存標題</button>
                 </div>
+            
+                <hr style="border: none; border-top: 1px dashed var(--border-color); margin: 12px 0;">
+                <div class="settings-section-title">📱 iPhone 主畫面圖示產生器（免上傳檔案）</div>
+                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px; line-height: 1.4;">
+                    因 iOS 系統限制，揀相後會自動轉成 180×180 專屬代碼，複製貼上覆蓋 HTML 第 18-19 行即可：
+                </p>
+                <div class="upload-container" style="margin-bottom: 8px;">
+                    <div class="upload-preview" id="app-icon-preview" style="border-radius: 12px;">
+                        <span style="font-size:10px; color:var(--text-light);">無圖</span>
+                    </div>
+                    <div class="upload-btn-wrapper">
+                        <button type="button" class="upload-btn-styled">從相簿揀正方形圖</button>
+                        <input type="file" accept="image/*" onchange="generateAppIconSnippet(event)">
+                    </div>
+                    <button type="button" class="settings-btn" id="copy-icon-code-btn" style="display:none; padding: 8px 10px;" onclick="copyAppIconSnippet()">📋 複製代碼</button>
+                </div>
+                <textarea id="app-icon-code-output" class="form-control" rows="2" readonly style="display:none; font-size: 10px; font-family: monospace; color: #666;"></textarea>
             </div>
 
             <div id="subpage-ip" class="settings-subpage" style="display: none;">
@@ -2744,6 +2761,54 @@
             localStorage.setItem('gb_HeaderTitle', headerTitle);
             pushToCloud();
             alert('標題已更新！');
+        }
+        
+        function generateAppIconSnippet(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                    const size = 180;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+        
+                    // 填滿白底，避免透明 PNG 喺 iOS 主畫面變黑底
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, size, size);
+        
+                    // 自動從正中間裁切正方形
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        
+                    const dataUrl = canvas.toDataURL('image/png');
+                    document.getElementById('app-icon-preview').innerHTML = `<img src="${dataUrl}">`;
+        
+                    const snippet = `<link rel="icon" type="image/png" href="${dataUrl}">\n<link rel="apple-touch-icon" sizes="180x180" href="${dataUrl}">`;
+                    const outBox = document.getElementById('app-icon-code-output');
+                    outBox.value = snippet;
+                    outBox.style.display = 'block';
+                    document.getElementById('copy-icon-code-btn').style.display = 'inline-block';
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function copyAppIconSnippet() {
+            const outBox = document.getElementById('app-icon-code-output');
+            if (!outBox.value) return;
+            navigator.clipboard.writeText(outBox.value).then(() => {
+                alert('✅ 已複製圖示代碼！\n請打開 GitHub 編輯 index.html，覆蓋原本第 18-19 行的 fav.farm 兩行代碼並儲存即可。');
+            }).catch(() => {
+                outBox.select();
+                alert('請長按下方文字框全選並複製代碼！');
+            });
         }
 
         function toggleSystemSettings() {
