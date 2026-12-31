@@ -1130,16 +1130,18 @@
         /* Loading 遮罩 */
         #loading-overlay {
             position: fixed;
-            inset: 0;
-            background: rgba(250, 246, 247, 0.94);
-            backdrop-filter: blur(4px);
-            z-index: 90;
+            top: calc(env(safe-area-inset-top) + 48px); /* 貼齊粉紅色導航列底邊 */
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-color, #fdf5f7); /* 跟返你網頁背景色 */
             display: flex;
             flex-direction: column;
-            justify-content: center;
             align-items: center;
-            transition: opacity 0.3s ease;
-            padding: calc(44px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+            justify-content: center;
+            padding: 0;
+            margin: 0;
+            z-index: 999;
         }
         .spinner {
             width: 40px; height: 40px;
@@ -1321,7 +1323,7 @@
     <header>
         <button type="button" class="header-btn-left" onclick="forceHardRefresh()" title="強制刷新網頁並重新讀取最新資料">🔄 刷新</button>
         <span id="main-header">米米拼團查詢👩🏻‍💻</span>
-        <div class="header-right-group">
+        <div id="header-right-group" class="header-right-group" style="display: none;">
             <button type="button" class="logout-btn" onclick="openPaymentModal()">付款</button>
             <button type="button" class="logout-btn" onclick="logoutUser()">切換</button>
         </div>
@@ -1985,6 +1987,7 @@
             userRole = null;
             loggedInBuyer = '';
             document.getElementById('login-code-input').value = '';
+            document.getElementById('header-right-group').style.display = 'none';
             showLoginScreen();
         }
 
@@ -1995,6 +1998,7 @@
 
         function setupRoleUI() {
             renderHeaderTitle();
+            document.getElementById('header-right-group').style.display = 'flex';
             const customTitleInput = document.getElementById('custom-header-title');
             if (customTitleInput) customTitleInput.value = headerTitle;
 
@@ -3786,19 +3790,24 @@
                     textY += 22;
                 }
 
-                // PayMe / AlipayHK 掃描細字提示（分 2 行，底部對齊右邊 QR 標籤，左邊視覺對齊文字）
-                if (paymeQrImg || alipayQrImg) {
-                    const tipX = pad + 29;          // 視覺縮排對齊上面「• PayMe」文字起點
-                    const qrLabelBaselineY = curY + 186; // 對齊右邊「PayMe QR / AlipayHK QR」文字底部基線
-                    ctx.fillStyle = '#8c7e81';
-                    ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
-                    ctx.fillText('長按 PayMe QR 可直接跳轉至 App 付款 !', tipX, qrLabelBaselineY - 16);
-                    ctx.fillText('(AlipayHK QR 則需保存圖片在 App 中匯入)', tipX, qrLabelBaselineY);
-                }
-
+                // 統一右邊 QR Code 與底部文字基線座標（34 + 124 + 17 = 175）
                 const qrSize = 124;
                 const qrGap = 10;
                 const qrY = curY + 34;
+                const qrLabelY = qrY + qrSize + 17; // 即 curY + 175
+
+                // 左邊 PayMe / AlipayHK 掃描細字提示（直接鎖死同一個 qrLabelY）
+                if (paymeQrImg || alipayQrImg) {
+                    const tipX = pad + 29;
+                    ctx.save();
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.fillStyle = '#8c7e81';
+                    ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
+                    ctx.fillText('長按 PayMe QR 可直接跳轉至 App 付款 !', tipX, qrLabelY - 16);
+                    ctx.fillText('(AlipayHK QR 則需保存圖片在 App 中匯入)', tipX, qrLabelY);
+                    ctx.restore();
+                }
+
                 let qrX = W - pad - 16 - qrSize;
 
                 ctx.textAlign = 'center';
@@ -3806,14 +3815,14 @@
                     drawImageKeepRatio(ctx, alipayQrImg, qrX, qrY, qrSize);
                     ctx.fillStyle = '#00a0e9';
                     ctx.font = 'bold 12px -apple-system, sans-serif';
-                    ctx.fillText('AlipayHK QR', qrX + qrSize / 2, qrY + qrSize + 17);
+                    ctx.fillText('AlipayHK QR', qrX + qrSize / 2, qrLabelY);
                     qrX -= (qrSize + qrGap);
                 }
                 if (paymeQrImg) {
                     drawImageKeepRatio(ctx, paymeQrImg, qrX, qrY, qrSize);
                     ctx.fillStyle = '#db0011';
                     ctx.font = 'bold 12px -apple-system, sans-serif';
-                    ctx.fillText('PayMe QR', qrX + qrSize / 2, qrY + qrSize + 17);
+                    ctx.fillText('PayMe QR', qrX + qrSize / 2, qrLabelY);
                 }
                 ctx.textAlign = 'left';
 
