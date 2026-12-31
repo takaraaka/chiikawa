@@ -1840,6 +1840,12 @@
             currentPlatformFilter = 'all';
             isBalanceFilterActive = false;
             render();
+
+            // 收起 iOS 鍵盤並確保畫面捲動回最頂部
+            if (document.activeElement) document.activeElement.blur();
+            window.scrollTo(0, 0);
+            setTimeout(() => window.scrollTo(0, 0), 50);
+
             checkBuyerNewItems();
         }
 
