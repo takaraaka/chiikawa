@@ -1581,6 +1581,18 @@
                     if (Array.isArray(p.goodsList)) goodsList = p.goodsList;
                     if (p.ipSettings) ipSettings = p.ipSettings;
                     if (p.platformSettings) platformSettings = p.platformSettings;
+
+                    let fixedDupId = false;
+                    platformSettings.forEach(p => {
+                        if (p.id === '其他' && p.name !== '其他') {
+                            const newId = 'PLAT_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                            goodsList.forEach(g => { if (g.platform === '其他') g.platform = newId; });
+                            p.id = newId;
+                            fixedDupId = true;
+                        }
+                    });
+                    if (fixedDupId) localStorage.setItem('gb_PlatformSettings', JSON.stringify(platformSettings));
+                    
                     if (p.headerTitle) headerTitle = p.headerTitle;
 
                     localStorage.setItem('gb_Data', JSON.stringify(goodsList));
@@ -2182,13 +2194,13 @@
                 </div>`).join('');
 
             const platList = document.getElementById('platform-manager-list');
-            const firstDefaultPlatIdx = platformSettings.findIndex(p => p.id === '其他');
+            const firstDefaultPlatIdx = platformSettings.findIndex(p => p.id === '其他' && p.name === '其他');
             platList.innerHTML = platformSettings.map((p, idx) => `
                 <div class="settings-item">
                     <span style="font-size:12px; font-weight:bold;">${p.pic ? `<img src="${p.pic}" class="platform-tag-icon"> ` : '🛒 '}${p.name}</span>
                     <div>
                         <button class="action-btn edit" onclick="startEditPlatform('${p.id}')">修改</button>
-                        ${idx !== firstDefaultPlatIdx ? `<button class="action-btn delete" onclick="deletePlatform('${p.id}')">刪除</button>` : ''}
+                        ${idx !== firstDefaultPlatIdx ? `<button class="action-btn delete" onclick="deletePlatformByIndex(${idx})">刪除</button>` : ''}
                     </div>
                 </div>`).join('');
         }
@@ -2291,9 +2303,9 @@
             document.getElementById('new-platform-name').value = '';
             clearPlatformIconUpload(); renderSettingsManager(); renderFormPlatforms(); saveData();
         }
-        function deletePlatform(id) {
+        function deletePlatformByIndex(idx) {
             if (confirm('確定刪除平台？')) {
-                platformSettings = platformSettings.filter(x => x.id !== id);
+                platformSettings.splice(idx, 1);
                 localStorage.setItem('gb_PlatformSettings', JSON.stringify(platformSettings));
                 renderSettingsManager(); renderFormPlatforms(); saveData();
             }
