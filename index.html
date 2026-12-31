@@ -1047,7 +1047,7 @@
     <!-- Loading 遮罩 -->
     <div id="loading-overlay">
         <div class="spinner"></div>
-        <div id="loading-text" style="color: var(--primary-color); font-weight: bold; font-size: 12px;">🛍️ 正在讀取訂單資料...</div>
+        <div id="loading-text" style="color: var(--primary-color); font-weight: bold; font-size: 12px;">📁 loading...</div>
     </div>
 
     <!-- 登入驗證畫面 -->
@@ -1450,7 +1450,7 @@
                 loader.style.opacity = '0';
                 setTimeout(() => {
                     loader.style.display = 'none';
-                    if (loaderText) loaderText.innerText = '🛍️ 正在讀取訂單資料...';
+                    if (loaderText) loaderText.innerText = '📁 loading...';
                 }, 250);
             }
         }
