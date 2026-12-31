@@ -2182,12 +2182,13 @@
                 </div>`).join('');
 
             const platList = document.getElementById('platform-manager-list');
-            platList.innerHTML = platformSettings.map(p => `
+            const firstDefaultPlatIdx = platformSettings.findIndex(p => p.id === '其他');
+            platList.innerHTML = platformSettings.map((p, idx) => `
                 <div class="settings-item">
                     <span style="font-size:12px; font-weight:bold;">${p.pic ? `<img src="${p.pic}" class="platform-tag-icon"> ` : '🛒 '}${p.name}</span>
                     <div>
                         <button class="action-btn edit" onclick="startEditPlatform('${p.id}')">修改</button>
-                        ${p.id !== '其他' ? `<button class="action-btn delete" onclick="deletePlatform('${p.id}')">刪除</button>` : ''}
+                        ${idx !== firstDefaultPlatIdx ? `<button class="action-btn delete" onclick="deletePlatform('${p.id}')">刪除</button>` : ''}
                     </div>
                 </div>`).join('');
         }
