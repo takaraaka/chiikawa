@@ -3393,6 +3393,20 @@
             ctx.closePath();
         }
 
+        function drawImageKeepRatio(ctx, img, boxX, boxY, boxSize) {
+            // 先畫白色正方形底框，確保邊緣清晰易掃描
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(boxX, boxY, boxSize, boxSize);
+
+            const ratio = Math.min(boxSize / img.width, boxSize / img.height);
+            const drawW = img.width * ratio;
+            const drawH = img.height * ratio;
+            const offsetX = boxX + (boxSize - drawW) / 2;
+            const offsetY = boxY + (boxSize - drawH) / 2;
+
+            ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        }
+
         function wrapCanvasText(ctx, text, maxWidth, maxLines = 2) {
             const chars = String(text || '').split('');
             const lines = [];
@@ -3640,7 +3654,7 @@
                     ctx.fillText(`• PayMe：${shortLink}`, pad + 18, textY);
                 }
 
-                // 放大版 QR Code（145x145）
+                // 放大版 QR Code（145x145 等比例原圖顯示，不變形）
                 const qrSize = 145;
                 const qrGap = 14;
                 const qrY = curY + 36;
@@ -3648,14 +3662,14 @@
 
                 ctx.textAlign = 'center';
                 if (alipayQrImg) {
-                    ctx.drawImage(alipayQrImg, qrX, qrY, qrSize, qrSize);
+                    drawImageKeepRatio(ctx, alipayQrImg, qrX, qrY, qrSize);
                     ctx.fillStyle = '#00a0e9';
                     ctx.font = 'bold 12px -apple-system, sans-serif';
                     ctx.fillText('AlipayHK QR', qrX + qrSize / 2, qrY + qrSize + 17);
                     qrX -= (qrSize + qrGap);
                 }
                 if (paymeQrImg) {
-                    ctx.drawImage(paymeQrImg, qrX, qrY, qrSize, qrSize);
+                    drawImageKeepRatio(ctx, paymeQrImg, qrX, qrY, qrSize);
                     ctx.fillStyle = '#db0011';
                     ctx.font = 'bold 12px -apple-system, sans-serif';
                     ctx.fillText('PayMe QR', qrX + qrSize / 2, qrY + qrSize + 17);
