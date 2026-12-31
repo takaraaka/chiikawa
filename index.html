@@ -1731,7 +1731,7 @@
 
             const statusContainer = document.getElementById('status-filters');
             let statusHTML = `<button class="filter-btn ${currentStatusFilter === 'all' ? 'active' : ''}" onclick="filterStatus('all')">全部 (${totalAll})</button>`;
-            ['待發貨', '已發貨', '現貨', '完成'].forEach(st => {
+            ['現貨', '已發貨', '待發貨', '完成'].forEach(st => {
                 const c = statusCounts[st] || 0;
                 statusHTML += `<button class="filter-btn ${currentStatusFilter === st ? 'active' : ''}" onclick="filterStatus('${st}')">${st}${c > 0 ? ` (${c})` : ''}</button>`;
             });
