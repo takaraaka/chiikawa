@@ -2117,7 +2117,11 @@
         }
 
         function calculateStats() {
-            const baseList = getVisibleGoodsBase();
+            let baseList = getVisibleGoodsBase();
+            if (userRole === 'admin' && currentBuyerFilter !== 'all') {
+                baseList = baseList.filter(item => (item.buyer || '未指定').trim() === currentBuyerFilter);
+            }
+
             let readyCount = 0, pendingCount = 0, balTotalHKD = 0;
 
             baseList.forEach(item => {
@@ -2141,7 +2145,6 @@
             const imminentEl = document.getElementById('imminent-count');
             const pendingEl = document.getElementById('pending-count');
             const balanceEl = document.getElementById('total-balance');
-            const balRounded = Math.round(balTotalHKD);
 
             imminentEl.innerText = readyCount + " 件";
             imminentEl.classList.toggle('zero-val', readyCount === 0);
@@ -2149,8 +2152,8 @@
             pendingEl.innerText = pendingCount + " 件";
             pendingEl.classList.toggle('zero-val', pendingCount === 0);
 
-            balanceEl.innerText = `$${balRounded}`;
-            balanceEl.classList.toggle('zero-val', balRounded === 0);
+            balanceEl.innerText = `$${formatPrice(balTotalHKD)}`;
+            balanceEl.classList.toggle('zero-val', balTotalHKD === 0);
         }
 
         const PAGE_SIZE = window.innerWidth >= 820 ? 8 : 4;
