@@ -2535,51 +2535,137 @@
             const buyerOrders = getVisibleGoodsBase();
             if (buyerOrders.length === 0) return;
 
-            const storageKey = 'gb_seen_fps_' + loggedInBuyer.trim().toLowerCase();
-            const currentFps = buyerOrders.map(getOrderFingerprint);
-            const rawSaved = localStorage.getItem(storageKey);
+            const buyerKey = loggedInBuyer.trim().toLowerCase();
+            const fpStorageKey = 'gb_seen_fps_' + buyerKey;
+            const statusStorageKey = 'gb_seen_statuses_' + buyerKey;
 
-            if (!rawSaved) {
-                localStorage.setItem(storageKey, JSON.stringify(currentFps));
+            const currentFps = buyerOrders.map(getOrderFingerprint);
+            const rawSavedFps = localStorage.getItem(fpStorageKey);
+            const rawSavedStatuses = localStorage.getItem(statusStorageKey);
+
+            // 建立目前每組指紋對應嘅狀態池（支援同款同價買多件）
+            const buildCurrentStatusMap = () => {
+                const map = {};
+                buyerOrders.forEach(o => {
+                    const fp = getOrderFingerprint(o);
+                    if (!map[fp]) map[fp] = [];
+                    map[fp].push(o.status || '待發貨');
+                });
+                return map;
+            };
+
+            // 首次記錄：靜默儲存基準線，避免誤彈舊訂單
+            if (!rawSavedFps) {
+                localStorage.setItem(fpStorageKey, JSON.stringify(currentFps));
+                localStorage.setItem(statusStorageKey, JSON.stringify(buildCurrentStatusMap()));
                 return;
             }
 
+            if (!rawSavedStatuses) {
+                localStorage.setItem(statusStorageKey, JSON.stringify(buildCurrentStatusMap()));
+            }
+
+            // 1. 檢查「新增貨物」
             const seenCounts = {};
-            JSON.parse(rawSaved).forEach(fp => {
+            JSON.parse(rawSavedFps).forEach(fp => {
                 seenCounts[fp] = (seenCounts[fp] || 0) + 1;
             });
 
             const newOrders = [];
+            const existingOrders = [];
             buyerOrders.forEach(o => {
                 const fp = getOrderFingerprint(o);
                 if (seenCounts[fp] && seenCounts[fp] > 0) {
                     seenCounts[fp]--;
+                    existingOrders.push(o);
                 } else {
                     newOrders.push(o);
                 }
             });
 
-            if (newOrders.length > 0) {
-                localStorage.setItem(storageKey, JSON.stringify(currentFps));
+            // 2. 檢查「狀態改變」嘅舊貨物
+            const statusChangedOrders = [];
+            if (rawSavedStatuses) {
+                const prevStatusMap = JSON.parse(rawSavedStatuses);
+                existingOrders.forEach(o => {
+                    const fp = getOrderFingerprint(o);
+                    const curSt = o.status || '待發貨';
+                    const prevList = prevStatusMap[fp];
 
-                document.getElementById('new-items-title').textContent = `🎉 新增咗 ${newOrders.length} 件貨物！`;
-                const listEl = document.getElementById('new-items-list');
-                listEl.innerHTML = newOrders.map(o => {
-                    const title = (o.series && o.series.trim() !== '')
-                        ? `[${o.series.trim()}] ${o.item}`
-                        : (o.item || '未命名商品');
-                    const price = o.total !== undefined ? Number(o.total) : (Number(o.paid || 0) + Number(o.balance || 0));
-                    const sym = getCurrencySymbol(o);
+                    if (Array.isArray(prevList) && prevList.length > 0) {
+                        const exactIdx = prevList.indexOf(curSt);
+                        if (exactIdx !== -1) {
+                            // 狀態無變，消耗掉一個對應紀錄
+                            prevList.splice(exactIdx, 1);
+                        } else {
+                            // 狀態有變，取出舊狀態並記錄更新
+                            const oldSt = prevList.shift();
+                            statusChangedOrders.push({ order: o, oldStatus: oldSt, newStatus: curSt });
+                        }
+                    }
+                });
+            }
 
-                    return `<div class="new-item-row">
-                    
-                        <span>• ${title}</span>
+            // 更新最新快照
+            localStorage.setItem(fpStorageKey, JSON.stringify(currentFps));
+            localStorage.setItem(statusStorageKey, JSON.stringify(buildCurrentStatusMap()));
+
+            if (newOrders.length === 0 && statusChangedOrders.length === 0) return;
+
+            // 動態設定彈窗標題與副標題
+            const titleEl = document.getElementById('new-items-title');
+            const subEl = document.getElementById('new-items-subtitle');
+            if (newOrders.length > 0 && statusChangedOrders.length > 0) {
+                titleEl.textContent = `🎉 訂單有新動態！`;
+                subEl.textContent = `新增了 ${newOrders.length} 件貨物，並有 ${statusChangedOrders.length} 件更新了狀態：`;
+            } else if (newOrders.length > 0) {
+                titleEl.textContent = `🎉 新增咗 ${newOrders.length} 件貨物！`;
+                subEl.textContent = `團長幫你新增咗以下訂單記錄：`;
+            } else {
+                titleEl.textContent = `📦 貨物狀態已更新！`;
+                subEl.textContent = `你有 ${statusChangedOrders.length} 件貨物嘅進度有新變化：`;
+            }
+
+            // 組合列表 HTML
+            const getStatusColor = (st) => {
+                if (st === '已發貨') return '#856404';
+                if (st === '現貨') return '#155724';
+                if (st === '完成') return '#5c5556';
+                return '#6c757d';
+            };
+
+            let rowsHTML = '';
+
+            newOrders.forEach(o => {
+                const title = (o.series && o.series.trim() !== '')
+                    ? `[${o.series.trim()}] ${o.item}`
+                    : (o.item || '未命名商品');
+                const price = o.total !== undefined ? Number(o.total) : (Number(o.paid || 0) + Number(o.balance || 0));
+                const sym = getCurrencySymbol(o);
+                rowsHTML += `
+                    <div class="new-item-row">
+                        <span>🆕 ${title}</span>
                         <span class="new-item-price">${sym}${formatPrice(price)}</span>
                     </div>`;
-                }).join('');
+            });
 
-                document.getElementById('new-items-modal').style.display = 'flex';
-            }
+            statusChangedOrders.forEach(({ order: o, oldStatus, newStatus }) => {
+                const title = (o.series && o.series.trim() !== '')
+                    ? `[${o.series.trim()}] ${o.item}`
+                    : (o.item || '未命名商品');
+                rowsHTML += `
+                    <div class="new-item-row" style="align-items: center;">
+                        <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">• ${title}</span>
+                        <span style="white-space:nowrap; font-size:11.5px; font-weight:700; flex-shrink:0;">
+                            <span style="color:${getStatusColor(oldStatus)}; opacity:0.75;">${oldStatus}</span>
+                            <span style="color:#b9a6ab; margin:0 2px;">→</span>
+                            <span style="color:${getStatusColor(newStatus)};">${newStatus}</span>
+                        </span>
+                    </div>`;
+            });
+
+            document.getElementById('new-items-list').innerHTML = rowsHTML;
+            document.getElementById('new-items-modal').style.display = 'flex';
         }
 
         function closeNewItemsModal() {
