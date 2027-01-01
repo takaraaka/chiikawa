@@ -649,18 +649,24 @@
         }
 
         .sort-select {
-            background: var(--primary-light);
+            background-color: var(--primary-light);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 24 24' fill='none' stroke='%23d85c80' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 6px center;
+            background-size: 8px 8px;
             border: 1px solid var(--primary-color);
             color: var(--primary-color);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
+            padding: 3px 16px 3px 8px;
+            border-radius: 14px;
+            font-size: 9.5px;
+            line-height: 1.2;
             font-weight: bold;
             white-space: nowrap;
             cursor: pointer;
             outline: none;
-            margin-bottom: 4px;
-            margin-left: 8px;
+            margin-bottom: 6px;
+            margin-left: 6px;
+            flex-shrink: 0;
             -webkit-appearance: none;
             appearance: none;
         }
@@ -1373,10 +1379,10 @@
                 <div class="filter-row-container">
                     <div class="filter-row" id="buyer-filters"></div>
                     <select class="sort-select" id="sort-select" onchange="changeSortMode(this.value)">
-                        <option value="order_desc">🛒 下單日 ▼</option>
-                        <option value="order_asc">🛒 下單日 ▲</option>
-                        <option value="arrived_desc">📅 到貨日 ▼</option>
-                        <option value="arrived_asc">📅 到貨日 ▲</option>
+                        <option value="order_desc">最新下單</option>
+                        <option value="order_asc">最早下單</option>
+                        <option value="arrived_desc">最近到貨</option>
+                        <option value="arrived_asc">最遲到貨</option>
                     </select>
                 </div>
             </div>
