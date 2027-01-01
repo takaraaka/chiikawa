@@ -3610,7 +3610,7 @@
             const cols = 4;
             const rows = Math.ceil(items.length / cols);
             const cardW = (W - pad * 2 - gap * (cols - 1)) / cols; // 144.5px
-            const cardH = 223;
+            const cardH = 206;
 
             const headerH = 112;
             const summaryH = 64;
@@ -3747,53 +3747,72 @@
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
 
-                // (2) 商品圖
-                const imgBoxSize = 92;
-                const imgX = centerX - imgBoxSize / 2;
-                const imgY = cy + 41;
-                drawRoundedRect(ctx, imgX, imgY, imgBoxSize, imgBoxSize, 9);
+                                // (2) 商品圖（闊度擴至滿版內距 128.5px，高 96px，令右上角狀態標籤位置更靚）
+                const imgBoxW = cardW - 16;
+                const imgBoxH = 96;
+                const imgX = cx + 8;
+                const imgY = cy + 42;
+                drawRoundedRect(ctx, imgX, imgY, imgBoxW, imgBoxH, 9);
                 ctx.fillStyle = '#faf6f7';
                 ctx.fill();
 
                 const pImg = itemImgs[idx];
                 if (pImg) {
                     ctx.save();
-                    drawRoundedRect(ctx, imgX, imgY, imgBoxSize, imgBoxSize, 9);
+                    drawRoundedRect(ctx, imgX, imgY, imgBoxW, imgBoxH, 9);
                     ctx.clip();
+                    const drawSize = 90;
                     const minSide = Math.min(pImg.width, pImg.height);
                     const sx = (pImg.width - minSide) / 2;
                     const sy = (pImg.height - minSide) / 2;
-                    ctx.drawImage(pImg, sx, sy, minSide, minSide, imgX, imgY, imgBoxSize, imgBoxSize);
+                    ctx.drawImage(pImg, sx, sy, minSide, minSide, centerX - drawSize / 2, imgY + 3, drawSize, drawSize);
                     ctx.restore();
                 } else {
                     ctx.fillStyle = '#b9a6ab';
                     ctx.font = '11px -apple-system, "PingFang HK", sans-serif';
-                    ctx.fillText('🛍️ 拼團商品', centerX, imgY + 50);
+                    ctx.fillText('🛍️ 拼團商品', centerX, imgY + 52);
                 }
 
-               // (3) 貨物狀態
+                // (3) 貨物狀態膠囊（疊喺商品圖框右上角，跟主頁顏色一致）
                 const statusText = item.status || '待發貨';
-                ctx.fillStyle = '#7a6a6d';
-                ctx.font = 'bold 11px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`📦 ${statusText}`, centerX, cy + 153);
+                let badgeBg = '#f1f3f5', badgeFg = '#495057';
+                if (statusText === '已發貨') { badgeBg = '#fff3cd'; badgeFg = '#856404'; }
+                else if (statusText === '現貨') { badgeBg = '#d4edda'; badgeFg = '#155724'; }
+                else if (statusText === '完成') { badgeBg = '#5c5556'; badgeFg = '#ffffff'; }
+
+                ctx.font = 'bold 9.5px -apple-system, "PingFang HK", sans-serif';
+                const stBadgeW = ctx.measureText(statusText).width + 12;
+                const stBadgeH = 18;
+                const stBadgeX = imgX + imgBoxW - stBadgeW - 4;
+                const stBadgeY = imgY + 4;
+
+                drawRoundedRect(ctx, stBadgeX, stBadgeY, stBadgeW, stBadgeH, 9);
+                ctx.fillStyle = badgeBg;
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.fillStyle = badgeFg;
+                ctx.fillText(statusText, stBadgeX + stBadgeW / 2, stBadgeY + 12.5);
 
                 // (4) 總額 + 已付 同一行細字
                 ctx.fillStyle = '#8c7e81';
                 ctx.font = '600 9.5px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`總額 ${sym}${formatPrice(total)} · 已付 ${sym}${formatPrice(paid)}`, centerX, cy + 170, cardW - 12);
+                ctx.fillText(`總額 ${sym}${formatPrice(total)} · 已付 ${sym}${formatPrice(paid)}`, centerX, cy + 153, cardW - 12);
 
                 // (5) 金額膠囊（無「應付」二字）
                 const pillW = cardW - 18;
                 const pillH = 32;
                 const pillX = cx + 9;
-                const pillY = cy + 181;
+                const pillY = cy + 164;
                 drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 8);
                 ctx.fillStyle = due > 0 ? '#fbebee' : '#eaf6ec';
                 ctx.fill();
 
                 ctx.fillStyle = due > 0 ? '#d85c80' : '#3d8b40';
                 ctx.font = 'bold 14.5px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(due > 0 ? `${sym}${formatPrice(due)}` : '✅ 已付清', centerX, pillY + 21);
+                ctx.fillText(due > 0 ? `${sym}${formatPrice(due)}` : '✅ 已付款', centerX, pillY + 21);
 
                 ctx.textAlign = 'left';
             });
