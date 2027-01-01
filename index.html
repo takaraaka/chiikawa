@@ -3755,7 +3755,7 @@
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
 
-                // (2) 商品圖（長方形外框 128.5 x 96px，完整按比例縮放不裁切）
+                // (2) 商品圖（外層保留淺灰框，內層空位填純白色，商品圖完整按比例縮放）
                 const imgBoxW = cardW - 16;
                 const imgBoxH = 96;
                 const imgX = cx + 8;
@@ -3767,11 +3767,16 @@
                 const pImg = itemImgs[idx];
                 if (pImg) {
                     ctx.save();
-                    drawRoundedRect(ctx, imgX, imgY, imgBoxW, imgBoxH, 9);
-                    ctx.clip();
                     const padInner = 4;
                     const availW = imgBoxW - padInner * 2;
                     const availH = imgBoxH - padInner * 2;
+
+                    // 內層填滿純白色圓角底，令白底商品圖左右留白無縫融合
+                    drawRoundedRect(ctx, imgX + padInner, imgY + padInner, availW, availH, 6);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.clip();
+
                     const scale = Math.min(availW / pImg.width, availH / pImg.height);
                     const drawW = pImg.width * scale;
                     const drawH = pImg.height * scale;
@@ -3784,7 +3789,7 @@
                     ctx.font = '11px -apple-system, "PingFang HK", sans-serif';
                     ctx.fillText('🛍️ 拼團商品', centerX, imgY + 52);
                 }
-
+                
                 // (3) 貨物狀態膠囊（疊喺商品圖框右上角，跟主頁顏色一致）
                 const statusText = item.status || '待發貨';
                 let badgeBg = '#f1f3f5', badgeFg = '#495057';
