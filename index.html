@@ -3157,7 +3157,15 @@
             updateFormIPClasses();
         }
         function toggleFormIP(val) {
-            selectedFormIPs = selectedFormIPs[0] === val ? [] : [val];
+            const idx = selectedFormIPs.indexOf(val);
+            if (idx > -1) {
+                selectedFormIPs.splice(idx, 1);
+            } else {
+                selectedFormIPs.push(val);
+            }
+            // 跟返 ipSettings 設定順序排列，出面卡片 icon 順序會更整齊
+            const orderIds = ipSettings.map(ip => ip.id);
+            selectedFormIPs.sort((a, b) => orderIds.indexOf(a) - orderIds.indexOf(b));
             updateFormIPClasses();
         }
         function updateFormIPClasses() {
