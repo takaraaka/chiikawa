@@ -3627,7 +3627,7 @@
             const cols = 4;
             const rows = Math.ceil(items.length / cols);
             const cardW = (W - pad * 2 - gap * (cols - 1)) / cols; // 144.5px
-            const cardH = 206;
+            const cardH = 198;
 
             const headerH = 112;
             const summaryH = 64;
@@ -3746,14 +3746,16 @@
 
                 ctx.textAlign = 'center';
 
-                // (1) 頂欄：左邊細字下單日期 (M/D) ＋ 右邊靠右對齊商品名
+                // (1) 頂欄：左邊細字下單日期 (D/M)（上邊距與左邊距視覺對稱約 9px）＋ 右邊靠右對齊商品名
                 const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
                 const titlePadX = 8;
+                const headerLineY = cy + 27;
+                const textBaseY = cy + 17;
+
                 let shortDateStr = '';
                 if (item.date && item.date.trim() !== '') {
                     const dParts = item.date.trim().split('-');
                     if (dParts.length === 3) {
-                        // 日/月 格式（無年份），例如 2026-12-31 -> 31/12，2027-01-01 -> 1/1
                         shortDateStr = `${parseInt(dParts[2], 10)}/${parseInt(dParts[1], 10)}`;
                     } else {
                         shortDateStr = item.date.trim();
@@ -3764,26 +3766,26 @@
                 if (shortDateStr) {
                     ctx.textAlign = 'left';
                     ctx.fillStyle = '#9b8e91';
-                    ctx.font = '600 10px -apple-system, "PingFang HK", sans-serif';
-                    ctx.fillText(shortDateStr, cx + titlePadX, cy + 22);
-                    dateOccupiedW = ctx.measureText(shortDateStr).width + 6;
+                    ctx.font = '600 8px -apple-system, "PingFang HK", sans-serif';
+                    ctx.fillText(shortDateStr, cx + titlePadX, textBaseY);
+                    dateOccupiedW = ctx.measureText(shortDateStr).width + 5;
                 }
 
                 const maxTitleW = cardW - titlePadX * 2 - dateOccupiedW;
                 ctx.textAlign = 'right';
                 ctx.fillStyle = '#4a3e41';
-                ctx.font = 'bold 12px -apple-system, "PingFang HK", sans-serif';
+                ctx.font = 'bold 10px -apple-system, "PingFang HK", sans-serif';
                 let titleLine = wrapCanvasText(ctx, fullTitle, maxTitleW, 1)[0] || fullTitle;
                 if (titleLine.length < fullTitle.length) {
                     titleLine = titleLine.slice(0, -1) + '…';
                 }
-                ctx.fillText(titleLine, cx + cardW - titlePadX, cy + 22);
+                ctx.fillText(titleLine, cx + cardW - titlePadX, textBaseY);
                 ctx.textAlign = 'center';
 
-                // 商品名下方分隔線（向下微調 2px，拉開字底與線之間的距離）
+                // 商品名下方分隔線（收緊頂欄上下留白）
                 ctx.beginPath();
-                ctx.moveTo(cx, cy + 36);
-                ctx.lineTo(cx + cardW, cy + 36);
+                ctx.moveTo(cx, headerLineY);
+                ctx.lineTo(cx + cardW, headerLineY);
                 ctx.strokeStyle = '#f0e2e5';
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
@@ -3792,7 +3794,7 @@
                 const imgBoxW = cardW - 16;
                 const imgBoxH = 96;
                 const imgX = cx + 8;
-                const imgY = cy + 42;
+                const imgY = cy + 34;
                 drawRoundedRect(ctx, imgX, imgY, imgBoxW, imgBoxH, 9);
                 ctx.fillStyle = '#faf6f7';
                 ctx.fill();
@@ -3849,13 +3851,13 @@
                 // (4) 總額 + 已付 同一行細字
                 ctx.fillStyle = '#8c7e81';
                 ctx.font = '600 9.5px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`總額 ${sym}${formatPrice(total)} · 已付 ${sym}${formatPrice(paid)}`, centerX, cy + 153, cardW - 12);
+                ctx.fillText(`總額 ${sym}${formatPrice(total)} · 已付 ${sym}${formatPrice(paid)}`, centerX, cy + 145, cardW - 12);
 
                 // (5) 金額膠囊（無「應付」二字）
                 const pillW = cardW - 18;
                 const pillH = 32;
                 const pillX = cx + 9;
-                const pillY = cy + 164;
+                const pillY = cy + 156;
                 drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 8);
                 ctx.fillStyle = due > 0 ? '#fbebee' : '#eaf6ec';
                 ctx.fill();
