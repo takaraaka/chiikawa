@@ -3861,18 +3861,24 @@
                     ctx.fillStyle = '#9b8e91';
                     ctx.font = '600 8px -apple-system, "PingFang HK", sans-serif';
                     ctx.fillText(shortDateStr, cx + titlePadX, textBaseY);
-                    dateOccupiedW = ctx.measureText(shortDateStr).width + 5;
+                    // 增加安全間距（+ 10px），確保日期同商品名之間永遠有清晰空隙
+                    dateOccupiedW = ctx.measureText(shortDateStr).width + 10;
                 }
 
                 const maxTitleW = cardW - titlePadX * 2 - dateOccupiedW;
-                ctx.textAlign = 'right';
                 ctx.fillStyle = '#4a3e41';
                 ctx.font = 'bold 10px -apple-system, "PingFang HK", sans-serif';
                 let titleLine = wrapCanvasText(ctx, fullTitle, maxTitleW, 1)[0] || fullTitle;
                 if (titleLine.length < fullTitle.length) {
                     titleLine = titleLine.slice(0, -1) + '…';
+                    // 超過最大闊度被截斷時：由安全邊界左對齊開始畫，保證絕對唔會撞落日期度
+                    ctx.textAlign = 'left';
+                    ctx.fillText(titleLine, cx + titlePadX + dateOccupiedW, textBaseY);
+                } else {
+                    // 短標題維持靠右對齊
+                    ctx.textAlign = 'right';
+                    ctx.fillText(titleLine, cx + cardW - titlePadX, textBaseY);
                 }
-                ctx.fillText(titleLine, cx + cardW - titlePadX, textBaseY);
                 ctx.textAlign = 'center';
 
                 // 商品名下方分隔線（收緊頂欄上下留白）
