@@ -3737,15 +3737,39 @@
 
                 ctx.textAlign = 'center';
 
-                // (1) 商品名（向上微調 3px，減少頂部多餘空白）
+                // (1) 頂欄：左邊細字下單日期 (M/D) ＋ 右邊靠右對齊商品名
                 const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
+                const titlePadX = 8;
+                let shortDateStr = '';
+                if (item.date && item.date.trim() !== '') {
+                    const dParts = item.date.trim().split('-');
+                    if (dParts.length === 3) {
+                        // 日/月 格式（無年份），例如 2026-12-31 -> 31/12，2027-01-01 -> 1/1
+                        shortDateStr = `${parseInt(dParts[2], 10)}/${parseInt(dParts[1], 10)}`;
+                    } else {
+                        shortDateStr = item.date.trim();
+                    }
+                }
+
+                let dateOccupiedW = 0;
+                if (shortDateStr) {
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#9b8e91';
+                    ctx.font = '600 10px -apple-system, "PingFang HK", sans-serif';
+                    ctx.fillText(shortDateStr, cx + titlePadX, cy + 22);
+                    dateOccupiedW = ctx.measureText(shortDateStr).width + 6;
+                }
+
+                const maxTitleW = cardW - titlePadX * 2 - dateOccupiedW;
+                ctx.textAlign = 'right';
                 ctx.fillStyle = '#4a3e41';
-                ctx.font = 'bold 12.5px -apple-system, "PingFang HK", sans-serif';
-                let titleLine = wrapCanvasText(ctx, fullTitle, cardW - 14, 1)[0] || fullTitle;
+                ctx.font = 'bold 12px -apple-system, "PingFang HK", sans-serif';
+                let titleLine = wrapCanvasText(ctx, fullTitle, maxTitleW, 1)[0] || fullTitle;
                 if (titleLine.length < fullTitle.length) {
                     titleLine = titleLine.slice(0, -1) + '…';
                 }
-                ctx.fillText(titleLine, centerX, cy + 22);
+                ctx.fillText(titleLine, cx + cardW - titlePadX, cy + 22);
+                ctx.textAlign = 'center';
 
                 // 商品名下方分隔線（向下微調 2px，拉開字底與線之間的距離）
                 ctx.beginPath();
