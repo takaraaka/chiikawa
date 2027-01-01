@@ -1686,7 +1686,7 @@
 
             <!-- 子頁 2：團員電話綁定與統一改 ID -->
             <div id="mp-page-phone" style="display: none;">
-                <div class="settings-section-title">✏️ ID修改（同步更新所有訂單）</div>
+                <div class="settings-section-title">✏️ 團員統一改名（同步所有訂單＋電話）</div>
                 <div class="settings-add-form" style="margin-bottom: 14px;">
                     <input type="text" id="rename-old-buyer" list="buyer-datalist" placeholder="現有團員ID">
                     <input type="text" id="rename-new-buyer" placeholder="新團員ID">
@@ -1698,7 +1698,7 @@
                 <div class="settings-list" id="phone-manager-list"></div>
                 <div class="settings-add-form">
                     <input type="text" id="phone-buyer-input" list="buyer-datalist" placeholder="選擇或輸入團員ID">
-                    <input type="tel" id="phone-number-input" placeholder="電話號碼 (如: 91234567)">
+                    <input type="tel" id="phone-number-input" placeholder="電話號碼 (可留空)">
                     <button class="settings-btn" type="button" onclick="saveBuyerPhone()">💾 儲存</button>
                 </div>
             </div>
@@ -1709,7 +1709,7 @@
     <div class="modal" id="category-mgr-modal" onclick="if(event.target===this) closeSubModal('category-mgr-modal')">
         <div class="modal-content">
             <div class="modal-title">
-                <span>🏷️ 分類/標題設定</span>
+                <span>🏷️ 分類/外觀設定</span>
                 <button type="button" class="close-modal" onclick="closeSubModal('category-mgr-modal')">&times;</button>
             </div>
 
@@ -3014,19 +3014,19 @@
         function renderPhoneManager() {
             const listEl = document.getElementById('phone-manager-list');
             if (!listEl) return;
-            const entries = Object.entries(buyerPhones).filter(([_, phone]) => phone && phone.trim() !== '');
+            const entries = Object.entries(buyerPhones);
             if (entries.length === 0) {
-                listEl.innerHTML = `<div style="font-size:11px; color:var(--text-light); padding:4px 0;">暫未綁定任何團員電話</div>`;
+                listEl.innerHTML = `<div style="font-size:11px; color:var(--text-light); padding:4px 0;">暫未建立任何團員檔案</div>`;
                 return;
             }
             listEl.innerHTML = entries.map(([bId, phone]) => {
                 const safeId = bId.replace(/'/g, "\\'");
+                const phoneText = (phone && phone.trim() !== '') ? `📱 ${phone}` : `未綁定電話`;
                 return `
                     <div class="settings-item">
-                        <span style="font-size:12px;"><strong>${bId}</strong> <span style="color:var(--text-light);">· 📱 ${phone}</span></span>
+                        <span style="font-size:12px;"><strong>${bId}</strong> <span style="color:var(--text-light);">· ${phoneText}</span></span>
                         <div>
-                            <button type="button" class="action-btn" style="color:#d85c80; font-weight:bold;" onclick="promptRenameMemberId('${safeId}')">改ID</button>
-                            <button type="button" class="action-btn edit" onclick="startEditBuyerPhone('${safeId}')">改電話</button>
+                            <button type="button" class="action-btn edit" onclick="startEditBuyerPhone('${safeId}')">${phone ? '改電話' : '綁電話'}</button>
                             <button type="button" class="action-btn delete" onclick="deleteBuyerPhone('${safeId}')">刪除</button>
                         </div>
                     </div>
@@ -3051,11 +3051,6 @@
             }
         }
 
-        function promptRenameMemberId(oldId) {
-            const input = prompt(`請輸入「${oldId}」的新團員 ID：\n（所有現有訂單及綁定電話將會統一更新）`, oldId);
-            if (input === null) return;
-            executeRenameMemberId(oldId, input.trim());
-        }
 
         function executeRenameMemberId(oldId, newId) {
             if (!newId) {
@@ -3118,23 +3113,26 @@
             const bIdInput = document.getElementById('phone-buyer-input').value.trim();
             const phone = document.getElementById('phone-number-input').value.trim();
             if (!bIdInput) return alert('請選擇或輸入團員ID！');
-            if (!phone) return alert('請輸入電話號碼！');
 
             const existing = goodsList.find(g => (g.buyer || '').trim().toLowerCase() === bIdInput.toLowerCase());
-            const targetId = existing ? (existing.buyer || '').trim() : bIdInput;
+            const existingKey = Object.keys(buyerPhones).find(k => k.trim().toLowerCase() === bIdInput.toLowerCase());
+            const targetId = existing ? (existing.buyer || '').trim() : (existingKey || bIdInput);
 
-            const cleanNew = normalizePhone(phone);
-            for (const [otherId, otherPhone] of Object.entries(buyerPhones)) {
-                if (otherId !== targetId && normalizePhone(otherPhone) === cleanNew) {
-                    return alert(`電話號碼「${phone}」已綁定團員「${otherId}」，請先刪除或修改該記錄！`);
+            if (phone) {
+                const cleanNew = normalizePhone(phone);
+                for (const [otherId, otherPhone] of Object.entries(buyerPhones)) {
+                    if (otherId !== targetId && otherPhone && normalizePhone(otherPhone) === cleanNew) {
+                        return alert(`電話號碼「${phone}」已綁定團員「${otherId}」，請先刪除或修改該記錄！`);
+                    }
                 }
             }
 
-            buyerPhones[targetId] = phone;
+            buyerPhones[targetId] = phone; // 可為空字串，即建立純空白團員帳戶
             localStorage.setItem('gb_BuyerPhones', JSON.stringify(buyerPhones));
             document.getElementById('phone-buyer-input').value = '';
             document.getElementById('phone-number-input').value = '';
             renderPhoneManager();
+            render(); // 立即更新新增訂單的團員下拉選單
             pushToCloud();
         }
 
