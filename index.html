@@ -1621,24 +1621,24 @@
     <div class="modal" id="member-pay-modal" onclick="if(event.target===this) closeSubModal('member-pay-modal')">
         <div class="modal-content">
             <div class="modal-title">
-                <span>💳 團員/收款設定</span>
+                <span>💳 收款/團員設定</span>
                 <button type="button" class="close-modal" onclick="closeSubModal('member-pay-modal')">&times;</button>
             </div>
 
             <div class="modal-tabs-bar">
                 <button type="button" class="modal-tab-btn active" id="mp-tab-payinfo" onclick="switchMemberPayTab('payinfo')">💳 收款資料</button>
-                <button type="button" class="modal-tab-btn" id="mp-tab-phone" onclick="switchMemberPayTab('phone')">📱 ID/電話綁定</button>
+                <button type="button" class="modal-tab-btn" id="mp-tab-phone" onclick="switchMemberPayTab('phone')">📱 團員ID/電話</button>
             </div>
 
             <!-- 子頁 1：付款資料 -->
             <div id="mp-page-payinfo">
                 <div class="form-group" style="margin-bottom: 8px;">
-                    <label>PayMe 連結 (PayMe Link)</label>
+                    <label>PayMe Link</label>
                     <input type="text" id="set-payme-link" class="form-control" placeholder="https://payme.hsbc/...">
                 </div>
                 <div class="form-row" style="margin-bottom: 8px;">
                     <div class="form-group">
-                        <label>FPS 轉數快電話 / ID</label>
+                        <label>FPS 轉數快電話</label>
                         <input type="text" id="set-fps-phone" class="form-control" placeholder="例如: 91234567">
                     </div>
                     <div class="form-group">
@@ -1686,15 +1686,15 @@
 
             <!-- 子頁 2：團員電話綁定與統一改 ID -->
             <div id="mp-page-phone" style="display: none;">
-                <div class="settings-section-title">✏️ 團員統一改名（同步所有訂單＋電話）</div>
+                <div class="settings-section-title">✏️ 團員ID修改（自動同步所有訂單＋電話）</div>
                 <div class="settings-add-form" style="margin-bottom: 14px;">
                     <input type="text" id="rename-old-buyer" list="buyer-datalist" placeholder="現有團員ID">
                     <input type="text" id="rename-new-buyer" placeholder="新團員ID">
                     <button class="settings-btn" type="button" onclick="renameMemberIdFromInput()">統一改名</button>
                 </div>
 
-                <div class="settings-section-title">📱 電話綁定</div>
-                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px; line-height: 1.4;">綁定後，團員在登入畫面輸入電話號碼或 ID 均可進入，頁面仍顯示其團員 ID。</p>
+                <div class="settings-section-title">📱 團員電話綁定</div>
+                <p style="font-size: 11px; color: var(--text-light); margin-bottom: 8px; line-height: 1.4;">綁定後，團員在登入畫面輸入電話號碼或 ID 均可進入。</p>
                 <div class="settings-list" id="phone-manager-list"></div>
                 <div class="settings-add-form">
                     <input type="text" id="phone-buyer-input" list="buyer-datalist" placeholder="選擇或輸入團員ID">
