@@ -3683,13 +3683,13 @@
             ctx.font = 'bold 14.5px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
             ctx.fillText(`共 ${items.length} 件`, headerSideX + datePartW, 80);
 
-            // 右上角獨立團員膠囊標籤（動態貼合文字闊度）
+            // 右上角獨立團員膠囊標籤（上邊距與右邊距同為 22px）
             const memberLabel = `👤 ${buyer}`;
             ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
             const badgeW = ctx.measureText(memberLabel).width + 28; // 左右各 14px 內距
             const badgeH = 32;
             const badgeX = W - headerSideX - badgeW;
-            const badgeY = 39;
+            const badgeY = 36;
 
             drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 16);
             ctx.fillStyle = '#fbebee';
