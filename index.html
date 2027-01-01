@@ -1490,18 +1490,25 @@
                     </div>
                 </div>
 
+                <div class="form-group" style="margin-bottom: 6px;">
+                    <div class="checkbox-group" style="margin: 0;">
+                        <input type="checkbox" id="form-is-rmb" onchange="toggleFormCurrencyLabels()">
+                        <label for="form-is-rmb" style="margin-bottom:0; font-size:12px; font-weight:bold; color:var(--primary-color); cursor:pointer;">💴 使用人民幣 (RMB ¥) 計價</label>
+                    </div>
+                </div>
+
                 <div class="financial-row-form">
                     <div class="form-group">
-                        <label>總額 (HKD)</label>
-                        <input type="number" step="0.01" id="form-total" class="form-control" placeholder="總價 ($)" oninput="autoCalcPayment('total')">
+                        <label id="label-form-total">總額 (HKD)</label>
+                        <input type="number" step="0.01" id="form-total" class="form-control" placeholder="總價" oninput="autoCalcPayment('total')">
                     </div>
                     <div class="form-group">
-                        <label>已付 (HKD)</label>
-                        <input type="number" step="0.01" id="form-paid" class="form-control" placeholder="已付 ($)" oninput="autoCalcPayment('paid')">
+                        <label id="label-form-paid">已付 (HKD)</label>
+                        <input type="number" step="0.01" id="form-paid" class="form-control" placeholder="已付" oninput="autoCalcPayment('paid')">
                     </div>
                     <div class="form-group">
-                        <label>尾款 (HKD)</label>
-                        <input type="number" step="0.1" id="form-balance" class="form-control" placeholder="尾款 ($)" oninput="autoCalcPayment('balance')">
+                        <label id="label-form-balance">尾款 (HKD)</label>
+                        <input type="number" step="0.01" id="form-balance" class="form-control" placeholder="尾款" oninput="autoCalcPayment('balance')">
                     </div>
                 </div>
 
@@ -2122,7 +2129,7 @@
                 baseList = baseList.filter(item => (item.buyer || '未指定').trim() === currentBuyerFilter);
             }
 
-            let readyCount = 0, pendingCount = 0, balTotalHKD = 0;
+            let readyCount = 0, pendingCount = 0;
 
             baseList.forEach(item => {
                 if (item.status === '現貨') {
@@ -2130,17 +2137,9 @@
                 } else if (item.status === '待發貨' || item.status === '已發貨') {
                     pendingCount++;
                 }
-                if (!item.fullpaid && item.status !== '完成') {
-                    const paid = Number(item.paid || 0);
-                    const bal = Number(item.balance || 0);
-                    const total = item.total !== undefined ? Number(item.total) : (paid + bal);
-                    if (bal > 0) {
-                        balTotalHKD += bal;
-                    } else {
-                        balTotalHKD += total;
-                    }
-                }
             });
+
+            const dueSummary = calcSmartDueSummary(baseList);
 
             const imminentEl = document.getElementById('imminent-count');
             const pendingEl = document.getElementById('pending-count');
@@ -2152,8 +2151,8 @@
             pendingEl.innerText = pendingCount + " 件";
             pendingEl.classList.toggle('zero-val', pendingCount === 0);
 
-            balanceEl.innerText = `$${formatPrice(balTotalHKD)}`;
-            balanceEl.classList.toggle('zero-val', balTotalHKD === 0);
+            balanceEl.innerText = `${dueSummary.symbol}${formatPrice(dueSummary.amount)}`;
+            balanceEl.classList.toggle('zero-val', dueSummary.amount === 0);
         }
 
         const PAGE_SIZE = window.innerWidth >= 820 ? 8 : 4;
@@ -2430,19 +2429,20 @@
                 if (payMetaParts.length > 0) payMetaText = ` ｜ ${payMetaParts.join(' ')}`;
             }
 
+            const sym = getCurrencySymbol(item);
             let detailLineText = '';
             if (item.fullpaid) {
-                detailLineText = `已付 $${formatPrice(totalCostHKD)}`;
+                detailLineText = `已付 ${sym}${formatPrice(totalCostHKD)}`;
             } else if (balVal > 0) {
-                detailLineText = `已付 $${formatPrice(paidVal)} · 尾款 $${formatPrice(balVal)}`;
+                detailLineText = `已付 ${sym}${formatPrice(paidVal)} · 尾款 ${sym}${formatPrice(balVal)}`;
             } else {
-                detailLineText = `待付 $${formatPrice(totalCostHKD)}`;
+                detailLineText = `待付 ${sym}${formatPrice(totalCostHKD)}`;
             }
 
             const paymentSectionHTML = `
                 <div style="background: #f9f6f7; border: 1px solid #f0e6e8; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 11px; line-height: 1.5;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="color: var(--text-color); font-weight: bold;">總額 $${formatPrice(totalCostHKD)}</span>
+                        <span style="color: var(--text-color); font-weight: bold;">總額 ${sym}${formatPrice(totalCostHKD)}</span>
                         ${payBadge}
                     </div>
                     <div style="color: var(--text-light); font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
@@ -2554,9 +2554,12 @@
                         ? `[${o.series.trim()}] ${o.item}`
                         : (o.item || '未命名商品');
                     const price = o.total !== undefined ? Number(o.total) : (Number(o.paid || 0) + Number(o.balance || 0));
+                    const sym = getCurrencySymbol(o);
+
                     return `<div class="new-item-row">
+                    
                         <span>• ${title}</span>
-                        <span class="new-item-price">$${formatPrice(price)}</span>
+                        <span class="new-item-price">${sym}${formatPrice(price)}</span>
                     </div>`;
                 }).join('');
 
@@ -2654,6 +2657,8 @@
 
                 document.getElementById('form-platform').value = platformSettings.some(p => p.id === item.platform) ? item.platform : '其他';
                 document.getElementById('form-fullpaid').checked = item.fullpaid;
+                document.getElementById('form-is-rmb').checked = (item.currency === 'RMB');
+                toggleFormCurrencyLabels();
                 document.getElementById('payDate').value = item.payDate || '';
                 document.getElementById('payPlatform').value = item.payPlatform || '';
                 document.getElementById('form-pic').value = item.pic;
@@ -2673,6 +2678,8 @@
                 document.getElementById('form-arrived-year').value = new Date().getFullYear();
                 if (platformSettings.length > 0) document.getElementById('form-platform').value = platformSettings[0].id;
                 document.getElementById('form-total').value = '';
+                document.getElementById('form-is-rmb').checked = false;
+                toggleFormCurrencyLabels();
                 document.getElementById('payDate').value = '';
                 document.getElementById('payPlatform').value = '';
             }
@@ -2715,10 +2722,10 @@
                 arrived: combined,
                 total: totalAmt,
                 paid: paidAmt,
-                currency: 'HKD',
-                balance: balAmt,
-                balanceCurrency: 'HKD',
-                platform: document.getElementById('form-platform').value,
+                currency: document.getElementById('form-is-rmb').checked ? 'RMB' : 'HKD',
+                 balance: balAmt,
+                 balanceCurrency: document.getElementById('form-is-rmb').checked ? 'RMB' : 'HKD',
+                 platform: document.getElementById('form-platform').value,
                 fullpaid: document.getElementById('form-fullpaid').checked,
                 payDate: document.getElementById('payDate').value,
                 payPlatform: document.getElementById('payPlatform').value,
@@ -3418,6 +3425,58 @@
         function formatPrice(val) {
             return Number(val || 0).toFixed(1).replace(/\.0$/, '');
         }
+        
+        const RMB_EXCHANGE_RATE = 1.17;
+
+        function getCurrencySymbol(item) {
+            return item && item.currency === 'RMB' ? '¥' : '$';
+        }
+
+        function toggleFormCurrencyLabels() {
+            const isRmb = document.getElementById('form-is-rmb').checked;
+            const unit = isRmb ? 'RMB' : 'HKD';
+            document.getElementById('label-form-total').innerText = `總額 (${unit})`;
+            document.getElementById('label-form-paid').innerText = `已付 (${unit})`;
+            document.getElementById('label-form-balance').innerText = `尾款 (${unit})`;
+        }
+
+        // 統一計算多筆訂單嘅待付總額同最終顯示貨幣（純HKD -> $ / 純RMB -> ¥ / 混合 -> RMB÷1.17轉HKD $）
+        function calcSmartDueSummary(items) {
+            let hkdDue = 0;
+            let rmbDue = 0;
+            let hasHkdItem = false;
+            let hasRmbItem = false;
+
+            items.forEach(item => {
+                if (item.fullpaid || item.status === '完成') return;
+                const paid = Number(item.paid || 0);
+                const bal = Number(item.balance || 0);
+                const total = item.total !== undefined ? Number(item.total) : (paid + bal);
+                const due = bal > 0 ? bal : Math.max(0, +(total - paid).toFixed(2));
+
+                if (due > 0) {
+                    if (item.currency === 'RMB') {
+                        rmbDue += due;
+                        hasRmbItem = true;
+                    } else {
+                        hkdDue += due;
+                        hasHkdItem = true;
+                    }
+                }
+            });
+
+            if (hasRmbItem && !hasHkdItem) {
+                return { amount: rmbDue, symbol: '¥', code: 'RMB', isMixed: false };
+            }
+            if (hasHkdItem && !hasRmbItem) {
+                return { amount: hkdDue, symbol: '$', code: 'HKD', isMixed: false };
+            }
+            if (hasHkdItem && hasRmbItem) {
+                const convertedHkd = hkdDue + (rmbDue / RMB_EXCHANGE_RATE);
+                return { amount: convertedHkd, symbol: '$', code: 'HKD', isMixed: true };
+            }
+            return { amount: 0, symbol: '$', code: 'HKD', isMixed: false };
+        }
 
         function getInvoiceItemNumbers(item) {
             const paid = Number(item.paid || 0);
@@ -3457,15 +3516,15 @@
             }
             listEl.innerHTML = orders.map((item, idx) => {
                 const { total, paid, due } = getInvoiceItemNumbers(item);
-                const title = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
+                const sym = getCurrencySymbol(item);
+                 const title = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
                 return `
                     <label class="invoice-chk-row">
                         <input type="checkbox" class="inv-order-chk" value="${idx}" checked>
                         <div style="flex:1; min-width:0;">
                             <div style="font-weight:bold; color:var(--text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
                             <div style="font-size:10.5px; color:var(--text-light);">
-                                總額 $${formatPrice(total)} · 已付 $${formatPrice(paid)} · <span style="color:var(--primary-color); font-weight:bold;">應付 $${formatPrice(due)}</span>
-                            </div>
+                                總額 ${sym}${formatPrice(total)} · 已付 ${sym}${formatPrice(paid)} · <span style="color:var(--primary-color); font-weight:bold;">應付 ${sym}${formatPrice(due)}</span>                </div>
                         </div>
                     </label>
                 `;
@@ -3657,6 +3716,8 @@
                 const centerX = cx + cardW / 2;
 
                 const { total, paid, due } = getInvoiceItemNumbers(item);
+                const sym = getCurrencySymbol(item);
+                
                 sumDue += due;
 
                 drawRoundedRect(ctx, cx, cy, cardW, cardH, 12);
@@ -3719,7 +3780,7 @@
                 // (4) 總額 + 已付 同一行細字
                 ctx.fillStyle = '#8c7e81';
                 ctx.font = '600 9.5px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(`總額 $${formatPrice(total)} · 已付 $${formatPrice(paid)}`, centerX, cy + 170, cardW - 12);
+                ctx.fillText(`總額 ${sym}${formatPrice(total)} · 已付 ${sym}${formatPrice(paid)}`, centerX, cy + 170, cardW - 12);
 
                 // (5) 金額膠囊（無「應付」二字）
                 const pillW = cardW - 18;
@@ -3732,7 +3793,7 @@
 
                 ctx.fillStyle = due > 0 ? '#d85c80' : '#3d8b40';
                 ctx.font = 'bold 14.5px -apple-system, "PingFang HK", sans-serif';
-                ctx.fillText(due > 0 ? `$${formatPrice(due)}` : '✅ 已付清', centerX, pillY + 21);
+                ctx.fillText(due > 0 ? `${sym}${formatPrice(due)}` : '✅ 已付清', centerX, pillY + 21);
 
                 ctx.textAlign = 'left';
             });
@@ -3750,7 +3811,8 @@
             ctx.fillStyle = '#d85c80';
             ctx.font = 'bold 21px -apple-system, "PingFang HK", sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(`💖 本次付款合共：HKD$ ${formatPrice(sumDue)}`, W / 2, curY + 40);
+            const invSummary = calcSmartDueSummary(items);
+            ctx.fillText(`💖 本次付款合共：${invSummary.code}${invSummary.symbol} ${formatPrice(invSummary.amount)}`, W / 2, curY + 40);
             ctx.textAlign = 'left';
             curY += summaryH + 12;
 
@@ -3860,15 +3922,15 @@
             const items = selectedIndices.map(i => allOrders[i]).filter(Boolean);
             if (items.length === 0) return;
 
-            let sumDue = 0;
-            const lines = items.map((it, i) => {
-                const { total, paid, due } = getInvoiceItemNumbers(it);
-                sumDue += due;
-                const title = (it.series && it.series.trim() !== '') ? `[${it.series.trim()}] ${it.item}` : it.item;
-                return `${i + 1}. ${title}｜總$${formatPrice(total)} 已付$${formatPrice(paid)} 應付$${formatPrice(due)}`;
-            });
+                     const invSummary = calcSmartDueSummary(items);
+         const lines = items.map((it, i) => {
+             const { total, paid, due } = getInvoiceItemNumbers(it);
+             const sym = getCurrencySymbol(it);
+             const title = (it.series && it.series.trim() !== '') ? `[${it.series.trim()}] ${it.item}` : it.item;
+             return `${i + 1}. ${title}｜總${sym}${formatPrice(total)} 已付${sym}${formatPrice(paid)} 應付${sym}${formatPrice(due)}`;
+         });
 
-            let msg = `🎀 ${buyer} 拼團收款單：\n` + lines.join('\n') + `\n\n💖 本次付款合計：HKD$${formatPrice(sumDue)}`;
+         let msg = `🎀 ${buyer} 拼團收款單：\n` + lines.join('\n') + `\n\n💖 本次付款合計：${invSummary.code}${invSummary.symbol}${formatPrice(invSummary.amount)}`;
             if (paymentInfo.fpsPhone) msg += `\n• FPS：${paymentInfo.fpsPhone}`;
             if (paymentInfo.alipayPhone) msg += `\n• AlipayHK：${paymentInfo.alipayPhone}`;
             if (paymentInfo.paymeLink) msg += `\n• PayMe：${paymentInfo.paymeLink}`;
