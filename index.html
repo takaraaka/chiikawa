@@ -2352,6 +2352,15 @@
             }
         }
 
+        function formatDisplayDate(dateStr) {
+            if (!dateStr || typeof dateStr !== 'string') return '';
+            const parts = dateStr.trim().split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+            return dateStr;
+        }
+
         function createGoodsCardElement(item) {
             const actualIndex = goodsList.indexOf(item);
             const card = document.createElement('div');
@@ -2453,7 +2462,7 @@
 
             const subMetaHTML = `
                 <div style="font-size: 11px; color: var(--text-light); margin-top: 3px;">
-                    ${item.date || '無日期'} 下單
+                    ${formatDisplayDate(item.date) || '無日期'} 下單
                 </div>
             `;
 
