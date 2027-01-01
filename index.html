@@ -3755,7 +3755,7 @@
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
 
-                                // (2) 商品圖（闊度擴至滿版內距 128.5px，高 96px，令右上角狀態標籤位置更靚）
+                // (2) 商品圖（長方形外框 128.5 x 96px，完整按比例縮放不裁切）
                 const imgBoxW = cardW - 16;
                 const imgBoxH = 96;
                 const imgX = cx + 8;
@@ -3769,11 +3769,15 @@
                     ctx.save();
                     drawRoundedRect(ctx, imgX, imgY, imgBoxW, imgBoxH, 9);
                     ctx.clip();
-                    const drawSize = 90;
-                    const minSide = Math.min(pImg.width, pImg.height);
-                    const sx = (pImg.width - minSide) / 2;
-                    const sy = (pImg.height - minSide) / 2;
-                    ctx.drawImage(pImg, sx, sy, minSide, minSide, centerX - drawSize / 2, imgY + 3, drawSize, drawSize);
+                    const padInner = 4;
+                    const availW = imgBoxW - padInner * 2;
+                    const availH = imgBoxH - padInner * 2;
+                    const scale = Math.min(availW / pImg.width, availH / pImg.height);
+                    const drawW = pImg.width * scale;
+                    const drawH = pImg.height * scale;
+                    const drawX = imgX + (imgBoxW - drawW) / 2;
+                    const drawY = imgY + (imgBoxH - drawH) / 2;
+                    ctx.drawImage(pImg, drawX, drawY, drawW, drawH);
                     ctx.restore();
                 } else {
                     ctx.fillStyle = '#b9a6ab';
