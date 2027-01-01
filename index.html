@@ -987,7 +987,9 @@
             display: none;
             position: fixed;
             inset: 0;
-            background-color: rgba(0, 0, 0, 0.4);
+            background-color: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
             z-index: 10000;
             justify-content: center;
             align-items: center;
@@ -997,13 +999,14 @@
 
         .modal-content {
             background-color: var(--card-bg);
-            padding: 12px 16px 18px;
-            border-radius: 16px;
+            padding: 14px 16px 18px;
+            border-radius: 20px;
             width: 92%;
             max-width: 420px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            box-shadow: 0 12px 32px rgba(216, 92, 128, 0.22);
             max-height: 82dvh;
             overflow-y: auto !important;
+            animation: popIn 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28);
         }
 
         .modal-title {
