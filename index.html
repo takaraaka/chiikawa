@@ -1591,7 +1591,12 @@
             <div id="inv-order-checklist" class="invoice-checklist-box"></div>
 
             <div class="form-group" style="margin-bottom: 8px;">
-                <label>2. 收款單備註 / 交收提示（可選）</label>
+                <label>2. 收款單標題（預設沿用系統名稱，可直接修改）</label>
+                <input type="text" id="inv-custom-title" class="form-control" placeholder="例如：米米拼團💻收款單">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 8px;">
+                <label>3. 收款單備註 / 交收提示（可選）</label>
                 <input type="text" id="inv-custom-note" class="form-control" placeholder="例如：現貨已到，請於 3 日內完成尾數轉帳 ✨">
             </div>
 
@@ -3519,6 +3524,11 @@
                     select.value = currentBuyerFilter;
                 }
             }
+
+            // 自動填入預設收款單標題（沿用原本邏輯）
+            const cleanBrand = (headerTitle || '米米拼團').replace(/查詢/g, '').trim();
+            document.getElementById('inv-custom-title').value = `${cleanBrand}收款單`;
+
             document.getElementById('inv-preview-area').style.display = 'none';
             renderInvoiceOrderChecklist();
             document.body.classList.add('modal-open');
@@ -3763,14 +3773,26 @@
             ctx.strokeStyle = '#f5c6d4';
             ctx.stroke();
 
-            // 2. 頂部標題 ＋ 左下日期與件數 ＋ 右上團員小標籤（增加左右安全邊距）
+            // 2. 頂部標題 ＋ 左下日期與件數 ＋ 右上團員小標籤
             const headerSideX = pad + 12;
             const cleanBrand = (headerTitle || '米米拼團').replace(/查詢/g, '').trim();
+            const defaultInvoiceTitle = `${cleanBrand}收款單`;
+            const invoiceTitleText = (document.getElementById('inv-custom-title')?.value || '').trim() || defaultInvoiceTitle;
+
+            // 先計算右上角團員膠囊位置，順便算出標題安全最大闊度
+            const memberLabel = `👤 ${buyer}`;
+            ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
+            const badgeW = ctx.measureText(memberLabel).width + 28;
+            const badgeH = 32;
+            const badgeX = W - headerSideX - badgeW;
+            const badgeY = 36;
+            const maxHeaderTitleW = badgeX - headerSideX - 14;
+
             ctx.fillStyle = '#d85c80';
             ctx.font = 'bold 21px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText(`${cleanBrand}收款單`, headerSideX, 52);
-
+            ctx.fillText(invoiceTitleText, headerSideX, 52, maxHeaderTitleW);
+            
             // 左側標題下方：出單日期 + 共 X 件
             const todayStr = new Date().toLocaleDateString('zh-HK');
             const datePart = `日期：${todayStr} ｜ `;
@@ -3783,14 +3805,7 @@
             ctx.font = 'bold 14.5px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
             ctx.fillText(`共 ${items.length} 件`, headerSideX + datePartW, 80);
 
-            // 右上角獨立團員膠囊標籤（上邊距與右邊距同為 22px）
-            const memberLabel = `👤 ${buyer}`;
-            ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
-            const badgeW = ctx.measureText(memberLabel).width + 28; // 左右各 14px 內距
-            const badgeH = 32;
-            const badgeX = W - headerSideX - badgeW;
-            const badgeY = 36;
-
+            
             drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 16);
             ctx.fillStyle = '#fbebee';
             ctx.fill();
@@ -4090,7 +4105,7 @@
             const items = selectedIndices.map(i => allOrders[i]).filter(Boolean);
             if (items.length === 0) return;
 
-                     const invSummary = calcSmartDueSummary(items);
+         const invSummary = calcSmartDueSummary(items);
          const lines = items.map((it, i) => {
              const { total, paid, due } = getInvoiceItemNumbers(it);
              const sym = getCurrencySymbol(it);
@@ -4098,7 +4113,8 @@
              return `${i + 1}. ${title}｜總${sym}${formatPrice(total)} 已付${sym}${formatPrice(paid)} 應付${sym}${formatPrice(due)}`;
          });
 
-         let msg = `🎀 ${buyer} 拼團收款單：\n` + lines.join('\n') + `\n\n💖 本次付款合計：${invSummary.code}${invSummary.symbol}${formatPrice(invSummary.amount)}`;
+        const customTitle = (document.getElementById('inv-custom-title')?.value || '').trim() || `${buyer} 拼團收款單`;
+        let msg = `${buyer}｜${customTitle}🧾\n` + lines.join('\n') + `\n\n💖 本次付款合計：${invSummary.code}${invSummary.symbol}${formatPrice(invSummary.amount)}`;
             if (paymentInfo.fpsPhone) msg += `\n• FPS：${paymentInfo.fpsPhone}`;
             if (paymentInfo.alipayPhone) msg += `\n• AlipayHK：${paymentInfo.alipayPhone}`;
             if (paymentInfo.paymeLink) msg += `\n• PayMe：${paymentInfo.paymeLink}`;
