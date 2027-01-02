@@ -2255,8 +2255,7 @@
                     }
                     let optHTML = `<option value="all">所有團員</option>`;
                     buyerNames.forEach(b => {
-                        const cnt = buyerCounts[b] || 0;
-                        optHTML += `<option value="${b.replace(/"/g, '&quot;')}">${b} (${cnt})</option>`;
+                        optHTML += `<option value="${b.replace(/"/g, '&quot;')}">${b}</option>`;
                     });
                     buyerSelectEl.innerHTML = optHTML;
                     buyerSelectEl.value = currentBuyerFilter;
