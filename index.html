@@ -2180,22 +2180,25 @@
             const prevVisibleCount = preserveScroll ? visibleCount : 0;
 
             const baseList = getVisibleGoodsBase();
-            const activeGoods = baseList.filter(item => item.status !== '完成');
+            const statusCountList = (userRole === 'admin' && currentBuyerFilter !== 'all')
+                ? baseList.filter(item => (item.buyer || '未指定').trim() === currentBuyerFilter)
+                : baseList;
+            const activeGoods = statusCountList.filter(item => item.status !== '完成');
             const totalAll = activeGoods.length;
 
             // 1. 狀態篩選列
             const counts = {
                 all: totalAll,
-                '待發貨': baseList.filter(i => i.status === '待發貨').length,
-                '已發貨': baseList.filter(i => i.status === '已發貨').length,
-                '現貨': baseList.filter(i => i.status === '現貨').length,
-                '完成': baseList.filter(i => i.status === '完成').length
+                '現貨': statusCountList.filter(i => i.status === '現貨').length,
+                '已發貨': statusCountList.filter(i => i.status === '已發貨').length,
+                '待發貨': statusCountList.filter(i => i.status === '待發貨').length,
+                '完成': statusCountList.filter(i => i.status === '完成').length
             };
             const statuses = [
                 { key: 'all', label: `全部 (${counts.all})` },
-                { key: '待發貨', label: `待發貨 (${counts['待發貨']})` },
-                { key: '已發貨', label: `已發貨 (${counts['已發貨']})` },
                 { key: '現貨', label: `現貨 (${counts['現貨']})` },
+                { key: '已發貨', label: `已發貨 (${counts['已發貨']})` },
+                { key: '待發貨', label: `待發貨 (${counts['待發貨']})` },
                 { key: '完成', label: `完成 (${counts['完成']})` }
             ];
             document.getElementById('status-filters').innerHTML = statuses.map(s =>
