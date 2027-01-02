@@ -2253,7 +2253,7 @@
                     if (currentBuyerFilter !== 'all' && !buyerNames.includes(currentBuyerFilter)) {
                         buyerNames.unshift(currentBuyerFilter);
                     }
-                    let optHTML = `<option value="all">全部團員</option>`;
+                    let optHTML = `<option value="all">所有團員</option>`;
                     buyerNames.forEach(b => {
                         const cnt = buyerCounts[b] || 0;
                         optHTML += `<option value="${b.replace(/"/g, '&quot;')}">${b} (${cnt})</option>`;
