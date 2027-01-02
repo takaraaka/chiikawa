@@ -2183,16 +2183,16 @@
             const statusCountList = (userRole === 'admin' && currentBuyerFilter !== 'all')
                 ? baseList.filter(item => (item.buyer || '未指定').trim() === currentBuyerFilter)
                 : baseList;
-            const activeGoods = statusCountList.filter(item => item.status !== '完成');
-            const totalAll = activeGoods.length;
 
-            // 1. 狀態篩選列
+            const sumQty = (arr) => arr.reduce((sum, item) => sum + getItemQty(item), 0);
+
+            // 1. 狀態篩選列（改用實際總件數計算）
             const counts = {
-                all: totalAll,
-                '現貨': statusCountList.filter(i => i.status === '現貨').length,
-                '已發貨': statusCountList.filter(i => i.status === '已發貨').length,
-                '待發貨': statusCountList.filter(i => i.status === '待發貨').length,
-                '完成': statusCountList.filter(i => i.status === '完成').length
+                all: sumQty(statusCountList.filter(i => i.status !== '完成')),
+                '現貨': sumQty(statusCountList.filter(i => i.status === '現貨')),
+                '已發貨': sumQty(statusCountList.filter(i => i.status === '已發貨')),
+                '待發貨': sumQty(statusCountList.filter(i => i.status === '待發貨')),
+                '完成': sumQty(statusCountList.filter(i => i.status === '完成'))
             };
             const statuses = [
                 { key: 'all', label: `全部 (${counts.all})` },
