@@ -3900,9 +3900,9 @@
 
                 ctx.textAlign = 'center';
 
-                // (1) 頂欄：左邊細字下單日期 (D/M)（上邊距與左邊距視覺對稱約 9px）＋ 右邊靠右對齊商品名
-                const itemNameWithQty = formatItemDisplayName(item);
-                const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${itemNameWithQty}` : itemNameWithQty;
+                // (1) 頂欄：左邊細字下單日期 (D/M)（上邊距與左邊距視覺對稱約 9px）＋ 右邊靠右對齊商品名（不顯示件數）
+                const rawItemName = (item && item.item ? item.item : '未命名商品').trim();
+                const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${rawItemName}` : rawItemName;
                 const titlePadX = 8;
                 const headerLineY = cy + 27;
                 const textBaseY = cy + 17;
@@ -4160,16 +4160,26 @@
              const sym = getCurrencySymbol(it);
              const itemNameWithQty = formatItemDisplayName(it);
              const title = (it.series && it.series.trim() !== '') ? `[${it.series.trim()}] ${itemNameWithQty}` : itemNameWithQty;
-             return `${i + 1}. ${title}｜總${sym}${formatPrice(total)} 已付${sym}${formatPrice(paid)} 應付${sym}${formatPrice(due)}`;
+
+             let amountTag = '';
+             if (due <= 0) {
+                 amountTag = `已付款 (${sym}${formatPrice(total)})`;
+             } else if (paid > 0) {
+                 amountTag = `補 ${sym}${formatPrice(due)}`;
+             } else {
+                 amountTag = `共 ${sym}${formatPrice(due)}`;
+             }
+
+             return `${i + 1}. ${title} ${amountTag}`;
          });
 
         const customTitle = (document.getElementById('inv-custom-title')?.value || '').trim() || `${buyer} 拼團收款單`;
-        let msg = `${buyer}｜${customTitle}🧾\n` + lines.join('\n') + `\n\n💖 本次付款合計：${invSummary.code}${invSummary.symbol}${formatPrice(invSummary.amount)}`;
+        let msg = `${buyer}｜${customTitle}🧾\n` + lines.join('\n') + `\n\n💖 本次付款合計：${invSummary.code} ${invSummary.symbol}${formatPrice(invSummary.amount)}`;
             if (paymentInfo.fpsPhone) msg += `\n• FPS：${paymentInfo.fpsPhone}`;
             if (paymentInfo.alipayPhone) msg += `\n• AlipayHK：${paymentInfo.alipayPhone}`;
             if (paymentInfo.paymeLink) msg += `\n• PayMe：${paymentInfo.paymeLink}`;
 
-            navigator.clipboard.writeText(msg).then(() => alert('✅ 已複製文字版結算單！'));
+            navigator.clipboard.writeText(msg).then(() => alert('✅ 已複製文字版收款單！'));
         }
     </script>
     
