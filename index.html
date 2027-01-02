@@ -2231,7 +2231,10 @@
                     buyerCounts[b] = (buyerCounts[b] || 0) + 1;
                 });
 
-                const buyerNames = Object.keys(buyerCounts).sort();
+                const buyerNames = Object.keys(buyerCounts).sort((a, b) => {
+                    const diff = buyerCounts[b] - buyerCounts[a];
+                    return diff !== 0 ? diff : a.localeCompare(b);
+                });
                 let buyerHTML = `
                     <button type="button" class="filter-btn ${currentBuyerFilter === 'all' ? 'active' : ''}" onclick="filterBuyer('all')">
                         <div class="buyer-circle-wrapper">全</div>
