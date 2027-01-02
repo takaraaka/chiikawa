@@ -7,11 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#d85c80">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
-    
+ 
     <title>米米拼團查詢</title>
     <link rel="icon" type="image/png" href="./icon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
@@ -86,7 +82,7 @@
             left: 0;
             right: 0;
             bottom: 100%;
-            height: 100vh;
+            height: 60px; /* 由 100vh 改為 60px，大幅減低 iOS 記憶體佔用 */
             background-color: var(--primary-color);
             pointer-events: none;
         }
@@ -1877,6 +1873,8 @@
 
         document.addEventListener("visibilitychange", async function() {
             if (document.visibilityState === "visible" && userRole && !isDownloading) {
+                // 如果正喺度填表或睇收款單，唔好背景刷新重繪打斷操作
+                if (document.body.classList.contains('modal-open')) return;
                 isDownloading = true;
                 await loadCloudData();
                 isDownloading = false;
@@ -2488,7 +2486,7 @@
                 </div>
                 <div class="goods-body">
                     <div class="goods-pic" onclick="${isRealImage ? `openLightbox('${item.pic}', event)` : ''}">
-                        ${isRealImage ? `<img src="${item.pic}">` : `<span>📸 暫無相片</span>`}
+                        ${isRealImage ? `<img src="${item.pic}" loading="lazy" decoding="async">` : `<span>📸 暫無相片</span>`}
                     </div>
                     <div class="goods-details">
                         <div>
@@ -2951,7 +2949,7 @@
         function handleImageUpload(e) {
             const file = e.target.files[0]; if (!file) return;
             const reader = new FileReader();
-            reader.onload = ev => compressImage(ev.target.result, 500, 0.7).then(c => {
+            reader.onload = ev => compressImage(ev.target.result, 360, 0.62).then(c => {
                 document.getElementById('form-pic').value = c;
                 document.getElementById('pic-preview').innerHTML = `<img src="${c}">`;
             });
