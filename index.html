@@ -2125,13 +2125,13 @@
             } catch (e) { console.error("雲端儲存失敗:", e); }
         }
 
-        function saveData() {
+        function saveData(preserveScroll = false) {
             if (userRole !== 'admin') return;
             localStorage.setItem('gb_Data', JSON.stringify(goodsList));
             pushToCloud();
-            render();
+            render(preserveScroll);
         }
-
+        
         function getVisibleGoodsBase() {
             if (userRole === 'admin') return goodsList;
             return goodsList.filter(item => (item.buyer || '').trim().toLowerCase() === loggedInBuyer.toLowerCase());
@@ -2175,141 +2175,142 @@
         let currentFilteredList = [];
         let isLoadingMore = false;
 
-        function render() {
+        function render(preserveScroll = false) {
+            const savedScrollY = preserveScroll ? window.scrollY : 0;
+            const prevVisibleCount = preserveScroll ? visibleCount : 0;
+
             const baseList = getVisibleGoodsBase();
             const activeGoods = baseList.filter(item => item.status !== '完成');
             const totalAll = activeGoods.length;
 
-            let statusCounts = { '待發貨': 0, '已發貨': 0, '現貨': 0, '完成': 0 };
-            baseList.forEach(item => {
-                if (statusCounts.hasOwnProperty(item.status)) statusCounts[item.status]++;
-            });
+            // 1. 狀態篩選列
+            const counts = {
+                all: totalAll,
+                '待發貨': baseList.filter(i => i.status === '待發貨').length,
+                '已發貨': baseList.filter(i => i.status === '已發貨').length,
+                '現貨': baseList.filter(i => i.status === '現貨').length,
+                '完成': baseList.filter(i => i.status === '完成').length
+            };
+            const statuses = [
+                { key: 'all', label: `全部 (${counts.all})` },
+                { key: '待發貨', label: `待發貨 (${counts['待發貨']})` },
+                { key: '已發貨', label: `已發貨 (${counts['已發貨']})` },
+                { key: '現貨', label: `現貨 (${counts['現貨']})` },
+                { key: '完成', label: `完成 (${counts['完成']})` }
+            ];
+            document.getElementById('status-filters').innerHTML = statuses.map(s =>
+                `<button type="button" class="filter-btn ${currentStatusFilter === s.key ? 'active' : ''}" onclick="filterStatus('${s.key}')">${s.label}</button>`
+            ).join('');
 
-            const statusContainer = document.getElementById('status-filters');
-            let statusHTML = `<button class="filter-btn ${currentStatusFilter === 'all' ? 'active' : ''}" onclick="filterStatus('all')">全部 (${totalAll})</button>`;
-            ['現貨', '已發貨', '待發貨', '完成'].forEach(st => {
-                const c = statusCounts[st] || 0;
-                statusHTML += `<button class="filter-btn ${currentStatusFilter === st ? 'active' : ''}" onclick="filterStatus('${st}')">${st}${c > 0 ? ` (${c})` : ''}</button>`;
-            });
-            statusContainer.innerHTML = statusHTML;
-
-            const buyerFilterEl = document.getElementById('buyer-filters');
-            const currentStatusTotal = currentStatusFilter === 'all' ? totalAll : (statusCounts[currentStatusFilter] || 0);
-
-            if (userRole === 'admin') {
-                const buyerCounts = {};
-                const allBuyersSet = new Set();
-
-                goodsList.forEach(item => {
-                    const bName = (item.buyer || '未指定').trim();
-                    allBuyersSet.add(bName);
-                    const matchStatus = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
-                    if (matchStatus) {
-                        buyerCounts[bName] = (buyerCounts[bName] || 0) + 1;
-                    }
-                });
-                Object.keys(buyerPhones).forEach(bName => {
-                    if (bName && bName.trim()) allBuyersSet.add(bName.trim());
-                });
-
-                const datalist = document.getElementById('buyer-datalist');
-                if (datalist) datalist.innerHTML = [...allBuyersSet].map(b => `<option value="${b}">`).join('');
-                
-                const seriesSet = new Set();
-                goodsList.forEach(item => {
-                    if (item.series && item.series.trim()) seriesSet.add(item.series.trim());
-                });
-                const seriesDatalist = document.getElementById('series-datalist');
-                if (seriesDatalist) seriesDatalist.innerHTML = [...seriesSet].map(s => `<option value="${s}">`).join('');
-
-                let buyerHTML = `
-                    <button class="filter-btn ${currentBuyerFilter === 'all' ? 'active' : ''}" onclick="filterBuyer('all')">
-                        <div class="buyer-circle-wrapper">👥</div>
-                        <div class="buyer-circle-text">全部(${currentStatusTotal})</div>
-                    </button>
-                `;
-
-                Object.keys(buyerCounts).sort((a, b) => buyerCounts[b] - buyerCounts[a]).forEach(bName => {
-                    const cnt = buyerCounts[bName];
-                    const initial = bName.replace(/^@/, '').charAt(0).toUpperCase() || '客';
-                    buyerHTML += `
-                        <button class="filter-btn ${currentBuyerFilter === bName ? 'active' : ''}" onclick="filterBuyer('${bName.replace(/'/g, "\\'")}')">
-                            <div class="buyer-circle-wrapper">${initial}</div>
-                            <div class="buyer-circle-text">${bName}(${cnt})</div>
-                        </button>
-                    `;
-                });
-                buyerFilterEl.innerHTML = buyerHTML;
-            } else {
-                const platCounts = {};
-                baseList.forEach(item => {
-                    const matchStatus = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
-                    if (matchStatus) {
-                        const pKey = item.platform || '其他';
-                        platCounts[pKey] = (platCounts[pKey] || 0) + 1;
-                    }
-                });
-
-                let platHTML = `
-                    <button class="filter-btn ${currentPlatformFilter === 'all' ? 'active' : ''}" onclick="filterPlatform('all')">
-                        <div class="buyer-circle-wrapper">📦</div>
-                        <div class="buyer-circle-text">全部(${currentStatusTotal})</div>
-                    </button>
-                `;
-
-                Object.keys(platCounts).sort((a, b) => platCounts[b] - platCounts[a]).forEach(pId => {
-                    const cnt = platCounts[pId];
-                    const platSetting = platformSettings.find(p => p.id === pId);
-                    const platName = (platSetting && platSetting.name) ? platSetting.name : pId;
-                    const fallbackIcon = (pId === '其他' || platName === '其他') ? '🧸' : platName.charAt(0);
-                    const iconInner = (platSetting && platSetting.pic)
-                        ? `<img src="${platSetting.pic}" style="width:100%;height:100%;object-fit:cover;display:block;">`
-                        : fallbackIcon;
-                    platHTML += `
-                        <button class="filter-btn ${currentPlatformFilter === pId ? 'active' : ''}" onclick="filterPlatform('${pId.replace(/'/g, "\\'")}')">
-                            <div class="buyer-circle-wrapper">${iconInner}</div>
-                            <div class="buyer-circle-text">${platName}(${cnt})</div>
-                        </button>
-                    `;
-                });
-                buyerFilterEl.innerHTML = platHTML;
+            // 2. 更新新增表單嘅團員與系列 Datalist
+            const allBuyersSet = new Set([
+                ...goodsList.map(g => (g.buyer || '').trim()).filter(Boolean),
+                ...Object.keys(buyerPhones).map(b => b.trim()).filter(Boolean)
+            ]);
+            const buyerDatalist = document.getElementById('buyer-datalist');
+            if (buyerDatalist) {
+                buyerDatalist.innerHTML = [...allBuyersSet].sort().map(b => `<option value="${b.replace(/"/g, '&quot;')}">`).join('');
+            }
+            const allSeriesSet = new Set(goodsList.map(g => (g.series || '').trim()).filter(Boolean));
+            const seriesDatalist = document.getElementById('series-datalist');
+            if (seriesDatalist) {
+                seriesDatalist.innerHTML = [...allSeriesSet].sort().map(s => `<option value="${s.replace(/"/g, '&quot;')}">`).join('');
             }
 
+            // 3. 團員圓圈篩選列（團長版顯示團員頭像，團員版顯示角色分類或隱藏）
+            const buyerFiltersEl = document.getElementById('buyer-filters');
+            if (userRole === 'admin') {
+                const statusScopedGoods = baseList.filter(item => {
+                    if (currentStatusFilter === 'all') return item.status !== '完成';
+                    return item.status === currentStatusFilter;
+                });
+
+                const buyerCounts = {};
+                statusScopedGoods.forEach(item => {
+                    const b = (item.buyer || '未指定').trim();
+                    buyerCounts[b] = (buyerCounts[b] || 0) + 1;
+                });
+
+                const buyerNames = Object.keys(buyerCounts).sort();
+                let buyerHTML = `
+                    <button type="button" class="filter-btn ${currentBuyerFilter === 'all' ? 'active' : ''}" onclick="filterBuyer('all')">
+                        <div class="buyer-circle-wrapper">全</div>
+                        <div class="buyer-circle-text">全部(${statusScopedGoods.length})</div>
+                    </button>
+                `;
+                buyerNames.forEach(b => {
+                    const safeB = b.replace(/'/g, "\\'");
+                    const initial = b.slice(0, 2);
+                    buyerHTML += `
+                        <button type="button" class="filter-btn ${currentBuyerFilter === b ? 'active' : ''}" onclick="filterBuyer('${safeB}')">
+                            <div class="buyer-circle-wrapper">${initial}</div>
+                            <div class="buyer-circle-text">${b}(${buyerCounts[b]})</div>
+                        </button>
+                    `;
+                });
+                buyerFiltersEl.innerHTML = buyerHTML;
+            } else {
+                buyerFiltersEl.innerHTML = '';
+            }
+
+            // 4. 更新頂部 3 格儀表板統計
             calculateStats();
 
-            const balCard = document.getElementById('balance-stat-card');
-            if (isBalanceFilterActive) {
-                balCard.classList.add('highlight-stat');
-                balCard.style.border = '1px solid var(--primary-color)';
-            } else {
-                balCard.classList.remove('highlight-stat');
-                balCard.style.border = '1px solid #fdfdfd';
-            }
+            // 5. 過濾條件（狀態、團員、待付款快捷篩選、關鍵字搜尋）
+            const kw = currentSearchKeyword.trim().toLowerCase();
+            const filteredList = baseList.filter(item => {
+                if (currentStatusFilter === 'all') {
+                    if (item.status === '完成') return false;
+                } else {
+                    if (item.status !== currentStatusFilter) return false;
+                }
 
-            let filteredList = baseList.filter(item => {
-                const statusMatch = currentStatusFilter === 'all' ? (item.status !== '完成') : (item.status === currentStatusFilter);
-                const buyerMatch = (userRole !== 'admin' || currentBuyerFilter === 'all') ? true : ((item.buyer || '未指定').trim() === currentBuyerFilter);
-                const platformMatch = (userRole === 'admin' || currentPlatformFilter === 'all') ? true : ((item.platform || '其他') === currentPlatformFilter);
-                const balanceMatch = isBalanceFilterActive
-                    ? (!item.fullpaid && ((item.total !== undefined ? Number(item.total) : (Number(item.paid || 0) + Number(item.balance || 0))) > 0) && item.status !== '完成')
-                    : true;
+                if (userRole === 'admin' && currentBuyerFilter !== 'all') {
+                    if ((item.buyer || '未指定').trim() !== currentBuyerFilter) return false;
+                }
 
-                const kw = currentSearchKeyword.trim().toLowerCase();
-                const fullName = `${item.series || ''} ${item.item || ''}`.toLowerCase();
-                const searchMatch = !kw || fullName.includes(kw);
+                if (isBalanceFilterActive) {
+                    if (item.fullpaid || item.status === '完成') return false;
+                    const { due } = getInvoiceItemNumbers(item);
+                    if (due <= 0) return false;
+                }
 
-                return statusMatch && buyerMatch && platformMatch && balanceMatch && searchMatch;
+                if (kw) {
+                    const haystack = [
+                        item.buyer,
+                        item.series,
+                        item.item,
+                        item.remarks,
+                        item.arrived,
+                        item.date,
+                        item.status
+                    ].filter(Boolean).join(' ').toLowerCase();
+                    if (!haystack.includes(kw)) return false;
+                }
+
+                return true;
             });
 
+            // 6. 排序邏輯
             filteredList.sort((a, b) => {
-                if (currentSortMode.startsWith('arrived')) {
-                    let tA = parseArrivalDate(a.arrived), tB = parseArrivalDate(b.arrived);
-                    if (tA === null) return 1; if (tB === null) return -1;
-                    return currentSortMode === 'arrived_desc' ? tA - tB : tB - tA;
-                } else {
-                    let dA = a.date ? new Date(a.date).getTime() : 0, dB = b.date ? new Date(b.date).getTime() : 0;
-                    return currentSortMode === 'order_desc' ? dB - dA : dA - dB;
+                if (currentSortMode === 'order_desc') {
+                    const da = a.date ? new Date(a.date).getTime() : 0;
+                    const db = b.date ? new Date(b.date).getTime() : 0;
+                    return db - da;
+                } else if (currentSortMode === 'order_asc') {
+                    const da = a.date ? new Date(a.date).getTime() : Number.MAX_SAFE_INTEGER;
+                    const db = b.date ? new Date(b.date).getTime() : Number.MAX_SAFE_INTEGER;
+                    return da - db;
+                } else if (currentSortMode === 'arrived_desc') {
+                    const ta = parseArrivalDate(a.arrived) || Number.MAX_SAFE_INTEGER;
+                    const tb = parseArrivalDate(b.arrived) || Number.MAX_SAFE_INTEGER;
+                    return ta - tb;
+                } else if (currentSortMode === 'arrived_asc') {
+                    const ta = parseArrivalDate(a.arrived) || 0;
+                    const tb = parseArrivalDate(b.arrived) || 0;
+                    return tb - ta;
                 }
+                return 0;
             });
 
             currentFilteredList = filteredList;
@@ -2327,10 +2328,30 @@
                 return;
             }
 
-            appendNextBatch();
-            updateFilterMask();
-        }
+            if (preserveScroll && prevVisibleCount > PAGE_SIZE) {
+                const targetCount = Math.min(prevVisibleCount, currentFilteredList.length);
+                const fragment = document.createDocumentFragment();
+                currentFilteredList.slice(0, targetCount).forEach(item => {
+                    fragment.appendChild(createGoodsCardElement(item));
+                });
+                container.appendChild(fragment);
+                visibleCount = targetCount;
 
+                if (sentinel) {
+                    sentinel.style.display = visibleCount < currentFilteredList.length ? 'block' : 'none';
+                }
+            } else {
+                appendNextBatch();
+            }
+
+            updateFilterMask();
+
+            if (preserveScroll) {
+                requestAnimationFrame(() => {
+                    window.scrollTo(0, savedScrollY);
+                });
+            }
+        }
         function appendNextBatch() {
             const container = document.getElementById('goods-container');
             const sentinel = document.getElementById('scroll-sentinel');
@@ -2713,7 +2734,7 @@
             const flow = ['待發貨', '已發貨', '現貨', '完成'];
             const nextIdx = (flow.indexOf(goodsList[index].status) + 1) % flow.length;
             goodsList[index].status = flow[nextIdx];
-            saveData();
+            saveData(true);
         }
 
         function getTodayLocalStr() {
@@ -2848,8 +2869,9 @@
             };
 
             const copyIdx = document.getElementById('copy-index').value;
+            const isEditingExisting = (index !== '');
 
-            if (index !== '') {
+            if (isEditingExisting) {
                 goodsList[index] = itemData;
             } else if (copyIdx !== '') {
                 goodsList.splice(parseInt(copyIdx, 10), 0, itemData);
@@ -2857,8 +2879,8 @@
                 goodsList.unshift(itemData);
             }
 
-            saveData();
             closeModal();
+            saveData(isEditingExisting);
         }
 
         function duplicateGoods(index) {
