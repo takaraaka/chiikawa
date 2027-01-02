@@ -852,22 +852,20 @@
         .action-btn.edit { color: #4a90e2; }
         .action-btn.delete { color: #e24a4a; }
 
-        /* ===== 團長版 5 格上下排列精緻底欄 ===== */
+                /* ===== 團長版 5 格上下排列精緻底欄 ===== */
         .bottom-bar {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: var(--bg-color); /* 改用同 body 一致嘅 #faf6f7，徹底消除兩截色 */
             border-top: 1px solid var(--border-color);
-            box-shadow: 0 -4px 16px rgba(216, 92, 128, 0.10);
+            box-shadow: 0 -4px 16px rgba(216, 92, 128, 0.08);
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             align-items: center;
             z-index: 9999;
-            padding: 6px 4px max(8px, env(safe-area-inset-bottom));
+            padding: 8px 4px max(8px, env(safe-area-inset-bottom));
         }
 
         .nav-bar-item {
