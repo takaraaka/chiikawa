@@ -4165,9 +4165,9 @@
              if (due <= 0) {
                  amountTag = `已付款 (${sym}${formatPrice(total)})`;
              } else if (paid > 0) {
-                 amountTag = `補 ${sym}${formatPrice(due)}`;
+                 amountTag = `｜補 ${sym}${formatPrice(due)}`;
              } else {
-                 amountTag = `共 ${sym}${formatPrice(due)}`;
+                 amountTag = `｜共 ${sym}${formatPrice(due)}`;
              }
 
              return `${i + 1}. ${title} ${amountTag}`;
