@@ -2259,7 +2259,42 @@
                 });
                 buyerFiltersEl.innerHTML = buyerHTML;
             } else {
-                buyerFiltersEl.innerHTML = '';
+                const statusScopedGoods = baseList.filter(item => {
+                    if (currentStatusFilter === 'all') return item.status !== '完成';
+                    return item.status === currentStatusFilter;
+                });
+
+                const platCounts = {};
+                let totalPlatQty = 0;
+                statusScopedGoods.forEach(item => {
+                    const qty = getItemQty(item);
+                    totalPlatQty += qty;
+                    const platId = item.platform || '其他';
+                    platCounts[platId] = (platCounts[platId] || 0) + qty;
+                });
+
+                const platIds = Object.keys(platCounts).sort((a, b) => platCounts[b] - platCounts[a]);
+                let platHTML = `
+                    <button type="button" class="filter-btn ${currentPlatformFilter === 'all' ? 'active' : ''}" onclick="filterPlatform('all')">
+                        <div class="buyer-circle-wrapper">全</div>
+                        <div class="buyer-circle-text">全部(${totalPlatQty})</div>
+                    </button>
+                `;
+                platIds.forEach(pId => {
+                    const pSetting = platformSettings.find(p => p.id === pId);
+                    const pName = (pSetting && pSetting.name) ? pSetting.name : pId;
+                    const safePid = pId.replace(/'/g, "\\'");
+                    const circleInner = (pSetting && pSetting.pic)
+                        ? `<img src="${pSetting.pic}" style="width:100%; height:100%; object-fit:cover;">`
+                        : pName.slice(0, 2);
+                    platHTML += `
+                        <button type="button" class="filter-btn ${currentPlatformFilter === pId ? 'active' : ''}" onclick="filterPlatform('${safePid}')">
+                            <div class="buyer-circle-wrapper">${circleInner}</div>
+                            <div class="buyer-circle-text">${pName}(${platCounts[pId]})</div>
+                        </button>
+                    `;
+                });
+                buyerFiltersEl.innerHTML = platHTML;
             }
 
             // 4. 更新頂部 3 格儀表板統計
@@ -2276,6 +2311,10 @@
 
                 if (userRole === 'admin' && currentBuyerFilter !== 'all') {
                     if ((item.buyer || '未指定').trim() !== currentBuyerFilter) return false;
+                }
+
+                if (userRole === 'buyer' && currentPlatformFilter !== 'all') {
+                    if ((item.platform || '其他') !== currentPlatformFilter) return false;
                 }
 
                 if (isBalanceFilterActive) {
