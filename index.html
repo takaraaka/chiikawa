@@ -4174,7 +4174,7 @@
          });
 
         const customTitle = (document.getElementById('inv-custom-title')?.value || '').trim() || `${buyer} 拼團收款單`;
-        let msg = `${buyer}｜${customTitle}🧾\n` + lines.join('\n') + `\n\n💖 本次付款合計：${invSummary.code} ${invSummary.symbol}${formatPrice(invSummary.amount)}`;
+        let msg = `${buyer}｜${customTitle}\n` + lines.join('\n') + `\n\n💖 本次付款合計：${invSummary.code} ${invSummary.symbol}${formatPrice(invSummary.amount)}`;
             if (paymentInfo.fpsPhone) msg += `\n• FPS：${paymentInfo.fpsPhone}`;
             if (paymentInfo.alipayPhone) msg += `\n• AlipayHK：${paymentInfo.alipayPhone}`;
             if (paymentInfo.paymeLink) msg += `\n• PayMe：${paymentInfo.paymeLink}`;
