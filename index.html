@@ -1382,9 +1382,9 @@
             <div>
                 <div class="filter-row-container">
                     <div class="filter-row" id="buyer-filters"></div>
-                    <div style="display: flex; flex-direction: column; align-items: stretch; gap: 5px; flex-shrink: 0; margin-left: 6px; margin-bottom: 4px;">
-                        <select class="sort-select admin-only admin-only-hidden" id="admin-buyer-select" onchange="filterBuyer(this.value)" style="margin: 0; width: 100%;"></select>
-                        <select class="sort-select" id="sort-select" onchange="changeSortMode(this.value)" style="margin: 0; width: 100%;">
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; margin-left: 6px; margin-bottom: 6px;">
+                        <select class="sort-select admin-only admin-only-hidden" id="admin-buyer-select" onchange="filterBuyer(this.value)" style="margin: 0; width: auto;"></select>
+                        <select class="sort-select" id="sort-select" onchange="changeSortMode(this.value)" style="margin: 0; width: auto;">
                             <option value="order_desc">最新下單</option>
                             <option value="order_asc">最舊下單</option>
                             <option value="arrived_desc">最早到貨</option>
