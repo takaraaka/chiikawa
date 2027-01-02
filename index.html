@@ -2226,9 +2226,12 @@
                 });
 
                 const buyerCounts = {};
+                let totalScopedQty = 0;
                 statusScopedGoods.forEach(item => {
+                    const qty = getItemQty(item);
+                    totalScopedQty += qty;
                     const b = (item.buyer || '未指定').trim();
-                    buyerCounts[b] = (buyerCounts[b] || 0) + 1;
+                    buyerCounts[b] = (buyerCounts[b] || 0) + qty;
                 });
 
                 const buyerNames = Object.keys(buyerCounts).sort((a, b) => {
@@ -2238,7 +2241,7 @@
                 let buyerHTML = `
                     <button type="button" class="filter-btn ${currentBuyerFilter === 'all' ? 'active' : ''}" onclick="filterBuyer('all')">
                         <div class="buyer-circle-wrapper">全</div>
-                        <div class="buyer-circle-text">全部(${statusScopedGoods.length})</div>
+                        <div class="buyer-circle-text">全部(${totalScopedQty})</div>
                     </button>
                 `;
                 buyerNames.forEach(b => {
