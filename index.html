@@ -1382,12 +1382,15 @@
             <div>
                 <div class="filter-row-container">
                     <div class="filter-row" id="buyer-filters"></div>
-                    <select class="sort-select" id="sort-select" onchange="changeSortMode(this.value)">
-                        <option value="order_desc">最新下單</option>
-                        <option value="order_asc">最舊下單</option>
-                        <option value="arrived_desc">最早到貨</option>
-                        <option value="arrived_asc">最遲到貨</option>
-                    </select>
+                    <div style="display: flex; flex-direction: column; align-items: stretch; gap: 5px; flex-shrink: 0; margin-left: 6px; margin-bottom: 4px;">
+                        <select class="sort-select admin-only admin-only-hidden" id="admin-buyer-select" onchange="filterBuyer(this.value)" style="margin: 0; width: 100%;"></select>
+                        <select class="sort-select" id="sort-select" onchange="changeSortMode(this.value)" style="margin: 0; width: 100%;">
+                            <option value="order_desc">最新下單</option>
+                            <option value="order_asc">最舊下單</option>
+                            <option value="arrived_desc">最早到貨</option>
+                            <option value="arrived_asc">最遲到貨</option>
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2227,95 +2230,84 @@
                 seriesDatalist.innerHTML = [...allSeriesSet].sort().map(s => `<option value="${s.replace(/"/g, '&quot;')}">`).join('');
             }
 
-            // 3. 團員圓圈篩選列（團長版顯示團員頭像，團員版顯示角色分類或隱藏）
+            // 3. 購買平台圓圈篩選列（團長與團員版統一）＋ 團長版團員下拉選單
             const buyerFiltersEl = document.getElementById('buyer-filters');
+
+            // (A) 團長版：更新右側「團員下拉選單」選項與件數
             if (userRole === 'admin') {
-                const statusScopedGoods = baseList.filter(item => {
-                    if (currentStatusFilter === 'all') return item.status !== '完成';
-                    return item.status === currentStatusFilter;
-                });
+                const buyerSelectEl = document.getElementById('admin-buyer-select');
+                if (buyerSelectEl) {
+                    const buyerScopedGoods = baseList.filter(item => {
+                        if (currentStatusFilter === 'all') return item.status !== '完成';
+                        return item.status === currentStatusFilter;
+                    });
+                    const buyerCounts = {};
+                    buyerScopedGoods.forEach(item => {
+                        const b = (item.buyer || '未指定').trim();
+                        buyerCounts[b] = (buyerCounts[b] || 0) + getItemQty(item);
+                    });
+                    const buyerNames = Object.keys(buyerCounts).sort((a, b) => {
+                        const diff = buyerCounts[b] - buyerCounts[a];
+                        return diff !== 0 ? diff : a.localeCompare(b);
+                    });
+                    if (currentBuyerFilter !== 'all' && !buyerNames.includes(currentBuyerFilter)) {
+                        buyerNames.unshift(currentBuyerFilter);
+                    }
+                    let optHTML = `<option value="all">全部團員</option>`;
+                    buyerNames.forEach(b => {
+                        const cnt = buyerCounts[b] || 0;
+                        optHTML += `<option value="${b.replace(/"/g, '&quot;')}">${b} (${cnt})</option>`;
+                    });
+                    buyerSelectEl.innerHTML = optHTML;
+                    buyerSelectEl.value = currentBuyerFilter;
+                }
+            }
 
-                const buyerCounts = {};
-                let totalScopedQty = 0;
-                statusScopedGoods.forEach(item => {
-                    const qty = getItemQty(item);
-                    totalScopedQty += qty;
-                    const b = (item.buyer || '未指定').trim();
-                    buyerCounts[b] = (buyerCounts[b] || 0) + qty;
-                });
+            // (B) 統一繪製「購買平台波波」（團長版有揀團員時，平台件數自動跟隨該團員）
+            const statusScopedGoods = statusCountList.filter(item => {
+                if (currentStatusFilter === 'all') return item.status !== '完成';
+                return item.status === currentStatusFilter;
+            });
 
-                const buyerNames = Object.keys(buyerCounts).sort((a, b) => {
-                    const diff = buyerCounts[b] - buyerCounts[a];
-                    return diff !== 0 ? diff : a.localeCompare(b);
-                });
-                let buyerHTML = `
-                    <button type="button" class="filter-btn ${currentBuyerFilter === 'all' ? 'active' : ''}" onclick="filterBuyer('all')">
-                        <div class="buyer-circle-wrapper">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="9" cy="7" r="4"></circle>
-                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                            </svg>
-                        </div>
-                        <div class="buyer-circle-text">全部</div>
+            const platCounts = {};
+            let totalPlatQty = 0;
+            statusScopedGoods.forEach(item => {
+                const qty = getItemQty(item);
+                totalPlatQty += qty;
+                const platId = item.platform || '其他';
+                platCounts[platId] = (platCounts[platId] || 0) + qty;
+            });
+
+            const platIds = Object.keys(platCounts).sort((a, b) => platCounts[b] - platCounts[a]);
+            const allCircleLabel = userRole === 'admin' ? '全部' : `全部(${totalPlatQty})`;
+            let platHTML = `
+                <button type="button" class="filter-btn ${currentPlatformFilter === 'all' ? 'active' : ''}" onclick="filterPlatform('all')">
+                    <div class="buyer-circle-wrapper">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                        </svg>
+                    </div>
+                    <div class="buyer-circle-text">${allCircleLabel}</div>
+                </button>
+            `;
+            platIds.forEach(pId => {
+                const pSetting = platformSettings.find(p => p.id === pId);
+                const pName = (pSetting && pSetting.name) ? pSetting.name : pId;
+                const safePid = pId.replace(/'/g, "\\'");
+                const circleInner = (pSetting && pSetting.pic)
+                    ? `<img src="${pSetting.pic}" style="width:100%; height:100%; object-fit:cover;">`
+                    : pName.slice(0, 2);
+                platHTML += `
+                    <button type="button" class="filter-btn ${currentPlatformFilter === pId ? 'active' : ''}" onclick="filterPlatform('${safePid}')">
+                        <div class="buyer-circle-wrapper">${circleInner}</div>
+                        <div class="buyer-circle-text">${pName}(${platCounts[pId]})</div>
                     </button>
                 `;
-                buyerNames.forEach(b => {
-                    const safeB = b.replace(/'/g, "\\'");
-                    const initial = b.slice(0, 2);
-                    buyerHTML += `
-                        <button type="button" class="filter-btn ${currentBuyerFilter === b ? 'active' : ''}" onclick="filterBuyer('${safeB}')">
-                            <div class="buyer-circle-wrapper">${initial}</div>
-                            <div class="buyer-circle-text">${b}(${buyerCounts[b]})</div>
-                        </button>
-                    `;
-                });
-                buyerFiltersEl.innerHTML = buyerHTML;
-            } else {
-                const statusScopedGoods = baseList.filter(item => {
-                    if (currentStatusFilter === 'all') return item.status !== '完成';
-                    return item.status === currentStatusFilter;
-                });
-
-                const platCounts = {};
-                let totalPlatQty = 0;
-                statusScopedGoods.forEach(item => {
-                    const qty = getItemQty(item);
-                    totalPlatQty += qty;
-                    const platId = item.platform || '其他';
-                    platCounts[platId] = (platCounts[platId] || 0) + qty;
-                });
-
-                const platIds = Object.keys(platCounts).sort((a, b) => platCounts[b] - platCounts[a]);
-                let platHTML = `
-                    <button type="button" class="filter-btn ${currentPlatformFilter === 'all' ? 'active' : ''}" onclick="filterPlatform('all')">
-                        <div class="buyer-circle-wrapper">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                            </svg>
-                        </div>
-                        <div class="buyer-circle-text">全部(${totalPlatQty})</div>
-                    </button>
-                `;
-                platIds.forEach(pId => {
-                    const pSetting = platformSettings.find(p => p.id === pId);
-                    const pName = (pSetting && pSetting.name) ? pSetting.name : pId;
-                    const safePid = pId.replace(/'/g, "\\'");
-                    const circleInner = (pSetting && pSetting.pic)
-                        ? `<img src="${pSetting.pic}" style="width:100%; height:100%; object-fit:cover;">`
-                        : pName.slice(0, 2);
-                    platHTML += `
-                        <button type="button" class="filter-btn ${currentPlatformFilter === pId ? 'active' : ''}" onclick="filterPlatform('${safePid}')">
-                            <div class="buyer-circle-wrapper">${circleInner}</div>
-                            <div class="buyer-circle-text">${pName}(${platCounts[pId]})</div>
-                        </button>
-                    `;
-                });
-                buyerFiltersEl.innerHTML = platHTML;
+            });
+            buyerFiltersEl.innerHTML = platHTML;
             }
 
             // 4. 更新頂部 3 格儀表板統計
@@ -2334,7 +2326,7 @@
                     if ((item.buyer || '未指定').trim() !== currentBuyerFilter) return false;
                 }
 
-                if (userRole === 'buyer' && currentPlatformFilter !== 'all') {
+                if (currentPlatformFilter !== 'all') {
                     if ((item.platform || '其他') !== currentPlatformFilter) return false;
                 }
 
