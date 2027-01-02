@@ -1452,9 +1452,13 @@
                         <input type="text" id="form-series" class="form-control" list="series-datalist" placeholder="">
                         <datalist id="series-datalist"></datalist>
                     </div>
-                    <div class="form-group" style="flex: 7;">
+                    <div class="form-group" style="flex: 5.5;">
                         <label>產品 *</label>
                         <input type="text" id="form-item" class="form-control" placeholder="例如: 掛件" required>
+                    </div>
+                    <div class="form-group" style="flex: 1.5;">
+                        <label>件數</label>
+                        <input type="number" id="form-qty" class="form-control" min="1" placeholder="1" style="padding: 6px 4px; text-align: center;">
                     </div>
                 </div>
 
@@ -2142,10 +2146,11 @@
             let readyCount = 0, pendingCount = 0;
 
             baseList.forEach(item => {
+                const qty = getItemQty(item);
                 if (item.status === '現貨') {
-                    readyCount++;
+                    readyCount += qty;
                 } else if (item.status === '待發貨' || item.status === '已發貨') {
-                    pendingCount++;
+                    pendingCount += qty;
                 }
             });
 
@@ -2476,9 +2481,10 @@
                 </div>
             `;
 
+            const itemNameWithQty = formatItemDisplayName(item);
             const displayTitle = (item.series && item.series.trim() !== '')
-                ? `[${item.series.trim()}] ${item.item}`
-                : item.item;
+                ? `[${item.series.trim()}] ${itemNameWithQty}`
+                : itemNameWithQty;
 
             card.innerHTML = `
                 <div class="goods-header">
@@ -2641,9 +2647,8 @@
             let rowsHTML = '';
 
             newOrders.forEach(o => {
-                const title = (o.series && o.series.trim() !== '')
-                    ? `[${o.series.trim()}] ${o.item}`
-                    : (o.item || '未命名商品');
+                const itemNameWithQty = formatItemDisplayName(o);
+                const title = (o.series && o.series.trim() !== '') ? `[${o.series.trim()}] ${itemNameWithQty}` : itemNameWithQty;
                 const price = o.total !== undefined ? Number(o.total) : (Number(o.paid || 0) + Number(o.balance || 0));
                 const sym = getCurrencySymbol(o);
                 rowsHTML += `
@@ -2654,9 +2659,8 @@
             });
 
             statusChangedOrders.forEach(({ order: o, oldStatus, newStatus }) => {
-                const title = (o.series && o.series.trim() !== '')
-                    ? `[${o.series.trim()}] ${o.item}`
-                    : (o.item || '未命名商品');
+                const itemNameWithQty = formatItemDisplayName(o);
+                const title = (o.series && o.series.trim() !== '') ? `[${o.series.trim()}] ${itemNameWithQty}` : itemNameWithQty;
                 rowsHTML += `
                     <div class="new-item-row" style="align-items: center;">
                         <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">• ${title}</span>
@@ -2740,6 +2744,7 @@
                 document.getElementById('form-buyer').value = item.buyer || '';
                 document.getElementById('form-series').value = item.series || '';
                 document.getElementById('form-item').value = isDup ? `${item.item} (Copy)` : item.item;
+                document.getElementById('form-qty').value = (item.qty && Number(item.qty) > 1) ? Number(item.qty) : '';
                 selectedFormIPs = Array.isArray(item.ip) ? [...item.ip] : [];
                 updateFormIPClasses();
                 document.getElementById('form-status').value = item.status;
@@ -2812,6 +2817,9 @@
             const m = document.getElementById('form-arrived-month').value.trim();
             const combined = (y || m) ? `${y ? y + '年' : ''}${m ? m + '月' : ''}` : '';
 
+            const qtyRaw = parseInt(document.getElementById('form-qty').value, 10);
+            const qtyVal = (!isNaN(qtyRaw) && qtyRaw > 0) ? qtyRaw : 1;
+
             const paidAmt = parseFloat(document.getElementById('form-paid').value) || 0;
             const balAmt = parseFloat(document.getElementById('form-balance').value) || 0;
             const totalRaw = parseFloat(document.getElementById('form-total').value);
@@ -2821,6 +2829,7 @@
                 buyer: document.getElementById('form-buyer').value.trim(),
                 series: document.getElementById('form-series').value.trim(),
                 item: document.getElementById('form-item').value.trim(),
+                qty: qtyVal,
                 ip: [...selectedFormIPs],
                 status: document.getElementById('form-status').value,
                 date: document.getElementById('form-date').value,
@@ -2828,9 +2837,9 @@
                 total: totalAmt,
                 paid: paidAmt,
                 currency: document.getElementById('form-is-rmb').checked ? 'RMB' : 'HKD',
-                 balance: balAmt,
-                 balanceCurrency: document.getElementById('form-is-rmb').checked ? 'RMB' : 'HKD',
-                 platform: document.getElementById('form-platform').value,
+                balance: balAmt,
+                balanceCurrency: document.getElementById('form-is-rmb').checked ? 'RMB' : 'HKD',
+                platform: document.getElementById('form-platform').value,
                 fullpaid: document.getElementById('form-fullpaid').checked,
                 payDate: document.getElementById('payDate').value,
                 payPlatform: document.getElementById('payPlatform').value,
@@ -3541,6 +3550,23 @@
         function formatPrice(val) {
             return Number(val || 0).toFixed(1).replace(/\.0$/, '');
         }
+
+        function getItemQty(item) {
+            const q = parseInt(item && item.qty, 10);
+            return (!isNaN(q) && q > 0) ? q : 1;
+        }
+
+        function formatItemDisplayName(item) {
+            const baseName = (item && item.item ? item.item : '未命名商品').trim();
+            const qty = getItemQty(item);
+            if (qty > 1) {
+                const qtyLabel = `(${qty}件)`;
+                if (!baseName.includes(qtyLabel)) {
+                    return `${baseName} ${qtyLabel}`;
+                }
+            }
+            return baseName;
+        }
         
         const RMB_EXCHANGE_RATE = 1.17;
 
@@ -3633,7 +3659,8 @@
             listEl.innerHTML = orders.map((item, idx) => {
                 const { total, paid, due } = getInvoiceItemNumbers(item);
                 const sym = getCurrencySymbol(item);
-                 const title = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
+                const itemNameWithQty = formatItemDisplayName(item);
+                const title = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${itemNameWithQty}` : itemNameWithQty;
                 return `
                     <label class="invoice-chk-row">
                         <input type="checkbox" class="inv-order-chk" value="${idx}" checked>
@@ -3798,10 +3825,11 @@
             ctx.font = '13px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
             ctx.fillText(datePart, headerSideX, 80);
 
+            const totalQtyCount = items.reduce((sum, it) => sum + getItemQty(it), 0);
             const datePartW = ctx.measureText(datePart).width;
             ctx.fillStyle = '#4a3e41';
             ctx.font = 'bold 14.5px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif';
-            ctx.fillText(`共 ${items.length} 件`, headerSideX + datePartW, 80);
+            ctx.fillText(`共 ${totalQtyCount} 件`, headerSideX + datePartW, 80);
 
             
             drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 16);
@@ -3851,7 +3879,8 @@
                 ctx.textAlign = 'center';
 
                 // (1) 頂欄：左邊細字下單日期 (D/M)（上邊距與左邊距視覺對稱約 9px）＋ 右邊靠右對齊商品名
-                const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${item.item}` : (item.item || '未命名商品');
+                const itemNameWithQty = formatItemDisplayName(item);
+                const fullTitle = (item.series && item.series.trim() !== '') ? `[${item.series.trim()}] ${itemNameWithQty}` : itemNameWithQty;
                 const titlePadX = 8;
                 const headerLineY = cy + 27;
                 const textBaseY = cy + 17;
@@ -4107,7 +4136,8 @@
          const lines = items.map((it, i) => {
              const { total, paid, due } = getInvoiceItemNumbers(it);
              const sym = getCurrencySymbol(it);
-             const title = (it.series && it.series.trim() !== '') ? `[${it.series.trim()}] ${it.item}` : it.item;
+             const itemNameWithQty = formatItemDisplayName(it);
+             const title = (it.series && it.series.trim() !== '') ? `[${it.series.trim()}] ${itemNameWithQty}` : itemNameWithQty;
              return `${i + 1}. ${title}｜總${sym}${formatPrice(total)} 已付${sym}${formatPrice(paid)} 應付${sym}${formatPrice(due)}`;
          });
 
